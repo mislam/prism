@@ -1,26 +1,2 @@
-# Dependencies
+.turbo/
 node_modules/
-
-# Wrangler build artifacts and cache
-dist/
-.wrangler/
-
-# Environment variables
-.dev.vars
-.dev.vars.*
-!.dev.vars.example
-
-# Logs
-logs/
-*.log
-npm-debug.log*
-pnpm-debug.log*
-
-# Editor
-.vscode/*
-!.vscode/extensions.json
-!.vscode/settings.json
-
-# OS
-.DS_Store
-Thumbs.db

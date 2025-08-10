@@ -4,4 +4,7 @@ pnpm-lock.yaml
 yarn.lock
 bun.lock
 bun.lockb
-app.html
+
+# Build artifacts and cache
+dist/
+.wrangler/

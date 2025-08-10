@@ -1,34 +1,27 @@
 {
-	"name": "@lalbag/api",
+	"name": "lalbag",
 	"version": "0.1.0",
 	"private": true,
-	"type": "module",
 	"scripts": {
-		"dev": "wrangler dev",
-		"dev:up": "docker compose up -d && pnpm dev",
+		"dev:up": "./scripts/dev-up.sh",
 		"dev:down": "docker compose down",
-		"check": "tsc --noEmit",
-		"format": "prettier --write .",
+		"dev": "turbo dev",
+		"dev:api": "pnpm --filter @lalbag/api dev",
 		"db:push": "drizzle-kit push",
+		"db:reset": "./scripts/db-reset.sh",
 		"db:admin": "drizzle-kit studio",
-		"gen:cf-types": "wrangler types --env-interface CloudflareBindings && prettier --write worker-configuration.d.ts",
-		"gen:jwt-secret": "node scripts/generate-jwt-secret.js",
-		"deploy": "wrangler deploy --minify"
-	},
-	"dependencies": {
-		"@hono/zod-validator": "^0.7.2",
-		"@neondatabase/serverless": "^1.0.1",
-		"@paralleldrive/cuid2": "^2.2.2",
-		"drizzle-orm": "^0.44.4",
-		"hono": "^4.8.10",
-		"zod": "^4.0.14"
+		"format": "prettier --write .",
+		"typecheck": "turbo typecheck"
 	},
 	"devDependencies": {
 		"dotenv": "^17.2.1",
 		"drizzle-kit": "^0.31.4",
-		"pg": "^8.16.3",
 		"prettier": "^3.6.2",
-		"typescript": "^5.9.2",
-		"wrangler": "^4.27.0"
+		"turbo": "^2.5.5"
+	},
+	"packageManager": "pnpm@10.13.1",
+	"engines": {
+		"node": ">=22.0.0",
+		"pnpm": ">=10.13.1"
 	}
 }
