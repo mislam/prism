@@ -6,5 +6,8 @@ bun.lock
 bun.lockb
 
 # Build artifacts and cache
-dist/
 .wrangler/
+.expo/
+/apps/api/dist/
+/apps/seller-mobile/ios/
+/apps/seller-mobile/android/
