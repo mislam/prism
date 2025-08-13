@@ -1,15 +1,16 @@
+import { eq } from "drizzle-orm"
+import type { Context, Hono } from "hono"
+import { deleteCookie, getCookie, setCookie } from "hono/cookie"
+import { z } from "zod"
+import { AUTH_CONFIG, generateJWT, generateOTP, generateToken, recentlyRotated } from "./utils"
 import { getDb } from "@/adapters/database"
 import { sendOTP } from "@/adapters/sms"
 import { auth, otps, tokens } from "@/db/schema"
 import { daysFromNow, minutesAgo, minutesFromNow, now } from "@/utils/date"
 import { isDev } from "@/utils/env"
 import { res } from "@/utils/response"
-import { Handler, validate } from "@/utils/validator"
-import { eq } from "drizzle-orm"
-import { type Context, type Hono } from "hono"
-import { deleteCookie, getCookie, setCookie } from "hono/cookie"
-import { z } from "zod"
-import { AUTH_CONFIG, generateJWT, generateOTP, generateToken, recentlyRotated } from "./utils"
+import type { Handler } from "@/utils/validator"
+import { validate } from "@/utils/validator"
 
 // OTP Request Validation Schema
 const otpRequestSchema = z.object({

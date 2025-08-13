@@ -1,7 +1,7 @@
-import { getEnv, isDev } from "@/utils/env"
 import { neon, neonConfig } from "@neondatabase/serverless"
 import { drizzle } from "drizzle-orm/neon-http"
-import { type Context } from "hono"
+import type { Context } from "hono"
+import { getEnv, isDev } from "@/utils/env"
 
 // Cache database clients for performance
 const dbCache = new Map<string, ReturnType<typeof drizzle>>()

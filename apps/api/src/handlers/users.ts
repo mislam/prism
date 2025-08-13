@@ -1,11 +1,12 @@
+import { eq } from "drizzle-orm"
+import type { Hono } from "hono"
+import { z } from "zod"
 import { getDb } from "@/adapters/database"
 import { users } from "@/db/schema"
 import { getUserIdFromTokenOrSession } from "@/modules/auth/utils"
 import { res } from "@/utils/response"
-import { Handler, validate } from "@/utils/validator"
-import { eq } from "drizzle-orm"
-import { type Hono } from "hono"
-import { z } from "zod"
+import type { Handler } from "@/utils/validator"
+import { validate } from "@/utils/validator"
 
 const createProfileSchema = z.object({
 	name: z.string().min(1, "Name is required"),

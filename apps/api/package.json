@@ -6,6 +6,8 @@
 	"scripts": {
 		"dev": "wrangler dev",
 		"typecheck": "tsc --noEmit",
+		"lint": "eslint .",
+		"lint:fix": "eslint . --fix",
 		"gen:cf-types": "wrangler types --env-interface CloudflareBindings && prettier --write worker-configuration.d.ts",
 		"gen:jwt-secret": "node scripts/generate-jwt-secret.js",
 		"deploy": "wrangler deploy --minify"
@@ -19,6 +21,8 @@
 		"zod": "^4.0.14"
 	},
 	"devDependencies": {
+		"@hono/eslint-config": "^2.0.3",
+		"eslint": "^9.33.0",
 		"pg": "^8.16.3",
 		"typescript": "^5.9.2",
 		"wrangler": "^4.27.0"

@@ -1,5 +1,5 @@
+import type { ErrorHandler, NotFoundHandler } from "hono"
 import { res } from "@/utils/response"
-import { ErrorHandler, NotFoundHandler } from "hono"
 
 export const errorHandler: ErrorHandler = (err, c) => {
 	console.error(err)

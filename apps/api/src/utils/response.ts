@@ -1,5 +1,5 @@
-import { type Context } from "hono"
-import { StatusCode, type ContentfulStatusCode } from "hono/utils/http-status"
+import type { Context } from "hono"
+import type { StatusCode, ContentfulStatusCode } from "hono/utils/http-status"
 
 // Response interfaces
 interface SuccessResponse<T = unknown> {

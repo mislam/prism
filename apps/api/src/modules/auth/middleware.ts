@@ -1,11 +1,11 @@
+import { eq } from "drizzle-orm"
+import type { Context, Next } from "hono"
+import { getCookie } from "hono/cookie"
+import { verifyJWT } from "./utils"
 import { getDb } from "@/adapters/database"
 import { tokens, users } from "@/db/schema"
 import { now } from "@/utils/date"
 import { res } from "@/utils/response"
-import { eq } from "drizzle-orm"
-import { type Context, type Next } from "hono"
-import { getCookie } from "hono/cookie"
-import { verifyJWT } from "./utils"
 
 export const requireAuth = async (c: Context, next: Next) => {
 	const db = getDb(c)

@@ -81,8 +81,8 @@ This project uses [Husky](https://typicode.github.io/husky/) and [lint-staged](h
 The hooks run the following pipeline:
 
 1. **Format**: Prettier formatting on staged files
-2. **Typecheck**: TypeScript type checking across the monorepo
-3. **Lint**: ESLint linting across the monorepo
+2. **Lint**: ESLint linting across the monorepo
+3. **Typecheck**: TypeScript type checking across the monorepo
 
 ## 📁 Project Structure
 

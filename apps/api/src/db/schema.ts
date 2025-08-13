@@ -1,5 +1,5 @@
 import { createId } from "@paralleldrive/cuid2"
-import { InferInsertModel, InferSelectModel } from "drizzle-orm"
+import type { InferInsertModel, InferSelectModel } from "drizzle-orm"
 import { index, integer, pgEnum, pgTable, text, timestamp } from "drizzle-orm/pg-core"
 
 // Enums

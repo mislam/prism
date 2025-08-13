@@ -1,7 +1,7 @@
-import { res } from "@/utils/response"
 import { zValidator } from "@hono/zod-validator"
-import { type Context } from "hono"
-import { z } from "zod"
+import type { Context } from "hono"
+import type { z } from "zod"
+import { res } from "@/utils/response"
 
 /**
  * Type for validated route handlers
