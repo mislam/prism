@@ -7,6 +7,7 @@
 		"dev:down": "docker compose down",
 		"dev": "turbo dev",
 		"dev:api": "pnpm --filter @lalbag/api dev",
+		"dev:seller-mobile": "pnpm --filter @lalbag/seller-mobile dev",
 		"db:push": "drizzle-kit push",
 		"db:reset": "./scripts/db-reset.sh",
 		"db:admin": "drizzle-kit studio",

@@ -4,13 +4,15 @@
 		"slug": "lalbag-seller",
 		"version": "0.1.0",
 		"orientation": "portrait",
-		"icon": "./assets/icon.png",
+		"icon": "./assets/expo/icon.png",
+		"backgroundColor": "#030712",
+		"scheme": "lalbag-seller",
 		"userInterfaceStyle": "automatic",
 		"newArchEnabled": true,
 		"splash": {
-			"image": "./assets/splash-icon.png",
+			"image": "./assets/expo/splash-icon.png",
 			"resizeMode": "contain",
-			"backgroundColor": "#ffffff"
+			"backgroundColor": "#030712"
 		},
 		"ios": {
 			"supportsTablet": true,
@@ -18,11 +20,12 @@
 		},
 		"android": {
 			"adaptiveIcon": {
-				"foregroundImage": "./assets/adaptive-icon.png",
-				"backgroundColor": "#ffffff"
+				"foregroundImage": "./assets/expo/adaptive-icon.png",
+				"backgroundColor": "#030712"
 			},
 			"edgeToEdgeEnabled": true,
 			"package": "com.lalbag.seller"
-		}
+		},
+		"plugins": ["expo-system-ui"]
 	}
 }
