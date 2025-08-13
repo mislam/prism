@@ -2,8 +2,10 @@
 	"name": "@lalbag/seller-mobile",
 	"version": "0.1.0",
 	"private": true,
-	"main": "index.ts",
+	"main": "src/index.ts",
 	"scripts": {
+		"ios": "expo run:ios",
+		"android": "expo run:android",
 		"setup:ios": "expo prebuild -p ios --clean && expo run:ios --no-build-cache --device",
 		"setup:android": "expo prebuild -p android --clean && expo run:android --no-build-cache --device",
 		"dev": "expo start --dev-client --lan --clear",
@@ -14,8 +16,11 @@
 		"expo": "~53.0.20",
 		"expo-dev-client": "~5.2.4",
 		"expo-status-bar": "~2.2.3",
+		"nativewind": "^4.1.23",
 		"react": "19.0.0",
-		"react-native": "0.79.5"
+		"react-native": "0.79.5",
+		"react-native-reanimated": "~3.17.5",
+		"react-native-safe-area-context": "5.4.0"
 	},
 	"devDependencies": {
 		"@babel/core": "^7.25.2",
@@ -24,6 +29,7 @@
 		"eslint-config-expo": "~9.2.0",
 		"eslint-config-prettier": "^10.1.8",
 		"eslint-plugin-prettier": "^5.5.4",
+		"tailwindcss": "~3.4.17",
 		"typescript": "~5.8.3"
 	}
 }
