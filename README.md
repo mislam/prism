@@ -109,5 +109,5 @@ The development environment includes:
 ## 📚 Documentation
 
 - [API Documentation](apps/api/README.md)
-- [Architecture Guide](apps/api/docs/architecture.md)
+- [Authentication Guide](apps/api/docs/auth.md)
 - [SMS Provider Guide](apps/api/docs/sms.md)

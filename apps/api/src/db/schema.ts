@@ -4,7 +4,6 @@ import { index, integer, pgEnum, pgTable, text, timestamp } from "drizzle-orm/pg
 
 // Enums
 export const genderEnum = pgEnum("gender", ["male", "female"])
-export const tokenTypeEnum = pgEnum("token_type", ["refresh_token", "session"])
 
 // Authentication Table (Core auth data)
 export const auth = pgTable("auth", {
@@ -38,7 +37,7 @@ export const otps = pgTable("otps", {
 	createdAt: timestamp("created_at").defaultNow(),
 })
 
-// Tokens Table
+// Refresh Tokens Table
 export const tokens = pgTable(
 	"tokens",
 	{
@@ -49,14 +48,13 @@ export const tokens = pgTable(
 			.references(() => auth.id, { onDelete: "cascade" })
 			.notNull(),
 		token: text("token").unique().notNull(),
-		type: tokenTypeEnum("type").notNull(), // 'refresh_token' or 'session'
 		deviceInfo: text("device_info"), // e.g., "iPhone 15 Pro" or "Chrome/Windows"
 		expiresAt: timestamp("expires_at").notNull(),
 		revokedAt: timestamp("revoked_at"), // For security - mark tokens as revoked
 		lastUsedAt: timestamp("last_used_at").defaultNow(), // Activity tracking
 		createdAt: timestamp("created_at").defaultNow(),
 	},
-	(table) => [index("tokens_auth_type_idx").on(table.authId, table.type)],
+	(table) => [index("tokens_auth_idx").on(table.authId)],
 )
 
 // Type Inference

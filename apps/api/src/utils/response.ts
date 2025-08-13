@@ -42,8 +42,7 @@ export const res = {
 		return c.json(response, options.status ?? 200)
 	},
 
-	created: <T>(c: Context, data: T, message = "Resource created") =>
-		res.ok(c, data, { status: 201, message }),
+	created: <T>(c: Context, data: T) => res.ok(c, data, { status: 201 }),
 
 	noContent: (c: Context) => c.body(null, 204 as StatusCode),
 

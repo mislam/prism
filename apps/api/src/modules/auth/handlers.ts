@@ -1,16 +1,72 @@
 import { eq } from "drizzle-orm"
 import type { Context, Hono } from "hono"
-import { deleteCookie, getCookie, setCookie } from "hono/cookie"
+import { sign } from "hono/jwt"
 import { z } from "zod"
-import { AUTH_CONFIG, generateJWT, generateOTP, generateToken, recentlyRotated } from "./utils"
+import { AUTH_CONFIG } from "./config"
+import type { TokenResponse } from "./types"
 import { getDb } from "@/adapters/database"
 import { sendOTP } from "@/adapters/sms"
-import { auth, otps, tokens } from "@/db/schema"
+import { auth, otps, tokens, users } from "@/db/schema"
 import { daysFromNow, minutesAgo, minutesFromNow, now } from "@/utils/date"
-import { isDev } from "@/utils/env"
+import { getEnv } from "@/utils/env"
 import { res } from "@/utils/response"
 import type { Handler } from "@/utils/validator"
 import { validate } from "@/utils/validator"
+
+// Generate a 6-digit OTP using Web Crypto (Workers-native)
+const generateOTP = (): string => {
+	let otp = ""
+	for (let i = 0; i < 6; i++) {
+		const buffer = new Uint8Array(1)
+		crypto.getRandomValues(buffer)
+		otp += (buffer[0] % 10).toString()
+	}
+	return otp
+}
+
+// Generate an access token with configurable expiry
+const generateAccessToken = async (c: Context, userId: string): Promise<string> => {
+	const issuedAt = Math.floor(Date.now() / 1000) // added for traceability
+	const expiresAt = issuedAt + AUTH_CONFIG.ACCESS_TOKEN_EXPIRY_MINUTES * 60
+	const algorithm = "HS256"
+	return sign({ sub: userId, iat: issuedAt, exp: expiresAt }, getEnv(c).JWT_SECRET, algorithm)
+}
+
+/**
+ * Generates a crypto-safe, fixed 24-character refresh token in base36 (0-9, a-z).
+ * Features: 128-bit entropy, collision-resistant, URL-safe, lowercase alphanumeric.
+ * @returns A 24-character base36 string, e.g., "tz4a98xxat96iws9zmbrgj3a".
+ */
+export function generateRefreshToken(): string {
+	// Generate 16 bytes (128 bits) for maximum entropy
+	const bytes = new Uint8Array(16)
+	crypto.getRandomValues(bytes)
+
+	// Convert bytes to a big integer
+	let num = 0n
+	for (let i = 0; i < bytes.length; i++) {
+		num = (num << 8n) + BigInt(bytes[i])
+	}
+
+	// Convert to base36 and ensure exactly 24 characters
+	return num.toString(36).padStart(24, "0").slice(-24)
+}
+
+/**
+ * Check if token was recently rotated (within cooldown period)
+ * @param lastUsedAt - Last time the token was used
+ * @returns true if recently rotated (should block), false if rotation allowed
+ */
+const recentlyRotated = (lastUsedAt: Date | null): boolean => {
+	if (!lastUsedAt) {
+		return false
+	}
+
+	const timeSinceLastUse = now().getTime() - lastUsedAt.getTime()
+	const cooldownMs = AUTH_CONFIG.ROTATION_COOLDOWN_SECONDS * 1000
+
+	return timeSinceLastUse < cooldownMs
+}
 
 // OTP Request Validation Schema
 const otpRequestSchema = z.object({
@@ -50,36 +106,26 @@ const requestOTP: Handler<typeof otpRequestSchema> = async (c) => {
 	return res.ok(c, { message: "OTP sent" })
 }
 
-// OTP Verify Validation Schema
-const otpVerifySchema = z.object({
-	phone: z.string().regex(/^01[1-9]\d{8}$/, "Invalid Bangladesh phone number format"),
-	code: z.string().regex(/^\d{6}$/, "OTP must be 6 digits"),
-	deviceInfo: z.string().optional(),
-	platform: z.enum(["mobile", "web"], "Platform must be 'mobile' or 'web'"),
-})
-
-// Verify OTP and issue tokens
-const verifyOTP: Handler<typeof otpVerifySchema> = async (c) => {
-	const { phone, code, deviceInfo, platform } = c.get("validated")
-
+// Common OTP verification logic
+const verifyOTPCode = async (c: Context, phone: string, code: string) => {
 	const db = getDb(c)
 	const [otp] = await db.select().from(otps).where(eq(otps.phone, phone)).limit(1)
 
 	// Check if OTP exists and hasn't exceeded max attempts
 	if (!otp) {
-		return res.unauthorized(c, "No OTP found for this phone number")
+		return { success: false, error: "No OTP found for this phone number" }
 	}
 
 	if (otp.expiresAt < now()) {
 		// Clean up expired OTP
 		await db.delete(otps).where(eq(otps.phone, phone))
-		return res.unauthorized(c, "OTP has expired")
+		return { success: false, error: "OTP has expired" }
 	}
 
 	if ((otp.attempts ?? 0) >= AUTH_CONFIG.OTP_MAX_ATTEMPTS) {
 		// Clean up OTP that has exceeded max attempts
 		await db.delete(otps).where(eq(otps.phone, phone))
-		return res.unauthorized(c, "Too many failed attempts. Please request a new OTP.")
+		return { success: false, error: "Too many failed attempts. Please request a new OTP." }
 	}
 
 	// Check if OTP code matches
@@ -91,79 +137,154 @@ const verifyOTP: Handler<typeof otpVerifySchema> = async (c) => {
 		if (newAttempts >= AUTH_CONFIG.OTP_MAX_ATTEMPTS) {
 			// Clean up OTP that has now exceeded max attempts
 			await db.delete(otps).where(eq(otps.phone, phone))
-			return res.unauthorized(c, "Too many failed attempts. Please request a new OTP.")
+			return { success: false, error: "Too many failed attempts. Please request a new OTP." }
 		}
 
-		return res.unauthorized(c, "Invalid OTP code")
+		return { success: false, error: "Invalid OTP code" }
 	}
 
 	// OTP is valid - clean it up
 	await db.delete(otps).where(eq(otps.phone, phone))
-
-	// Find or create auth record
-	let [authRecord] = await db.select().from(auth).where(eq(auth.phone, phone)).limit(1)
-
-	// If auth record doesn't exist, create one
-	if (!authRecord) {
-		;[authRecord] = await db.insert(auth).values({ phone }).returning()
-	}
-
-	if (platform === "mobile") {
-		// Mobile: Issue JWT + Refresh Token
-		const jwt = await generateJWT(c, authRecord.id)
-		const refreshToken = generateToken()
-		const expiresAt = daysFromNow(AUTH_CONFIG.REFRESH_TOKEN_EXPIRY_DAYS)
-
-		await db.insert(tokens).values({
-			authId: authRecord.id,
-			token: refreshToken,
-			type: "refresh_token",
-			expiresAt,
-			deviceInfo,
-		})
-
-		return res.ok(c, { jwt, refreshToken })
-	} else {
-		// Web: Issue Session Cookie
-		const sessionToken = generateToken()
-		const expiresAt = daysFromNow(AUTH_CONFIG.SESSION_EXPIRY_DAYS)
-
-		await db.insert(tokens).values({
-			authId: authRecord.id,
-			token: sessionToken,
-			type: "session",
-			expiresAt,
-			deviceInfo,
-		})
-
-		// Use secure cookies in production; allow non-secure in local dev for DX
-		const secureCookie = !isDev(c)
-		setCookie(c, "session", sessionToken, {
-			httpOnly: true,
-			secure: secureCookie,
-			sameSite: "Strict",
-			path: "/",
-			maxAge: AUTH_CONFIG.SESSION_EXPIRY_DAYS * 24 * 60 * 60,
-		})
-
-		return res.ok(c, { message: "Logged in" })
-	}
+	return { success: true }
 }
 
-// Refresh Token Validation Schema
-const refreshTokenSchema = z.object({
-	refreshToken: z.string().length(24, "Invalid refresh token"),
+// Common token issuance logic for mobile clients
+const issueTokens = async (
+	c: Context,
+	authId: string,
+	deviceInfo?: string,
+): Promise<TokenResponse> => {
+	const db = getDb(c)
+
+	// Issue access token + refresh token
+	const accessToken = await generateAccessToken(c, authId)
+	const refreshToken = generateRefreshToken()
+	const expiresAt = daysFromNow(AUTH_CONFIG.REFRESH_TOKEN_EXPIRY_DAYS)
+
+	await db.insert(tokens).values({
+		authId,
+		token: refreshToken,
+		expiresAt,
+		deviceInfo,
+	})
+
+	return { accessToken, refreshToken }
+}
+
+// Signup Validation Schema
+const signupSchema = z.object({
+	phone: z.string().regex(/^01[1-9]\d{8}$/, "Invalid Bangladesh phone number format"),
+	code: z.string().regex(/^\d{6}$/, "OTP must be 6 digits"),
+	name: z.string().min(1, "Name is required"),
+	gender: z.enum(["male", "female"], "Gender must be male or female"),
+	birthYear: z.number().int().min(1900).max(new Date().getFullYear(), "Invalid birth year"),
+	deviceInfo: z.string().optional(),
 })
 
-// Rotate Token (Mobile Only) - Uses refresh token for authentication
-const rotateToken: Handler<typeof refreshTokenSchema> = async (c) => {
+// Signup: Create new user profile upon successful OTP verification
+const signup: Handler<typeof signupSchema> = async (c) => {
+	const { phone, code, name, gender, birthYear, deviceInfo } = c.get("validated")
+
+	// Verify OTP first
+	const otpResult = await verifyOTPCode(c, phone, code)
+	if (!otpResult.success) {
+		return res.unauthorized(c, otpResult.error)
+	}
+
+	const db = getDb(c)
+
+	// Check if user already exists (auth + user profile)
+	const [existingAuth] = await db.select().from(auth).where(eq(auth.phone, phone)).limit(1)
+	if (existingAuth) {
+		// Check if user profile exists for this auth record
+		const [existingUser] = await db
+			.select()
+			.from(users)
+			.where(eq(users.id, existingAuth.id))
+			.limit(1)
+		if (existingUser) {
+			return res.conflict(c, "User already exists. Please sign in instead.")
+		}
+		// This case shouldn't happen in normal flow, but handle gracefully
+		return res.conflict(c, "Account setup incomplete. Please contact support.")
+	}
+
+	// Create new user (auth + user profile)
+	const [newAuth] = await db.insert(auth).values({ phone }).returning()
+	try {
+		// Create user profile
+		await db.insert(users).values({
+			id: newAuth.id,
+			name,
+			gender,
+			birthYear,
+		})
+	} catch (error) {
+		// If user creation fails, clean up auth record in background
+		c.executionCtx.waitUntil(db.delete(auth).where(eq(auth.id, newAuth.id)))
+		throw error
+	}
+
+	// Issue authentication tokens
+	const tokens = await issueTokens(c, newAuth.id, deviceInfo)
+
+	return res.created(c, tokens)
+}
+
+// Signin Validation Schema
+const signinSchema = z.object({
+	phone: z.string().regex(/^01[1-9]\d{8}$/, "Invalid Bangladesh phone number format"),
+	code: z.string().regex(/^\d{6}$/, "OTP must be 6 digits"),
+	deviceInfo: z.string().optional(),
+})
+
+// Signin: Login existing user with OTP verification
+const signin: Handler<typeof signinSchema> = async (c) => {
+	const { phone, code, deviceInfo } = c.get("validated")
+
+	// Verify OTP first
+	const otpResult = await verifyOTPCode(c, phone, code)
+	if (!otpResult.success) {
+		return res.unauthorized(c, otpResult.error)
+	}
+
+	const db = getDb(c)
+
+	// Check if user exists
+	const [existingAuth] = await db.select().from(auth).where(eq(auth.phone, phone)).limit(1)
+	if (!existingAuth) {
+		return res.notFound(c, "User not found. Please sign up first.")
+	}
+
+	// Ensure user profile exists (data consistency check)
+	const [existingUser] = await db.select().from(users).where(eq(users.id, existingAuth.id)).limit(1)
+	if (!existingUser) {
+		return res.conflict(c, "User profile incomplete. Please sign up again.")
+	}
+
+	// Issue authentication tokens
+	const tokens = await issueTokens(c, existingAuth.id, deviceInfo)
+
+	return res.ok(c, tokens)
+}
+
+// Refresh Tokens Validation Schema
+const refreshTokensSchema = z.object({
+	refreshToken: z
+		.string()
+		.length(24, "Invalid refresh token")
+		.regex(/^[0-9a-z]{24}$/, "Invalid refresh token"),
+})
+
+// Refresh Access Token - Uses refresh token to get new access token
+const refreshTokens: Handler<typeof refreshTokensSchema> = async (c) => {
 	const { refreshToken } = c.get("validated")
 
 	const db = getDb(c)
 	const [token] = await db.select().from(tokens).where(eq(tokens.token, refreshToken)).limit(1)
 
 	// Verify refresh token is valid and not expired
-	if (!token || token.type !== "refresh_token" || token.revokedAt || token.expiresAt < now()) {
+	if (!token || token.revokedAt || token.expiresAt < now()) {
 		return res.unauthorized(c, "Invalid or expired refresh token")
 	}
 
@@ -178,8 +299,8 @@ const rotateToken: Handler<typeof refreshTokenSchema> = async (c) => {
 		return res.tooManyRequests(c, "Too many requests, try again later")
 	}
 
-	// Rotate refresh token (update existing token)
-	const newRefreshToken = generateToken()
+	// Generate new refresh token and update existing record
+	const newRefreshToken = generateRefreshToken()
 	const expiresAt = daysFromNow(AUTH_CONFIG.REFRESH_TOKEN_EXPIRY_DAYS)
 
 	await db
@@ -191,49 +312,36 @@ const rotateToken: Handler<typeof refreshTokenSchema> = async (c) => {
 		})
 		.where(eq(tokens.token, refreshToken))
 
-	const jwt = await generateJWT(c, token.authId)
-	return res.ok(c, { jwt, refreshToken: newRefreshToken })
+	const accessToken = await generateAccessToken(c, token.authId)
+	return res.ok(c, { accessToken, refreshToken: newRefreshToken })
 }
 
-// Logout Validation Schema (mobile uses refreshToken; web uses session cookie)
+// Logout Validation Schema
 const logoutSchema = z.object({
-	refreshToken: z.string().length(24, "Invalid refresh token").optional(),
+	refreshToken: z
+		.string()
+		.length(24, "Invalid refresh token")
+		.regex(/^[0-9a-z]{24}$/, "Invalid refresh token"),
 })
 
-// Logout - Auth via token possession (refresh token for mobile, session cookie for web)
-const logout = async (c: Context) => {
-	const db = getDb(c)
+// Logout - Revoke refresh token
+const logout: Handler<typeof logoutSchema> = async (c) => {
 	const { refreshToken } = c.get("validated")
 
-	// Mobile logout via refresh token
-	if (refreshToken) {
-		const [token] = await db.select().from(tokens).where(eq(tokens.token, refreshToken)).limit(1)
-		if (token && token.type === "refresh_token" && !token.revokedAt) {
-			await db.update(tokens).set({ revokedAt: now() }).where(eq(tokens.token, refreshToken))
-		}
-		return res.ok(c, { message: "Logged out" })
-	}
-
-	// Web logout via session cookie
-	const sessionToken = getCookie(c, "session")
-	if (sessionToken) {
-		const [token] = await db.select().from(tokens).where(eq(tokens.token, sessionToken)).limit(1)
-		if (token && token.type === "session" && !token.revokedAt) {
-			await db.update(tokens).set({ revokedAt: now() }).where(eq(tokens.token, sessionToken))
-		}
-		deleteCookie(c, "session", {
-			httpOnly: true,
-			secure: true,
-			sameSite: "Strict",
-			path: "/",
-		})
+	const db = getDb(c)
+	const [token] = await db.select().from(tokens).where(eq(tokens.token, refreshToken)).limit(1)
+	if (token && !token.revokedAt) {
+		await db.update(tokens).set({ revokedAt: now() }).where(eq(tokens.token, refreshToken))
+	} else {
+		return res.unauthorized(c, "Invalid refresh token")
 	}
 	return res.ok(c, { message: "Logged out" })
 }
 
 export const registerRoutes = (app: Hono) => {
-	app.post("/auth/otp/request", validate(otpRequestSchema), requestOTP)
-	app.post("/auth/otp/verify", validate(otpVerifySchema), verifyOTP)
-	app.post("/auth/token/rotate", validate(refreshTokenSchema), rotateToken)
+	app.post("/auth/otp", validate(otpRequestSchema), requestOTP)
+	app.post("/auth/signup", validate(signupSchema), signup)
+	app.post("/auth/signin", validate(signinSchema), signin)
+	app.post("/auth/token/refresh", validate(refreshTokensSchema), refreshTokens)
 	app.post("/auth/logout", validate(logoutSchema), logout)
 }

@@ -1,40 +1,5 @@
 # Lalbag API - Todo List
 
-## ✅ **Completed Items**
-
-- [x] **JWT Security & Typing** ✅ **COMPLETED**
-  - Added `JWTPayload` interface for type safety
-  - Explicit `alg: "HS256"` header in JWT
-  - Added `iat` (issued at) claim
-  - Proper JWT verification with typed return
-
-- [x] **Token Rotation Security** ✅ **COMPLETED**
-  - Implemented 5-minute cooldown for token rotation
-  - Prevents rapid rotation abuse
-  - Moved cooldown logic to utility functions
-
-- [x] **Error Response Consistency** ✅ **COMPLETED**
-  - Standardized error responses across all auth endpoints
-  - Consistent error message format
-  - Proper HTTP status codes
-
-- [x] **Environment Variable Management** ✅ **COMPLETED**
-  - Created `getEnv(c)` helper for safe environment access
-  - Added `isDev(c)` and `isProd(c)` utilities
-  - Centralized environment variable handling
-
-- [x] **Code Organization Improvements** ✅ **COMPLETED**
-  - Refactored token rotation cooldown logic
-  - Better separation of concerns
-  - Improved import organization
-
-- [x] **SMS Service Integration** ✅ **COMPLETED**
-  - Real HTTP calls to BulkSMSBD API
-  - Proper response handling with `response_code === 202` check
-  - Error logging and handling for SMS failures
-  - Hardcoded base URL, environment variables for API key/sender ID
-  - Development mode logging instead of actual SMS
-
 ## Authentication System Backlog
 
 ### High Priority
@@ -44,6 +9,11 @@
   - Remove expired OTPs: `DELETE FROM otps WHERE expires_at < NOW()`
   - Consider using Cloudflare Cron Triggers
 
+- [ ] **Input Validation & Error Handling** - Improve request validation and error responses
+  - Add minimum age validation (13 years) for signup birth year
+  - Fix malformed JSON requests returning 500 instead of 400 Bad Request
+  - Add proper JSON parsing error handling middleware
+
 ### Medium Priority
 
 - [ ] **Security Monitoring** - Implement monitoring for failed authentication attempts
@@ -52,10 +22,10 @@
   - Add IP-based rate limiting (Workers KV/DO or Cloudflare Rules)
   - Consider temporary phone lockouts after repeated failures
 
-- [ ] **Session Management** - Add session management endpoints
-  - `GET /auth/sessions` - List active sessions
-  - `DELETE /auth/sessions/:id` - Revoke specific session
-  - `DELETE /auth/sessions` - Logout from all devices
+- [ ] **Refresh Token Management** - Add token management endpoints
+  - `GET /auth/tokens` - List active refresh tokens
+  - `DELETE /auth/tokens/:id` - Revoke specific refresh token
+  - `DELETE /auth/tokens` - Logout from all devices
 
 - [ ] **Refresh Token Security** - Add security features for long-lived refresh tokens
   - Activity-based expiry (expire after 30 days of inactivity)
@@ -94,6 +64,10 @@
 - [ ] User profile retrieval endpoint (`GET /users/profile`)
 - [ ] User preferences and settings
 - [ ] Profile image upload with MinIO
+- [ ] Email validation and management features
+  - Email verification flow with confirmation emails
+  - Email update endpoint with validation
+  - Email change confirmation process
 
 ### Product Management
 
@@ -111,9 +85,11 @@
 
 ### Code Quality
 
-- [ ] Add comprehensive unit tests
-- [ ] Add integration tests for auth flow
-- [ ] Set up CI/CD pipeline
+- [ ] **Test Suite Implementation** - Add comprehensive testing for authentication system
+  - Unit tests for auth handlers and utilities using Vitest (Hono's recommended testing framework)
+  - Integration tests for complete auth flows (signup, signin, token refresh, logout)
+  - Test SMS service mocking and error scenarios
+  - Set up CI/CD pipeline with automated testing
 - [ ] Add API documentation (OpenAPI/Swagger)
 
 ### Performance
@@ -128,10 +104,11 @@
 
 ### Recommended Next Steps
 
-1. ~~**Start with SMS Integration**~~ ✅ **COMPLETED** - Authentication flow is now fully functional
-2. **Add Database Cleanup** - Important for production deployment (simple Cloudflare Cron job)
+1. **Add Database Cleanup** - Important for production deployment (simple Cloudflare Cron job)
+2. **Fix Input Validation & Error Handling** - Critical for production stability (malformed JSON, age validation)
 3. **Add Basic Request Logging** - Simple middleware for debugging and monitoring
-4. **Implement Basic User Management** - Foundation for marketplace features
+4. **Implement Test Suite** - Essential for maintaining code quality and preventing regressions
+5. **Implement Basic User Management** - Foundation for marketplace features
 
 ### Technical Considerations
 
