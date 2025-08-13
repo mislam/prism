@@ -13,11 +13,14 @@
 		"db:admin": "drizzle-kit studio",
 		"format": "prettier --write .",
 		"typecheck": "turbo typecheck",
-		"lint": "turbo lint"
+		"lint": "turbo lint",
+		"prepare": "husky"
 	},
 	"devDependencies": {
 		"dotenv": "^17.2.1",
 		"drizzle-kit": "^0.31.4",
+		"husky": "^9.1.7",
+		"lint-staged": "^16.1.5",
 		"prettier": "^3.6.2",
 		"prettier-plugin-tailwindcss": "^0.6.14",
 		"turbo": "^2.5.5"

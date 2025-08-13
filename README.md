@@ -66,7 +66,23 @@ pnpm format
 
 # Type check across all apps (using Turbo)
 pnpm typecheck
+
+# Lint code across all apps (using Turbo)
+pnpm lint
 ```
+
+### Git Hooks
+
+This project uses [Husky](https://typicode.github.io/husky/) and [lint-staged](https://github.com/okonet/lint-staged) to ensure code quality:
+
+- **Pre-commit**: Automatically formats staged files, runs type checking, and linting
+- **Commit-msg**: Validates commit message format (conventional commits)
+
+The hooks run the following pipeline:
+
+1. **Format**: Prettier formatting on staged files
+2. **Typecheck**: TypeScript type checking across the monorepo
+3. **Lint**: ESLint linting across the monorepo
 
 ## 📁 Project Structure
 

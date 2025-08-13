@@ -1,0 +1,15 @@
+echo "Running pre-commit checks..."
+
+# Run lint-staged to format staged files
+echo "Formatting staged files..."
+pnpm lint-staged
+
+# Run typecheck for the entire monorepo
+echo "Running typecheck..."
+pnpm typecheck
+
+# Run lint for the entire monorepo
+echo "Running lint..."
+pnpm lint
+
+echo "Pre-commit checks completed successfully!"
