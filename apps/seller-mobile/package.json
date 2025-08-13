@@ -7,7 +7,8 @@
 		"setup:ios": "expo prebuild -p ios --clean && expo run:ios --no-build-cache --device",
 		"setup:android": "expo prebuild -p android --clean && expo run:android --no-build-cache --device",
 		"dev": "expo start --dev-client --lan --clear",
-		"typecheck": "tsc --noEmit"
+		"typecheck": "tsc --noEmit",
+		"lint": "expo lint"
 	},
 	"dependencies": {
 		"expo": "~53.0.20",
@@ -19,6 +20,10 @@
 	"devDependencies": {
 		"@babel/core": "^7.25.2",
 		"@types/react": "~19.0.10",
+		"eslint": "^9.33.0",
+		"eslint-config-expo": "~9.2.0",
+		"eslint-config-prettier": "^10.1.8",
+		"eslint-plugin-prettier": "^5.5.4",
 		"typescript": "~5.8.3"
 	}
 }

@@ -13,7 +13,7 @@ Modern TypeScript-first marketplace platform built with a scalable monorepo arch
 ### Prerequisites
 
 - Node.js >= 22.0.0
-- pnpm >= 10.13.1
+- pnpm >= 10.14.0
 - Docker Desktop
 
 ### Setup

@@ -11,7 +11,8 @@
 		"db:reset": "./scripts/db-reset.sh",
 		"db:admin": "drizzle-kit studio",
 		"format": "prettier --write .",
-		"typecheck": "turbo typecheck"
+		"typecheck": "turbo typecheck",
+		"lint": "turbo lint"
 	},
 	"devDependencies": {
 		"dotenv": "^17.2.1",
@@ -19,9 +20,9 @@
 		"prettier": "^3.6.2",
 		"turbo": "^2.5.5"
 	},
-	"packageManager": "pnpm@10.13.1",
+	"packageManager": "pnpm@10.14.0",
 	"engines": {
 		"node": ">=22.0.0",
-		"pnpm": ">=10.13.1"
+		"pnpm": ">=10.14.0"
 	}
 }
