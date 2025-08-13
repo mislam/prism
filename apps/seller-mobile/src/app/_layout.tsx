@@ -4,7 +4,7 @@ import { Text, View } from "react-native"
 
 import "@/styles/app.css"
 
-export default function App() {
+export default function RootLayout() {
 	const { colorScheme } = useColorScheme()
 
 	return (

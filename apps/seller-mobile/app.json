@@ -26,6 +26,18 @@
 			"edgeToEdgeEnabled": true,
 			"package": "com.lalbag.seller"
 		},
-		"plugins": ["expo-system-ui"]
+		"plugins": [
+			"expo-system-ui",
+			"expo-router",
+			[
+				"expo-splash-screen",
+				{
+					"backgroundColor": "#030712",
+					"image": "./assets/expo/splash-icon.png",
+					"imageWidth": 200,
+					"resizeMode": "contain"
+				}
+			]
+		]
 	}
 }
