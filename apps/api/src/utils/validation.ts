@@ -13,8 +13,6 @@ export const VALIDATION_PATTERNS = {
 	NAME: /^[a-zA-Z\u00C0-\u017F\s\-']{1,100}$/,
 	// Device info: alphanumeric, spaces, hyphens, parentheses, 1-200 chars
 	DEVICE_INFO: /^[a-zA-Z0-9\s\-\(\)\.]{1,200}$/,
-	// Email: standard email format
-	EMAIL: /^[^\s@]+@[^\s@]+\.[^\s@]+$/,
 } as const
 
 // Validation schemas for authentication and common inputs
@@ -53,8 +51,7 @@ export const ValidationSchemas = {
 		.transform((val) => val?.trim()),
 
 	email: z
-		.string()
-		.regex(VALIDATION_PATTERNS.EMAIL, "Invalid email format")
+		.email("Invalid email format")
 		.max(255, "Email too long")
 		.optional()
 		.transform((val) => val?.trim().toLowerCase()),
@@ -70,7 +67,7 @@ export const ValidationSchemas = {
 export type ValidationSchemas = typeof ValidationSchemas
 
 // Type for validated route handlers
-export type Handler<T extends z.ZodSchema> = (
+export type Handler<T extends z.ZodType> = (
 	c: Context<{ Variables: { validated: z.infer<T> } }>,
 ) => Response | Promise<Response>
 
@@ -79,7 +76,7 @@ export type Handler<T extends z.ZodSchema> = (
  * @param schema - Zod schema for validation
  * @returns Hono middleware for JSON validation
  */
-export const validate = <T extends z.ZodSchema>(schema: T) =>
+export const validate = <T extends z.ZodType>(schema: T) =>
 	zValidator("json", schema, (result, c: Context<{ Variables: { validated: z.infer<T> } }>) => {
 		if (!result.success) {
 			return res.validationError(c, result.error.issues)
