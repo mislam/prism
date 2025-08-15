@@ -15,10 +15,14 @@ Modern TypeScript-first marketplace API built with Hono v4.8.10 for Cloudflare W
 ```
 src/
 ├── index.ts               # Application entry point
+├── config/                # Configuration files
+│   └── cors.ts            # CORS configuration
 ├── handlers/              # Business logic and route handlers
 │   └── health.ts          # Health check with DB connectivity
 ├── middlewares/           # Request/response middleware
-│   └── error.ts           # Error handling middleware with comprehensive error types
+│   ├── index.ts           # Middleware exports
+│   ├── error.ts           # Error handling middleware with comprehensive error types
+│   └── json.ts            # JSON validation middleware for API requests
 ├── modules/               # Feature modules
 │   └── auth/              # Authentication module
 │       ├── index.ts       # Module exports
@@ -54,10 +58,63 @@ src/
   app.post("/users", validate(userSchema), createUser)
   ```
 
+- **Middleware Stack**: Layered approach with CORS, JSON validation, and error handling
+  - See [Middleware Architecture](docs/middleware.md) for detailed implementation
+
 - **Authentication**: Mobile-first token strategy
   - Access Token: JWT (30 minutes) for API access
   - Refresh Token: Cryptographically secure base36 string (30 days) for token renewal
   - Comprehensive input validation with sanitization and age restrictions
+
+## Error Handling & Response Codes
+
+The API provides consistent error responses across all endpoints:
+
+### Validation Errors (422)
+
+All validation failures return `422 Unprocessable Entity` with structured error details:
+
+```typescript
+{
+  "ok": false,
+  "error": "Validation failed",
+  "code": "VALIDATION_ERROR",
+  "details": [
+    {
+      "code": "EMPTY_BODY",           // JSON middleware: empty request body
+      "message": "Request body cannot be empty",
+      "path": ["body"]
+    },
+    {
+      "code": "BODY_TOO_LARGE",       // JSON middleware: body > 1MB
+      "message": "Request body exceeds size limit (1MB)",
+      "path": ["body"]
+    },
+    {
+      "code": "INVALID_JSON",         // JSON middleware: malformed JSON
+      "message": "Invalid JSON format in request body",
+      "path": ["body"]
+    },
+    {
+      "code": "INVALID_TYPE",         // Business logic: missing required field
+      "message": "Expected string, got undefined",
+      "path": ["phone"]
+    }
+  ]
+}
+```
+
+### Other Error Codes
+
+- **400 Bad Request**: General client errors
+- **401 Unauthorized**: Authentication required
+- **403 Forbidden**: Insufficient permissions
+- **404 Not Found**: Resource not found
+- **409 Conflict**: Resource already exists
+- **422 Unprocessable Entity**: Validation failures
+- **429 Too Many Requests**: Rate limiting
+- **500 Internal Server Error**: Server errors
+- **503 Service Unavailable**: Service temporarily unavailable
 
 ## API & Security Docs
 
@@ -82,3 +139,4 @@ ENV=development
 
 - Authentication Guide: [docs/auth.md](docs/auth.md)
 - SMS Provider: [docs/sms.md](docs/sms.md)
+- Middleware Architecture: [docs/middleware.md](docs/middleware.md)

@@ -6,5 +6,5 @@ export const AUTH_CONFIG = {
 	OTP_EXPIRY_MINUTES: 5,
 	OTP_COOLDOWN_MINUTES: 1,
 	OTP_MAX_ATTEMPTS: 3,
-	ROTATION_COOLDOWN_SECONDS: 5 * 60, // 5 minutes - prevents rapid token rotation abuse
+	ROTATION_COOLDOWN_MINUTES: 5, // 5 minutes - prevents rapid token rotation abuse
 } as const

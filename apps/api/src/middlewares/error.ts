@@ -4,11 +4,6 @@ import { isDev } from "@/utils/env"
 import { res } from "@/utils/response"
 
 export const errorHandler: ErrorHandler = (err, c) => {
-	// Handle JSON parsing errors specifically
-	if (err instanceof SyntaxError && err.message.includes("JSON")) {
-		return res.badRequest(c, "Invalid JSON format in request body")
-	}
-
 	// Handle Zod validation errors (already handled by validator middleware)
 	// This is still needed for non-middleware Zod errors
 	if (err instanceof ZodError) {

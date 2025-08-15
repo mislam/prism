@@ -63,7 +63,7 @@ const recentlyRotated = (lastUsedAt: Date | null): boolean => {
 	}
 
 	const timeSinceLastUse = now().getTime() - lastUsedAt.getTime()
-	const cooldownMs = AUTH_CONFIG.ROTATION_COOLDOWN_SECONDS * 1000
+	const cooldownMs = AUTH_CONFIG.ROTATION_COOLDOWN_MINUTES * 60 * 1000
 
 	return timeSinceLastUse < cooldownMs
 }
