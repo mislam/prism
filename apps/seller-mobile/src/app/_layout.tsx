@@ -4,7 +4,7 @@ import { Text, View } from "react-native"
 
 import "@/styles/app.css"
 
-export default function RootLayout() {
+const RootLayout = () => {
 	const { colorScheme } = useColorScheme()
 
 	return (
@@ -18,3 +18,5 @@ export default function RootLayout() {
 		</>
 	)
 }
+
+export default RootLayout

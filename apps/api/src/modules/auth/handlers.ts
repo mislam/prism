@@ -37,7 +37,7 @@ const generateAccessToken = async (c: Context, userId: string): Promise<string> 
  * Features: 128-bit entropy, collision-resistant, URL-safe, lowercase alphanumeric.
  * @returns A 24-character base36 string, e.g., "tz4a98xxat96iws9zmbrgj3a".
  */
-export function generateRefreshToken(): string {
+export const generateRefreshToken = (): string => {
 	// Generate 16 bytes (128 bits) for maximum entropy
 	const bytes = new Uint8Array(16)
 	crypto.getRandomValues(bytes)

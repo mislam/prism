@@ -10,7 +10,7 @@ const green = "\x1b[32m"
 const yellow = "\x1b[33m"
 const reset = "\x1b[0m"
 
-function generateBase62Secret(length = 64) {
+const generateBase62Secret = (length = 64) => {
 	const chars = "0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ"
 	let secret = ""
 	const bytes = crypto.randomBytes(length)
@@ -20,7 +20,7 @@ function generateBase62Secret(length = 64) {
 	return secret
 }
 
-function updateJWTSecret() {
+const updateJWTSecret = () => {
 	const envFile = path.join(process.cwd(), ".dev.vars")
 
 	// Check if .dev.vars exists
