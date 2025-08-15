@@ -8,7 +8,7 @@ Modern TypeScript-first marketplace API built with Hono v4.8.10 for Cloudflare W
 - **Framework**: Hono v4.8.10 (fast, lightweight)
 - **Database**: Neon Postgres with Drizzle ORM v0.44.4
 - **Authentication**: SMS OTP with access token + refresh token strategy
-- **Validation**: Zod schemas with type-safe request handling
+- **Validation**: Zod schemas with centralized validation utilities and type-safe request handling
 
 ## Project Structure
 
@@ -18,7 +18,7 @@ src/
 ├── handlers/              # Business logic and route handlers
 │   └── health.ts          # Health check with DB connectivity
 ├── middlewares/           # Request/response middleware
-│   └── error.ts           # Error handling middleware
+│   └── error.ts           # Error handling middleware with comprehensive error types
 ├── modules/               # Feature modules
 │   └── auth/              # Authentication module
 │       ├── index.ts       # Module exports
@@ -29,7 +29,7 @@ src/
 ├── utils/                 # Shared utilities
 │   ├── date.ts            # Date/time utilities
 │   ├── response.ts        # JSON response helpers (res.*)
-│   └── validator.ts       # Request validation with Zod
+│   └── validation.ts      # Centralized validation schemas and middleware
 ├── adapters/              # External services
 │   ├── database.ts        # Neon database adapter
 │   └── sms.ts             # SMS service adapter
@@ -48,7 +48,7 @@ src/
   { ok: false, error, code?, details? }
   ```
 
-- **Request Validation**: Zod schemas with type-safe handlers
+- **Request Validation**: Centralized Zod schemas with type-safe handlers
 
   ```typescript
   app.post("/users", validate(userSchema), createUser)
@@ -56,7 +56,8 @@ src/
 
 - **Authentication**: Mobile-first token strategy
   - Access Token: JWT (30 minutes) for API access
-  - Refresh Token: Cryptographically secure UUID (30 days) for token renewal
+  - Refresh Token: Cryptographically secure base36 string (30 days) for token renewal
+  - Comprehensive input validation with sanitization and age restrictions
 
 ## API & Security Docs
 

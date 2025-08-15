@@ -11,7 +11,6 @@ export const auth = pgTable("auth", {
 		.primaryKey()
 		.$defaultFn(() => createId()),
 	phone: text("phone").unique().notNull(),
-	createdAt: timestamp("created_at").defaultNow(),
 })
 
 // Users Table (User identity and profile data)
@@ -29,13 +28,22 @@ export const users = pgTable("users", {
 })
 
 // OTPs Table
-export const otps = pgTable("otps", {
-	phone: text("phone").primaryKey(),
-	code: text("code").notNull(),
-	attempts: integer("attempts").default(0),
-	expiresAt: timestamp("expires_at").notNull(),
-	createdAt: timestamp("created_at").defaultNow(),
-})
+export const otps = pgTable(
+	"otps",
+	{
+		phone: text("phone").primaryKey(),
+		code: text("code").notNull(),
+		attempts: integer("attempts").default(0),
+		expiresAt: timestamp("expires_at").notNull(),
+		createdAt: timestamp("created_at").defaultNow(),
+	},
+	(table) => [
+		// Composite index for rate limiting queries (phone + created_at)
+		index("otps_phone_created_at_idx").on(table.phone, table.createdAt),
+		// Index for cleanup jobs (expires_at)
+		index("otps_expires_at_idx").on(table.expiresAt),
+	],
+)
 
 // Refresh Tokens Table
 export const tokens = pgTable(
@@ -54,7 +62,14 @@ export const tokens = pgTable(
 		lastUsedAt: timestamp("last_used_at").defaultNow(), // Activity tracking
 		createdAt: timestamp("created_at").defaultNow(),
 	},
-	(table) => [index("tokens_auth_idx").on(table.authId)],
+	(table) => [
+		// Index for auth lookups
+		index("tokens_auth_idx").on(table.authId),
+		// Index for cleanup jobs (expires_at)
+		index("tokens_expires_at_idx").on(table.expiresAt),
+		// Index for revoked token queries
+		index("tokens_revoked_at_idx").on(table.revokedAt),
+	],
 )
 
 // Type Inference

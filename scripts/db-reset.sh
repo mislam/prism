@@ -27,7 +27,7 @@ reset_database() {
 }
 
 # Main execution
-echo "${ORANGE}⚠️  This will reset the database and delete all data!${RESET}"
+echo "${ORANGE}⚠️ This will reset the database and delete all data!${RESET}"
 echo ""
 
 if ! confirm "Are you sure you want to continue?"; then
@@ -37,4 +37,4 @@ fi
 
 reset_database
 
-echo "\n${GREEN}🎉 Database reset completed successfully!${RESET}"
+echo "\n${GREEN}✅ Database reset completed successfully!${RESET}"

@@ -78,7 +78,7 @@ start_services() {
 }
 
 show_status() {
-	echo "\n${GREEN}🎉 Development environment is ready!${RESET}\n"
+	echo "\n${GREEN}✅ Development environment is ready!${RESET}\n"
 	echo " ✦ PostgreSQL: localhost:5432 (postgres/postgres)"
 	echo " ✦ Neon Proxy: localhost:4444"
 	echo " ✦ MinIO Console: http://localhost:9001 (minio/minio123)"

@@ -9,10 +9,14 @@
   - Remove expired OTPs: `DELETE FROM otps WHERE expires_at < NOW()`
   - Consider using Cloudflare Cron Triggers
 
-- [ ] **Input Validation & Error Handling** - Improve request validation and error responses
-  - Add minimum age validation (13 years) for signup birth year
-  - Fix malformed JSON requests returning 500 instead of 400 Bad Request
-  - Add proper JSON parsing error handling middleware
+- [x] **Input Validation & Error Handling** ✅ **COMPLETED** - Comprehensive input validation and error handling
+  - Added minimum age validation (13 years) for signup birth year
+  - Fixed malformed JSON requests returning 500 instead of 400 Bad Request
+  - Added proper JSON parsing error handling middleware
+  - Created centralized validation utilities with input sanitization
+  - Merged validation utilities into single file for better organization
+  - Added comprehensive validation patterns for all auth inputs (phone, OTP, name, gender, birth year, device info, email, refresh tokens)
+  - Implemented input transformation and sanitization
 
 ### Medium Priority
 
@@ -98,24 +102,27 @@
 - [ ] Optimize database queries
 - [ ] Add request/response compression
 - [ ] Monitor and optimize cold start times
-- [ ] Add index on `tokens.expires_at` to improve cleanup efficiency
+- [x] **Database Indexing** ✅ **COMPLETED** - Added performance indexes for better query performance
+  - Added composite index on `otps.phone + created_at` for rate limiting queries
+  - Added index on `otps.expires_at` for cleanup job efficiency
+  - Added index on `tokens.expires_at` for cleanup job efficiency
+  - Added index on `tokens.revoked_at` for revoked token queries
+  - Removed redundant `created_at` field from `auth` table
 
 ## Notes for Next Sessions
 
 ### Recommended Next Steps
 
 1. **Add Database Cleanup** - Important for production deployment (simple Cloudflare Cron job)
-2. **Fix Input Validation & Error Handling** - Critical for production stability (malformed JSON, age validation)
-3. **Add Basic Request Logging** - Simple middleware for debugging and monitoring
-4. **Implement Test Suite** - Essential for maintaining code quality and preventing regressions
-5. **Implement Basic User Management** - Foundation for marketplace features
+2. **Add Basic Request Logging** - Simple middleware for debugging and monitoring
+3. **Implement Test Suite** - Essential for maintaining code quality and preventing regressions
+4. **Implement Basic User Management** - Foundation for marketplace features
 
 ### Technical Considerations
 
 - Consider using Cloudflare Cron Triggers for scheduled cleanup
 - Evaluate need for Redis/KV for caching frequently accessed data
 - Plan for horizontal scaling as user base grows
-- Consider implementing rate limiting at Cloudflare level
 
 ### Security Reminders
 
@@ -123,3 +130,11 @@
 - Sanitize all user inputs
 - Log security events without exposing sensitive data
 - Regular security audits of authentication flow
+
+### Recent Improvements (Last Commit)
+
+- **Centralized Validation**: Consolidated all validation logic into `validation.ts` with comprehensive schemas
+- **Enhanced Error Handling**: Added proper JSON parsing error handling and structured error responses
+- **Performance Optimization**: Added database indexes for better query performance
+- **Code Organization**: Merged validation utilities and improved code structure
+- **Input Sanitization**: Added input transformation and sanitization for all user inputs

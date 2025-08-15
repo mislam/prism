@@ -10,8 +10,8 @@ import { auth, otps, tokens, users } from "@/db/schema"
 import { daysFromNow, minutesAgo, minutesFromNow, now } from "@/utils/date"
 import { getEnv } from "@/utils/env"
 import { res } from "@/utils/response"
-import type { Handler } from "@/utils/validator"
-import { validate } from "@/utils/validator"
+import { ValidationSchemas, validate } from "@/utils/validation"
+import type { Handler } from "@/utils/validation"
 
 // Generate a 6-digit OTP using Web Crypto (Workers-native)
 const generateOTP = (): string => {
@@ -70,7 +70,7 @@ const recentlyRotated = (lastUsedAt: Date | null): boolean => {
 
 // OTP Request Validation Schema
 const otpRequestSchema = z.object({
-	phone: z.string().regex(/^01[1-9]\d{8}$/, "Invalid Bangladesh phone number format"),
+	phone: ValidationSchemas.phone,
 })
 
 // Request OTP with rate limiting
@@ -173,12 +173,12 @@ const issueTokens = async (
 
 // Signup Validation Schema
 const signupSchema = z.object({
-	phone: z.string().regex(/^01[1-9]\d{8}$/, "Invalid Bangladesh phone number format"),
-	code: z.string().regex(/^\d{6}$/, "OTP must be 6 digits"),
-	name: z.string().min(1, "Name is required"),
-	gender: z.enum(["male", "female"], "Gender must be male or female"),
-	birthYear: z.number().int().min(1900).max(new Date().getFullYear(), "Invalid birth year"),
-	deviceInfo: z.string().optional(),
+	phone: ValidationSchemas.phone,
+	code: ValidationSchemas.otp,
+	name: ValidationSchemas.name,
+	gender: ValidationSchemas.gender,
+	birthYear: ValidationSchemas.birthYear,
+	deviceInfo: ValidationSchemas.deviceInfo,
 })
 
 // Signup: Create new user profile upon successful OTP verification
@@ -233,9 +233,9 @@ const signup: Handler<typeof signupSchema> = async (c) => {
 
 // Signin Validation Schema
 const signinSchema = z.object({
-	phone: z.string().regex(/^01[1-9]\d{8}$/, "Invalid Bangladesh phone number format"),
-	code: z.string().regex(/^\d{6}$/, "OTP must be 6 digits"),
-	deviceInfo: z.string().optional(),
+	phone: ValidationSchemas.phone,
+	code: ValidationSchemas.otp,
+	deviceInfo: ValidationSchemas.deviceInfo,
 })
 
 // Signin: Login existing user with OTP verification
@@ -270,10 +270,7 @@ const signin: Handler<typeof signinSchema> = async (c) => {
 
 // Refresh Tokens Validation Schema
 const refreshTokensSchema = z.object({
-	refreshToken: z
-		.string()
-		.length(24, "Invalid refresh token")
-		.regex(/^[0-9a-z]{24}$/, "Invalid refresh token"),
+	refreshToken: ValidationSchemas.refreshToken,
 })
 
 // Refresh Access Token - Uses refresh token to get new access token
@@ -318,10 +315,7 @@ const refreshTokens: Handler<typeof refreshTokensSchema> = async (c) => {
 
 // Logout Validation Schema
 const logoutSchema = z.object({
-	refreshToken: z
-		.string()
-		.length(24, "Invalid refresh token")
-		.regex(/^[0-9a-z]{24}$/, "Invalid refresh token"),
+	refreshToken: ValidationSchemas.refreshToken,
 })
 
 // Logout - Revoke refresh token
