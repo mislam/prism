@@ -61,6 +61,8 @@ export const ValidationSchemas = {
 		.length(24, "Invalid refresh token length")
 		.regex(/^[0-9a-z]{24}$/, "Invalid refresh token format")
 		.transform((val) => val.trim()),
+
+	otpRequestPurpose: z.enum(["login", "signup"]),
 }
 
 // Export types for use in other files

@@ -8,6 +8,8 @@ The Lalbag API implements a mobile-first authentication strategy using access to
 
 #### 1. Initial Authentication (OTP Flow)
 
+**Login Flow:**
+
 ```mermaid
 sequenceDiagram
     participant Client
@@ -15,19 +17,52 @@ sequenceDiagram
     participant DB
     participant SMS
 
-    Client->>API: POST /auth/otp
+    Client->>API: POST /auth/otp (purpose: login)
     Note over API: Rate limit check (1m cooldown)
     API->>DB: Check recent OTPs
-    API->>DB: Store new OTP
-    API--)SMS: Send OTP (deferred via waitUntil)
-    API->>Client: 200 OK
+    API->>DB: Check if user exists (auth + user)
+
+    alt User exists
+        API->>DB: Store new OTP
+        API--)SMS: Send OTP (deferred via waitUntil)
+        API->>Client: 200 OK (userExists: true)
+    else User doesn't exist
+        API->>Client: 200 OK (userExists: false)
+    end
+```
+
+---
+
+**Signup Flow:**
+
+```mermaid
+sequenceDiagram
+    participant Client
+    participant API
+    participant DB
+    participant SMS
+
+    Client->>API: POST /auth/otp (purpose: signup)
+    Note over API: Rate limit check (1m cooldown)
+    API->>DB: Check recent OTPs
+    API->>DB: Check if user exists (auth + user)
+
+    alt User doesn't exist
+        API->>DB: Store new OTP
+        API--)SMS: Send OTP (deferred via waitUntil)
+        API->>Client: 200 OK
+    else User already exists
+        API->>Client: 409 Conflict
+    end
+```
 
     Client->>API: POST /auth/signup or /auth/login
     Note over API: Validate OTP (max 3 attempts)
     API->>DB: Check OTP
     API->>DB: Ensure Auth record (create if missing)
     API->>Client: Access Token + Refresh Token
-```
+
+````
 
 #### 2. Access Token Validation (Middleware Flow)
 
@@ -42,7 +77,7 @@ sequenceDiagram
     API->>DB: Check user exists
     Note over API: Set user context
     API->>Client: 200 OK with data
-```
+````
 
 #### 3. Token Refresh Flow
 
@@ -92,14 +127,40 @@ sequenceDiagram
 ```json
 // Request
 {
-	"phone": "01712345678"
+	"phone": "01712345678",
+	"purpose": "login" // or "signup"
 }
 
-// Response
+// Response for signup purpose (user doesn't exist)
 {
 	"ok": true,
 	"data": {
 		"message": "OTP sent"
+	}
+}
+
+// Response for signup purpose (user already exists)
+{
+	"ok": false,
+	"error": "User already exists. Please login instead.",
+	"code": "CONFLICT"
+}
+
+// Response for login purpose (user exists)
+{
+	"ok": true,
+	"data": {
+		"message": "OTP sent",
+		"userExists": true
+	}
+}
+
+// Response for login purpose (user doesn't exist)
+{
+	"ok": true,
+	"data": {
+		"message": "User not found",
+		"userExists": false
 	}
 }
 ```
@@ -207,6 +268,9 @@ sequenceDiagram
 - **Secure generation**: Uses Web Crypto API for cryptographically secure OTP generation
 - **SMS integration**: Real HTTP calls to BulkSMSBD API with proper error handling
 - **Development mode**: OTPs logged to console instead of sending SMS in development
+- **Purpose-based logic**:
+  - **Signup**: Checks if user exists first, returns error if user already exists, otherwise sends OTP
+  - **Login**: Checks if user exists first, only sends OTP if user exists
 
 #### Database Security
 

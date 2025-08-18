@@ -71,11 +71,12 @@ const recentlyRotated = (lastUsedAt: Date | null): boolean => {
 // OTP Request Validation Schema
 const otpRequestSchema = z.object({
 	phone: ValidationSchemas.phone,
+	purpose: ValidationSchemas.otpRequestPurpose,
 })
 
 // Request OTP with rate limiting
 const requestOTP: Handler<typeof otpRequestSchema> = async (c) => {
-	const { phone } = c.get("validated") // Retrieve validated data from context
+	const { phone, purpose } = c.get("validated") // Retrieve validated data from context
 
 	const db = getDb(c)
 	const [recentOTP] = await db.select().from(otps).where(eq(otps.phone, phone)).limit(1)
@@ -87,6 +88,31 @@ const requestOTP: Handler<typeof otpRequestSchema> = async (c) => {
 		recentOTP.createdAt > minutesAgo(AUTH_CONFIG.OTP_COOLDOWN_MINUTES)
 	) {
 		return res.tooManyRequests(c, "Too many requests, try again later")
+	}
+
+	// Check if user exists
+	let userExists = false
+	const [existingAuth] = await db.select().from(auth).where(eq(auth.phone, phone)).limit(1)
+	if (existingAuth) {
+		// Check if user profile exists for this auth record
+		const [existingUser] = await db
+			.select()
+			.from(users)
+			.where(eq(users.id, existingAuth.id))
+			.limit(1)
+		userExists = !!existingUser
+	}
+
+	if ("login" === purpose) {
+		// For login purpose, skip sending OTP if user doesn't exist
+		if (!userExists) {
+			return res.ok(c, { message: "User not found", userExists: false })
+		}
+	} else if ("signup" === purpose) {
+		// For signup purpose, return error if user already exists
+		if (userExists) {
+			return res.conflict(c, "User already exists. Please login instead.")
+		}
 	}
 
 	const otpCode = generateOTP()
@@ -103,7 +129,11 @@ const requestOTP: Handler<typeof otpRequestSchema> = async (c) => {
 	// Defer SMS sending so the response is fast; logs/HTTP happen in background
 	c.executionCtx.waitUntil(sendOTP(c, phone, otpCode))
 
-	return res.ok(c, { message: "OTP sent" })
+	// Return response with userExists flag for login purpose
+	return res.ok(c, {
+		message: "OTP sent",
+		...(purpose === "login" && { userExists: true }),
+	})
 }
 
 // Common OTP verification logic
