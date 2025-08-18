@@ -91,7 +91,7 @@
 
 - [ ] **Test Suite Implementation** - Add comprehensive testing for authentication system
   - Unit tests for auth handlers and utilities using Vitest (Hono's recommended testing framework)
-  - Integration tests for complete auth flows (signup, signin, token refresh, logout)
+  - Integration tests for complete auth flows (send OTP, sign up, login, token refresh, logout)
   - Test SMS service mocking and error scenarios
   - Set up CI/CD pipeline with automated testing
 - [ ] Add API documentation (OpenAPI/Swagger)

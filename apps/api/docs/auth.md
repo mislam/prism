@@ -22,7 +22,7 @@ sequenceDiagram
     API--)SMS: Send OTP (deferred via waitUntil)
     API->>Client: 200 OK
 
-    Client->>API: POST /auth/signup or /auth/signin
+    Client->>API: POST /auth/signup or /auth/login
     Note over API: Validate OTP (max 3 attempts)
     API->>DB: Check OTP
     API->>DB: Ensure Auth record (create if missing)
@@ -129,9 +129,9 @@ sequenceDiagram
 }
 ```
 
-#### Signin
+#### Login
 
-`POST` `/auth/signin`
+`POST` `/auth/login`
 
 ```json
 // Request

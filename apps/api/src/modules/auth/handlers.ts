@@ -203,7 +203,7 @@ const signup: Handler<typeof signupSchema> = async (c) => {
 			.where(eq(users.id, existingAuth.id))
 			.limit(1)
 		if (existingUser) {
-			return res.conflict(c, "User already exists. Please sign in instead.")
+			return res.conflict(c, "User already exists. Please login instead.")
 		}
 		// This case shouldn't happen in normal flow, but handle gracefully
 		return res.conflict(c, "Account setup incomplete. Please contact support.")
@@ -231,15 +231,15 @@ const signup: Handler<typeof signupSchema> = async (c) => {
 	return res.created(c, tokens)
 }
 
-// Signin Validation Schema
-const signinSchema = z.object({
+// Login Validation Schema
+const loginSchema = z.object({
 	phone: ValidationSchemas.phone,
 	code: ValidationSchemas.otp,
 	deviceInfo: ValidationSchemas.deviceInfo,
 })
 
-// Signin: Login existing user with OTP verification
-const signin: Handler<typeof signinSchema> = async (c) => {
+// Login: Login existing user with OTP verification
+const login: Handler<typeof loginSchema> = async (c) => {
 	const { phone, code, deviceInfo } = c.get("validated")
 
 	// Verify OTP first
@@ -335,7 +335,7 @@ const logout: Handler<typeof logoutSchema> = async (c) => {
 export const registerRoutes = (app: Hono) => {
 	app.post("/auth/otp", validate(otpRequestSchema), requestOTP)
 	app.post("/auth/signup", validate(signupSchema), signup)
-	app.post("/auth/signin", validate(signinSchema), signin)
+	app.post("/auth/login", validate(loginSchema), login)
 	app.post("/auth/token/refresh", validate(refreshTokensSchema), refreshTokens)
 	app.post("/auth/logout", validate(logoutSchema), logout)
 }
