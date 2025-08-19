@@ -257,8 +257,8 @@ sequenceDiagram
 
 - **Access tokens**: Short-lived (30 minutes) JWT tokens with HS256 algorithm for API access
 - **Refresh tokens**: Long-lived (30 days) cryptographically secure 24-character base36 strings using 128-bit entropy
-- **Token rotation**: Refresh tokens are rotated on each use to prevent replay attacks
-- **Cooldown protection**: Prevents rapid token rotation abuse (5-minute cooldown)
+- **Token refresh**: Tokens are refreshed to prevent replay attacks
+- **Cooldown protection**: Prevents rapid token refresh abuse (5-minute cooldown)
 
 #### OTP Security
 

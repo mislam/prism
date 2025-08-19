@@ -56,7 +56,7 @@
   - Log background task outcomes (SMS send, token updates)
 
 - [ ] **Observability & Alerts**
-  - Track KPIs (OTP success rate, rotate errors, 4xx/5xx) via Workers Analytics/Log sinks
+  - Track KPIs (OTP success rate, refresh errors, 4xx/5xx) via Workers Analytics/Log sinks
   - Alerts on SMS failure spikes or unusual auth errors
 
 ## Marketplace Features (Future)

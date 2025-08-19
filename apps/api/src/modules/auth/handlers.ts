@@ -56,17 +56,17 @@ export const generateRefreshToken = (): string => {
 }
 
 /**
- * Check if token was recently rotated (within cooldown period)
+ * Check if token was recently refreshed (within cooldown period)
  * @param lastUsedAt - Last time the token was used
- * @returns true if recently rotated (should block), false if rotation allowed
+ * @returns true if recently refreshed (should block), false if refresh allowed
  */
-const recentlyRotated = (lastUsedAt: Date | null): boolean => {
+const recentlyRefreshed = (lastUsedAt: Date | null): boolean => {
 	if (!lastUsedAt) {
 		return false
 	}
 
 	const timeSinceLastUse = now().getTime() - lastUsedAt.getTime()
-	const cooldownMs = AUTH_CONFIG.ROTATION_COOLDOWN_MINUTES * 60 * 1000
+	const cooldownMs = AUTH_CONFIG.REFRESH_COOLDOWN_MINUTES * 60 * 1000
 
 	return timeSinceLastUse < cooldownMs
 }
@@ -324,8 +324,8 @@ const refreshTokens: Handler<typeof refreshTokensSchema> = async (c) => {
 		return res.unauthorized(c, "User not found")
 	}
 
-	// Check cooldown: prevent rapid rotation abuse
-	if (recentlyRotated(token.lastUsedAt)) {
+	// Check cooldown: prevent rapid refresh abuse
+	if (recentlyRefreshed(token.lastUsedAt)) {
 		return res.tooManyRequests(c, "Too many requests, try again later")
 	}
 
