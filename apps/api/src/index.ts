@@ -1,5 +1,6 @@
 import { Hono } from "hono"
 import { cors } from "hono/cors"
+
 import { corsConfig } from "@/config/cors"
 import * as health from "@/handlers/health"
 import { errorHandler, notFoundHandler, json } from "@/middlewares"

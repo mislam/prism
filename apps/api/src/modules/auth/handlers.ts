@@ -1,9 +1,13 @@
 import { eq } from "drizzle-orm"
-import type { Context, Hono } from "hono"
 import { sign } from "hono/jwt"
 import { z } from "zod"
+
 import { AUTH_CONFIG } from "./config"
+
 import type { TokenResponse } from "./types"
+import type { Handler } from "@/utils/validation"
+import type { Context, Hono } from "hono"
+
 import { getDb } from "@/adapters/database"
 import { sendOTP } from "@/adapters/sms"
 import { auth, otps, tokens, users } from "@/db/schema"
@@ -11,7 +15,6 @@ import { daysFromNow, minutesAgo, minutesFromNow, now } from "@/utils/date"
 import { getEnv } from "@/utils/env"
 import { res } from "@/utils/response"
 import { ValidationSchemas, validate } from "@/utils/validation"
-import type { Handler } from "@/utils/validation"
 
 // Generate a 6-digit OTP using Web Crypto (Workers-native)
 const generateOTP = (): string => {

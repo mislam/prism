@@ -14,6 +14,7 @@
 		"format": "prettier --write .",
 		"typecheck": "turbo typecheck",
 		"lint": "turbo lint",
+		"lint:fix": "turbo lint:fix",
 		"prepare": "husky"
 	},
 	"devDependencies": {

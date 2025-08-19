@@ -1,6 +1,7 @@
 import { createId } from "@paralleldrive/cuid2"
-import type { InferInsertModel, InferSelectModel } from "drizzle-orm"
 import { index, integer, pgEnum, pgTable, text, timestamp } from "drizzle-orm/pg-core"
+
+import type { InferInsertModel, InferSelectModel } from "drizzle-orm"
 
 // Enums
 export const genderEnum = pgEnum("gender", ["male", "female"])

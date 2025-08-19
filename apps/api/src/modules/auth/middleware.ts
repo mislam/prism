@@ -1,7 +1,9 @@
 import { eq } from "drizzle-orm"
-import type { Context, Next } from "hono"
 import { verify } from "hono/jwt"
+
 import type { AccessTokenPayload } from "./types"
+import type { Context, Next } from "hono"
+
 import { getDb } from "@/adapters/database"
 import { users } from "@/db/schema"
 import { getEnv } from "@/utils/env"

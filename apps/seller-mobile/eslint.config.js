@@ -6,6 +6,70 @@ module.exports = defineConfig([
 	expoConfig,
 	eslintPluginPrettierRecommended,
 	{
+		rules: {
+			// Override Expo's import/order with better organization
+			"import/order": [
+				"error",
+				{
+					groups: [
+						"builtin",
+						"external",
+						"internal",
+						"parent",
+						"sibling",
+						"index",
+						"object",
+						"type",
+					],
+					"newlines-between": "always",
+					alphabetize: {
+						order: "asc",
+						caseInsensitive: true,
+					},
+					pathGroups: [
+						{
+							pattern: "react",
+							group: "external",
+							position: "before",
+						},
+						{
+							pattern: "react-native",
+							group: "external",
+							position: "after",
+						},
+						{
+							pattern: "expo*",
+							group: "external",
+							position: "after",
+						},
+						{
+							pattern: "@/**",
+							group: "internal",
+							position: "after",
+						},
+					],
+					pathGroupsExcludedImportTypes: ["react"],
+				},
+			],
+			// Ensure no duplicate imports
+			"import/no-duplicates": "error",
+			// TypeScript import rules for better type imports
+			"@typescript-eslint/consistent-type-imports": [
+				"error",
+				{
+					prefer: "type-imports",
+					fixStyle: "inline-type-imports",
+				},
+			],
+			// Disable some overly strict Expo rules that might conflict
+			"import/no-unresolved": "off",
+			"import/named": "off",
+			"import/namespace": "off",
+			"import/default": "off",
+			"import/export": "off",
+		},
+	},
+	{
 		ignores: [".expo/", "node_modules/", "dist/", "android/", "ios/"],
 	},
 ])

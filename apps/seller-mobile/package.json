@@ -10,7 +10,8 @@
 		"setup:android": "expo prebuild -p android --clean && expo run:android --no-build-cache --device",
 		"dev": "expo start --dev-client --lan --clear",
 		"typecheck": "tsc --noEmit",
-		"lint": "expo lint"
+		"lint": "expo lint",
+		"lint:fix": "expo lint --fix"
 	},
 	"dependencies": {
 		"expo": "~53.0.20",

@@ -72,7 +72,30 @@ const typeCheckedRules = {
 export default [
 	...baseConfig,
 	{
-		rules: typeCheckedRules,
+		rules: {
+			...typeCheckedRules,
+			// Import member sorting rules
+			"import-x/order": [
+				"error",
+				{
+					groups: [
+						"builtin",
+						"external",
+						"internal",
+						"parent",
+						"sibling",
+						"index",
+						"object",
+						"type",
+					],
+					"newlines-between": "always",
+					alphabetize: {
+						order: "asc",
+						caseInsensitive: true,
+					},
+				},
+			],
+		},
 	},
 	{
 		// Ignore build artifacts and generated files

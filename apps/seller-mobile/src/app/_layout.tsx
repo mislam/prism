@@ -1,6 +1,8 @@
-import { StatusBar } from "expo-status-bar"
 import { useColorScheme } from "nativewind"
+
 import { Text, View } from "react-native"
+
+import { StatusBar } from "expo-status-bar"
 
 import "@/styles/app.css"
 

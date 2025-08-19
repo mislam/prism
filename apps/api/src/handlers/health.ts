@@ -1,4 +1,5 @@
 import type { Context, Hono } from "hono"
+
 import { checkDbHealth } from "@/adapters/database"
 import { res } from "@/utils/response"
 

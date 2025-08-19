@@ -69,6 +69,9 @@ pnpm typecheck
 
 # Lint code across all apps (using Turbo)
 pnpm lint
+
+# Fix lint issues across all apps (using Turbo)
+pnpm lint:fix
 ```
 
 ### Git Hooks
