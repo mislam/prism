@@ -83,6 +83,35 @@ export const res = {
 	unauthorized: (c: Context, error = "Unauthorized") =>
 		res.err(c, error, { status: 401, code: "UNAUTHORIZED" }),
 
+	// Specific authentication error codes
+	missingToken: (c: Context, error = "Access token required") =>
+		res.err(c, error, { status: 401, code: "MISSING_TOKEN" }),
+
+	invalidToken: (c: Context, error = "Invalid access token") =>
+		res.err(c, error, { status: 401, code: "INVALID_TOKEN" }),
+
+	expiredToken: (c: Context, error = "Access token expired") =>
+		res.err(c, error, { status: 401, code: "EXPIRED_TOKEN" }),
+
+	invalidRefreshToken: (c: Context, error = "Invalid or expired refresh token") =>
+		res.err(c, error, { status: 401, code: "INVALID_REFRESH_TOKEN" }),
+
+	invalidOtp: (c: Context, error = "Invalid OTP code") =>
+		res.err(c, error, { status: 401, code: "INVALID_OTP" }),
+
+	expiredOtp: (c: Context, error = "OTP has expired") =>
+		res.err(c, error, { status: 401, code: "EXPIRED_OTP" }),
+
+	tooManyOtpAttempts: (c: Context, error = "Too many failed attempts. Please request a new OTP.") =>
+		res.err(c, error, { status: 401, code: "TOO_MANY_OTP_ATTEMPTS" }),
+
+	// Rate limiting errors
+	rateLimited: (c: Context, error = "Too many requests, try again later") =>
+		res.err(c, error, { status: 429, code: "RATE_LIMITED" }),
+
+	otpRateLimited: (c: Context, error = "Too many OTP requests, try again later") =>
+		res.err(c, error, { status: 429, code: "OTP_RATE_LIMITED" }),
+
 	forbidden: (c: Context, error = "Forbidden") =>
 		res.err(c, error, { status: 403, code: "FORBIDDEN" }),
 
@@ -103,6 +132,23 @@ export const res = {
 
 	serviceUnavailable: (c: Context, error = "Service unavailable") =>
 		res.err(c, error, { status: 503, code: "SERVICE_UNAVAILABLE" }),
+
+	// Database and external service errors
+	databaseError: (c: Context, error = "Database operation failed") =>
+		res.err(c, error, { status: 500, code: "DATABASE_ERROR" }),
+
+	smsServiceError: (c: Context, error = "SMS service unavailable") =>
+		res.err(c, error, { status: 503, code: "SMS_SERVICE_ERROR" }),
+
+	// User-specific errors
+	userNotFound: (c: Context, error = "User not found") =>
+		res.err(c, error, { status: 404, code: "USER_NOT_FOUND" }),
+
+	userExists: (c: Context, error = "User already exists") =>
+		res.err(c, error, { status: 409, code: "USER_EXISTS" }),
+
+	profileIncomplete: (c: Context, error = "User profile incomplete") =>
+		res.err(c, error, { status: 409, code: "PROFILE_INCOMPLETE" }),
 }
 
 // Export types

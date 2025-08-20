@@ -1,7 +1,7 @@
 import { eq } from "drizzle-orm"
 import { verify } from "hono/jwt"
 
-import type { AccessTokenPayload } from "./types"
+import type { JWTPayload } from "./types"
 import type { Context, Next } from "hono"
 
 import { getDb } from "@/adapters/database"
@@ -10,8 +10,8 @@ import { getEnv } from "@/utils/env"
 import { res } from "@/utils/response"
 
 // Verify an access token (local to middleware since it's only used here)
-const verifyAccessToken = async (c: Context, token: string): Promise<AccessTokenPayload> => {
-	const payload = (await verify(token, getEnv(c).JWT_SECRET)) as unknown as AccessTokenPayload
+const verifyAccessToken = async (c: Context, token: string): Promise<JWTPayload> => {
+	const payload = (await verify(token, getEnv(c).JWT_SECRET)) as unknown as JWTPayload
 	return payload
 }
 
@@ -20,7 +20,7 @@ export const requireAuth = async (c: Context, next: Next) => {
 	const authHeader = c.req.header("Authorization")
 
 	if (!authHeader?.startsWith("Bearer ")) {
-		return res.unauthorized(c, "Access token required")
+		return res.missingToken(c)
 	}
 
 	const token = authHeader.split(" ")[1]
@@ -37,13 +37,14 @@ export const requireAuth = async (c: Context, next: Next) => {
 		// Only log actual security issues, not normal expired tokens
 		if (error instanceof Error && error.message.includes("expired")) {
 			// Don't log expired tokens - this is normal user behavior
+			return res.expiredToken(c)
 		} else {
 			// Log potential security issues
 			console.warn("Access token verification failed:", {
 				error: error instanceof Error ? error.message : "Unknown error",
 				tokenPrefix: token.substring(0, 10) + "...",
 			})
+			return res.invalidToken(c)
 		}
-		return res.unauthorized(c, "Invalid or expired access token")
 	}
 }

@@ -4,7 +4,7 @@ import { z } from "zod"
 
 import { AUTH_CONFIG } from "./config"
 
-import type { TokenResponse } from "./types"
+import type { TokenResponse, OTPVerificationResult } from "./types"
 import type { Handler } from "@/utils/validation"
 import type { Context, Hono } from "hono"
 
@@ -90,7 +90,7 @@ const requestOTP: Handler<typeof otpRequestSchema> = async (c) => {
 		recentOTP.createdAt &&
 		recentOTP.createdAt > minutesAgo(AUTH_CONFIG.OTP_COOLDOWN_MINUTES)
 	) {
-		return res.tooManyRequests(c, "Too many requests, try again later")
+		return res.otpRateLimited(c)
 	}
 
 	// Check if user exists
@@ -114,23 +114,28 @@ const requestOTP: Handler<typeof otpRequestSchema> = async (c) => {
 	} else if ("signup" === purpose) {
 		// For signup purpose, return error if user already exists
 		if (userExists) {
-			return res.conflict(c, "User already exists. Please login instead.")
+			return res.userExists(c, "User already exists. Please login instead.")
 		}
 	}
 
 	const otpCode = generateOTP()
 	const expiresAt = minutesFromNow(AUTH_CONFIG.OTP_EXPIRY_MINUTES)
 
-	await db
-		.insert(otps)
-		.values({ phone, code: otpCode, expiresAt, attempts: 0, createdAt: now() })
-		.onConflictDoUpdate({
-			target: otps.phone,
-			set: { code: otpCode, expiresAt, attempts: 0, createdAt: now() },
-		})
+	try {
+		await db
+			.insert(otps)
+			.values({ phone, code: otpCode, expiresAt, attempts: 0, createdAt: now() })
+			.onConflictDoUpdate({
+				target: otps.phone,
+				set: { code: otpCode, expiresAt, attempts: 0, createdAt: now() },
+			})
 
-	// Defer SMS sending so the response is fast; logs/HTTP happen in background
-	c.executionCtx.waitUntil(sendOTP(c, phone, otpCode))
+		// Defer SMS sending so the response is fast; logs/HTTP happen in background
+		c.executionCtx.waitUntil(sendOTP(c, phone, otpCode))
+	} catch (error) {
+		console.error("Failed to save OTP to database:", error)
+		return res.databaseError(c, "Failed to process OTP request")
+	}
 
 	// Return response with userExists flag for login purpose
 	return res.ok(c, {
@@ -140,25 +145,37 @@ const requestOTP: Handler<typeof otpRequestSchema> = async (c) => {
 }
 
 // Common OTP verification logic
-const verifyOTPCode = async (c: Context, phone: string, code: string) => {
+const verifyOTPCode = async (
+	c: Context,
+	phone: string,
+	code: string,
+): Promise<OTPVerificationResult> => {
 	const db = getDb(c)
 	const [otp] = await db.select().from(otps).where(eq(otps.phone, phone)).limit(1)
 
 	// Check if OTP exists and hasn't exceeded max attempts
 	if (!otp) {
-		return { success: false, error: "No OTP found for this phone number" }
+		return {
+			success: false,
+			errorCode: "OTP_NOT_FOUND",
+			error: "No OTP found for this phone number",
+		}
 	}
 
 	if (otp.expiresAt < now()) {
 		// Clean up expired OTP
 		await db.delete(otps).where(eq(otps.phone, phone))
-		return { success: false, error: "OTP has expired" }
+		return { success: false, errorCode: "OTP_EXPIRED", error: "OTP has expired" }
 	}
 
 	if ((otp.attempts ?? 0) >= AUTH_CONFIG.OTP_MAX_ATTEMPTS) {
 		// Clean up OTP that has exceeded max attempts
 		await db.delete(otps).where(eq(otps.phone, phone))
-		return { success: false, error: "Too many failed attempts. Please request a new OTP." }
+		return {
+			success: false,
+			errorCode: "TOO_MANY_OTP_ATTEMPTS",
+			error: "Too many failed attempts. Please request a new OTP.",
+		}
 	}
 
 	// Check if OTP code matches
@@ -170,10 +187,14 @@ const verifyOTPCode = async (c: Context, phone: string, code: string) => {
 		if (newAttempts >= AUTH_CONFIG.OTP_MAX_ATTEMPTS) {
 			// Clean up OTP that has now exceeded max attempts
 			await db.delete(otps).where(eq(otps.phone, phone))
-			return { success: false, error: "Too many failed attempts. Please request a new OTP." }
+			return {
+				success: false,
+				errorCode: "TOO_MANY_OTP_ATTEMPTS",
+				error: "Too many failed attempts. Please request a new OTP.",
+			}
 		}
 
-		return { success: false, error: "Invalid OTP code" }
+		return { success: false, errorCode: "INVALID_OTP", error: "Invalid OTP code" }
 	}
 
 	// OTP is valid - clean it up
@@ -221,7 +242,19 @@ const signup: Handler<typeof signupSchema> = async (c) => {
 	// Verify OTP first
 	const otpResult = await verifyOTPCode(c, phone, code)
 	if (!otpResult.success) {
-		return res.unauthorized(c, otpResult.error)
+		// Map OTP error codes to specific API error codes
+		switch (otpResult.errorCode) {
+			case "OTP_EXPIRED":
+				return res.expiredOtp(c)
+			case "TOO_MANY_OTP_ATTEMPTS":
+				return res.tooManyOtpAttempts(c)
+			case "INVALID_OTP":
+				return res.invalidOtp(c)
+			case "OTP_NOT_FOUND":
+				return res.unauthorized(c, otpResult.error || "OTP verification failed")
+			default:
+				return res.unauthorized(c, otpResult.error || "OTP verification failed")
+		}
 	}
 
 	const db = getDb(c)
@@ -236,10 +269,10 @@ const signup: Handler<typeof signupSchema> = async (c) => {
 			.where(eq(users.id, existingAuth.id))
 			.limit(1)
 		if (existingUser) {
-			return res.conflict(c, "User already exists. Please login instead.")
+			return res.userExists(c, "User already exists. Please login instead.")
 		}
 		// This case shouldn't happen in normal flow, but handle gracefully
-		return res.conflict(c, "Account setup incomplete. Please contact support.")
+		return res.profileIncomplete(c, "Account setup incomplete. Please contact support.")
 	}
 
 	// Create new user (auth + user profile)
@@ -278,7 +311,19 @@ const login: Handler<typeof loginSchema> = async (c) => {
 	// Verify OTP first
 	const otpResult = await verifyOTPCode(c, phone, code)
 	if (!otpResult.success) {
-		return res.unauthorized(c, otpResult.error)
+		// Map OTP error codes to specific API error codes
+		switch (otpResult.errorCode) {
+			case "OTP_EXPIRED":
+				return res.expiredOtp(c)
+			case "TOO_MANY_OTP_ATTEMPTS":
+				return res.tooManyOtpAttempts(c)
+			case "INVALID_OTP":
+				return res.invalidOtp(c)
+			case "OTP_NOT_FOUND":
+				return res.unauthorized(c, otpResult.error || "OTP verification failed")
+			default:
+				return res.unauthorized(c, otpResult.error || "OTP verification failed")
+		}
 	}
 
 	const db = getDb(c)
@@ -286,13 +331,13 @@ const login: Handler<typeof loginSchema> = async (c) => {
 	// Check if user exists
 	const [existingAuth] = await db.select().from(auth).where(eq(auth.phone, phone)).limit(1)
 	if (!existingAuth) {
-		return res.notFound(c, "User not found. Please sign up first.")
+		return res.userNotFound(c, "User not found. Please sign up first.")
 	}
 
 	// Ensure user profile exists (data consistency check)
 	const [existingUser] = await db.select().from(users).where(eq(users.id, existingAuth.id)).limit(1)
 	if (!existingUser) {
-		return res.conflict(c, "User profile incomplete. Please sign up again.")
+		return res.profileIncomplete(c, "User profile incomplete. Please sign up again.")
 	}
 
 	// Issue authentication tokens
@@ -315,7 +360,7 @@ const refreshTokens: Handler<typeof refreshTokensSchema> = async (c) => {
 
 	// Verify refresh token is valid and not expired
 	if (!token || token.revokedAt || token.expiresAt < now()) {
-		return res.unauthorized(c, "Invalid or expired refresh token")
+		return res.invalidRefreshToken(c)
 	}
 
 	// Get the auth record from the refresh token
@@ -326,7 +371,7 @@ const refreshTokens: Handler<typeof refreshTokensSchema> = async (c) => {
 
 	// Check cooldown: prevent rapid refresh abuse
 	if (recentlyRefreshed(token.lastUsedAt)) {
-		return res.tooManyRequests(c, "Too many requests, try again later")
+		return res.rateLimited(c)
 	}
 
 	// Generate new refresh token and update existing record

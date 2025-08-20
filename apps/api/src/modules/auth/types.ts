@@ -1,14 +1,14 @@
 // Authentication-related type definitions
 
-// Typed access token payload used across the auth module
-export interface AccessTokenPayload {
+// JWT payload structure for access tokens
+export interface JWTPayload {
 	sub: string
+	iat: number
 	exp: number
-	iat?: number
 }
 
 // User context types
-export interface UserContext {
+interface UserContext {
 	id: string
 }
 
@@ -17,6 +17,21 @@ export interface TokenResponse {
 	accessToken: string
 	refreshToken: string
 }
+
+// OTP verification result types
+export type OTPErrorCode = "OTP_NOT_FOUND" | "OTP_EXPIRED" | "TOO_MANY_OTP_ATTEMPTS" | "INVALID_OTP"
+
+export interface OTPVerificationSuccess {
+	success: true
+}
+
+export interface OTPVerificationFailure {
+	success: false
+	errorCode: OTPErrorCode
+	error: string
+}
+
+export type OTPVerificationResult = OTPVerificationSuccess | OTPVerificationFailure
 
 // Extend Hono's Context type to include user-specific context variables
 // This makes c.get("user") return proper types with full type safety

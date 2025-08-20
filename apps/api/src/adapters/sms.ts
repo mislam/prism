@@ -14,7 +14,7 @@ export const sendOTP = async (c: Context, phone: string, otp: string) => {
 
 	// Development: log OTP instead of sending
 	if (isDev(c)) {
-		console.log(message)
+		console.log(`[SMS] ${message}`)
 		return
 	}
 

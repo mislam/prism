@@ -140,3 +140,4 @@ ENV=development
 - Authentication Guide: [docs/auth.md](docs/auth.md)
 - SMS Provider: [docs/sms.md](docs/sms.md)
 - Middleware Architecture: [docs/middleware.md](docs/middleware.md)
+- Error Handling [docs/error.md](docs/error.md)
