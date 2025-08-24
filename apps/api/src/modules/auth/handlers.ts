@@ -1,11 +1,18 @@
+import {
+	otpRequestSchema,
+	signupSchema,
+	loginSchema,
+	refreshTokensSchema,
+	logoutSchema,
+} from "@lalbag/types"
 import { eq } from "drizzle-orm"
 import { sign } from "hono/jwt"
-import { z } from "zod"
 
 import { AUTH_CONFIG } from "./config"
 
-import type { TokenResponse, OTPVerificationResult } from "./types"
+import type { OtpVerificationResult } from "./types"
 import type { Handler } from "@/utils/validation"
+import type { OtpResponse, TokenResponse } from "@lalbag/types"
 import type { Context, Hono } from "hono"
 
 import { getDb } from "@/adapters/database"
@@ -14,7 +21,7 @@ import { auth, otps, tokens, users } from "@/db/schema"
 import { daysFromNow, minutesAgo, minutesFromNow, now } from "@/utils/date"
 import { getEnv } from "@/utils/env"
 import { res } from "@/utils/response"
-import { ValidationSchemas, validate } from "@/utils/validation"
+import { validate } from "@/utils/validation"
 
 // Generate a 6-digit OTP using Web Crypto (Workers-native)
 const generateOTP = (): string => {
@@ -71,12 +78,6 @@ const recentlyRefreshed = (lastUsedAt: Date | null): boolean => {
 	return timeSinceLastUse < cooldownMs
 }
 
-// OTP Request Validation Schema
-const otpRequestSchema = z.object({
-	phone: ValidationSchemas.phone,
-	purpose: ValidationSchemas.otpRequestPurpose,
-})
-
 // Request OTP with rate limiting
 const requestOTP: Handler<typeof otpRequestSchema> = async (c) => {
 	const { phone, purpose } = c.get("validated") // Retrieve validated data from context
@@ -109,7 +110,7 @@ const requestOTP: Handler<typeof otpRequestSchema> = async (c) => {
 	if ("login" === purpose) {
 		// For login purpose, skip sending OTP if user doesn't exist
 		if (!userExists) {
-			return res.ok(c, { message: "User not found", userExists: false })
+			return res.ok(c, { message: "User not found", userExists } as OtpResponse)
 		}
 	} else if ("signup" === purpose) {
 		// For signup purpose, return error if user already exists
@@ -140,8 +141,8 @@ const requestOTP: Handler<typeof otpRequestSchema> = async (c) => {
 	// Return response with userExists flag for login purpose
 	return res.ok(c, {
 		message: "OTP sent",
-		...(purpose === "login" && { userExists: true }),
-	})
+		userExists,
+	} as OtpResponse)
 }
 
 // Common OTP verification logic
@@ -149,7 +150,7 @@ const verifyOTPCode = async (
 	c: Context,
 	phone: string,
 	code: string,
-): Promise<OTPVerificationResult> => {
+): Promise<OtpVerificationResult> => {
 	const db = getDb(c)
 	const [otp] = await db.select().from(otps).where(eq(otps.phone, phone)).limit(1)
 
@@ -173,7 +174,7 @@ const verifyOTPCode = async (
 		await db.delete(otps).where(eq(otps.phone, phone))
 		return {
 			success: false,
-			errorCode: "TOO_MANY_OTP_ATTEMPTS",
+			errorCode: "OTP_MAX_ATTEMPTS",
 			error: "Too many failed attempts. Please request a new OTP.",
 		}
 	}
@@ -189,12 +190,12 @@ const verifyOTPCode = async (
 			await db.delete(otps).where(eq(otps.phone, phone))
 			return {
 				success: false,
-				errorCode: "TOO_MANY_OTP_ATTEMPTS",
+				errorCode: "OTP_MAX_ATTEMPTS",
 				error: "Too many failed attempts. Please request a new OTP.",
 			}
 		}
 
-		return { success: false, errorCode: "INVALID_OTP", error: "Invalid OTP code" }
+		return { success: false, errorCode: "OTP_INVALID", error: "Invalid OTP code" }
 	}
 
 	// OTP is valid - clean it up
@@ -225,16 +226,6 @@ const issueTokens = async (
 	return { accessToken, refreshToken }
 }
 
-// Signup Validation Schema
-const signupSchema = z.object({
-	phone: ValidationSchemas.phone,
-	code: ValidationSchemas.otp,
-	name: ValidationSchemas.name,
-	gender: ValidationSchemas.gender,
-	birthYear: ValidationSchemas.birthYear,
-	deviceInfo: ValidationSchemas.deviceInfo,
-})
-
 // Signup: Create new user profile upon successful OTP verification
 const signup: Handler<typeof signupSchema> = async (c) => {
 	const { phone, code, name, gender, birthYear, deviceInfo } = c.get("validated")
@@ -246,9 +237,9 @@ const signup: Handler<typeof signupSchema> = async (c) => {
 		switch (otpResult.errorCode) {
 			case "OTP_EXPIRED":
 				return res.expiredOtp(c)
-			case "TOO_MANY_OTP_ATTEMPTS":
+			case "OTP_MAX_ATTEMPTS":
 				return res.tooManyOtpAttempts(c)
-			case "INVALID_OTP":
+			case "OTP_INVALID":
 				return res.invalidOtp(c)
 			case "OTP_NOT_FOUND":
 				return res.unauthorized(c, otpResult.error || "OTP verification failed")
@@ -297,13 +288,6 @@ const signup: Handler<typeof signupSchema> = async (c) => {
 	return res.created(c, tokens)
 }
 
-// Login Validation Schema
-const loginSchema = z.object({
-	phone: ValidationSchemas.phone,
-	code: ValidationSchemas.otp,
-	deviceInfo: ValidationSchemas.deviceInfo,
-})
-
 // Login: Login existing user with OTP verification
 const login: Handler<typeof loginSchema> = async (c) => {
 	const { phone, code, deviceInfo } = c.get("validated")
@@ -315,9 +299,9 @@ const login: Handler<typeof loginSchema> = async (c) => {
 		switch (otpResult.errorCode) {
 			case "OTP_EXPIRED":
 				return res.expiredOtp(c)
-			case "TOO_MANY_OTP_ATTEMPTS":
+			case "OTP_MAX_ATTEMPTS":
 				return res.tooManyOtpAttempts(c)
-			case "INVALID_OTP":
+			case "OTP_INVALID":
 				return res.invalidOtp(c)
 			case "OTP_NOT_FOUND":
 				return res.unauthorized(c, otpResult.error || "OTP verification failed")
@@ -345,11 +329,6 @@ const login: Handler<typeof loginSchema> = async (c) => {
 
 	return res.ok(c, tokens)
 }
-
-// Refresh Tokens Validation Schema
-const refreshTokensSchema = z.object({
-	refreshToken: ValidationSchemas.refreshToken,
-})
 
 // Refresh Access Token - Uses refresh token to get new access token
 const refreshTokens: Handler<typeof refreshTokensSchema> = async (c) => {
@@ -390,11 +369,6 @@ const refreshTokens: Handler<typeof refreshTokensSchema> = async (c) => {
 	const accessToken = await generateAccessToken(c, token.authId)
 	return res.ok(c, { accessToken, refreshToken: newRefreshToken })
 }
-
-// Logout Validation Schema
-const logoutSchema = z.object({
-	refreshToken: ValidationSchemas.refreshToken,
-})
 
 // Logout - Revoke refresh token
 const logout: Handler<typeof logoutSchema> = async (c) => {

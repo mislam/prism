@@ -1,5 +1,10 @@
 {
-	"folders": [{ "path": ".." }, { "path": "../apps/api" }, { "path": "../apps/seller-mobile" }],
+	"folders": [
+		{ "path": ".." },
+		{ "path": "../packages/types" },
+		{ "path": "../apps/api" },
+		{ "path": "../apps/seller-mobile" },
+	],
 	"settings": {
 		"editor.defaultFormatter": "esbenp.prettier-vscode",
 		"editor.formatOnSave": true,

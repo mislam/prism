@@ -1,20 +1,6 @@
+import type { SuccessResponse, ErrorResponse } from "@lalbag/types"
 import type { Context } from "hono"
 import type { StatusCode, ContentfulStatusCode } from "hono/utils/http-status"
-
-// Response interfaces
-interface SuccessResponse<T = unknown> {
-	ok: true
-	data: T
-	message?: string
-	meta?: Record<string, unknown>
-}
-
-interface ErrorResponse {
-	ok: false
-	error: string
-	code?: string
-	details?: unknown
-}
 
 interface PaginationMeta {
 	page: number
@@ -33,7 +19,6 @@ interface ResponseOptions {
 export const res = {
 	ok: <T>(c: Context, data: T, options: ResponseOptions = {}) => {
 		const response: SuccessResponse<T> = {
-			ok: true,
 			data,
 		}
 		if (options.message) response.message = options.message
@@ -68,10 +53,9 @@ export const res = {
 		options: ResponseOptions & { code?: string; details?: unknown } = {},
 	) => {
 		const response: ErrorResponse = {
-			ok: false,
 			error,
+			code: options.code ?? "UNKNOWN_ERROR",
 		}
-		if (options.code) response.code = options.code
 		if (options.details !== undefined) response.details = options.details
 
 		return c.json(response, options.status ?? 400)
@@ -97,13 +81,13 @@ export const res = {
 		res.err(c, error, { status: 401, code: "INVALID_REFRESH_TOKEN" }),
 
 	invalidOtp: (c: Context, error = "Invalid OTP code") =>
-		res.err(c, error, { status: 401, code: "INVALID_OTP" }),
+		res.err(c, error, { status: 401, code: "OTP_INVALID" }),
 
 	expiredOtp: (c: Context, error = "OTP has expired") =>
 		res.err(c, error, { status: 401, code: "EXPIRED_OTP" }),
 
 	tooManyOtpAttempts: (c: Context, error = "Too many failed attempts. Please request a new OTP.") =>
-		res.err(c, error, { status: 401, code: "TOO_MANY_OTP_ATTEMPTS" }),
+		res.err(c, error, { status: 401, code: "OTP_MAX_ATTEMPTS" }),
 
 	// Rate limiting errors
 	rateLimited: (c: Context, error = "Too many requests, try again later") =>

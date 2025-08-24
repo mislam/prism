@@ -35,9 +35,9 @@ All error responses follow this consistent structure:
 | `INVALID_TOKEN`         | Invalid access token     | Malformed or corrupted JWT      |
 | `EXPIRED_TOKEN`         | Access token expired     | JWT past expiration time        |
 | `INVALID_REFRESH_TOKEN` | Invalid refresh token    | Refresh token not found/expired |
-| `INVALID_OTP`           | Invalid OTP code         | Wrong OTP entered               |
+| `OTP_INVALID`           | Invalid OTP code         | Wrong OTP entered               |
 | `EXPIRED_OTP`           | OTP has expired          | OTP past expiration time        |
-| `TOO_MANY_OTP_ATTEMPTS` | Too many failed attempts | Max attempts exceeded           |
+| `OTP_MAX_ATTEMPTS`      | Too many failed attempts | Max attempts exceeded           |
 
 ### 2. Rate Limiting Errors (429)
 
@@ -108,23 +108,19 @@ res.smsServiceError(c)
 OTP verification uses structured error handling with types defined in the types file:
 
 ```typescript
-export type OTPErrorCode =
-	| "OTP_NOT_FOUND"
-	| "OTP_EXPIRED"
-	| "OTP_MAX_ATTEMPTS_EXCEEDED"
-	| "INVALID_OTP"
+export type OtpErrorCode = "OTP_NOT_FOUND" | "OTP_EXPIRED" | "OTP_MAX_ATTEMPTS" | "OTP_INVALID"
 
-export interface OTPVerificationSuccess {
+export interface OtpVerificationSuccess {
 	success: true
 }
 
-export interface OTPVerificationFailure {
+export interface OtpVerificationFailure {
 	success: false
-	errorCode: OTPErrorCode
+	errorCode: OtpErrorCode
 	error: string
 }
 
-export type OTPVerificationResult = OTPVerificationSuccess | OTPVerificationFailure
+export type OtpVerificationResult = OtpVerificationSuccess | OtpVerificationFailure
 ```
 
 ### Auth Middleware (`src/modules/auth/middleware.ts`)

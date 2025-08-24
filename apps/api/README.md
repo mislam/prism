@@ -47,9 +47,9 @@ src/
 
   ```typescript
   // Success
-  { ok: true, data, message?, meta? }
+  { data, message?, meta? }
   // Error
-  { ok: false, error, code?, details? }
+  { error, code, details? }
   ```
 
 - **Request Validation**: Centralized Zod schemas with type-safe handlers
