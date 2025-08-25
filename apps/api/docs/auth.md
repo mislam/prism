@@ -135,7 +135,7 @@ sequenceDiagram
 {
 	"ok": true,
 	"data": {
-		"message": "OTP sent"
+        "userExists": false
 	}
 }
 
@@ -150,7 +150,6 @@ sequenceDiagram
 {
 	"ok": true,
 	"data": {
-		"message": "OTP sent",
 		"userExists": true
 	}
 }
@@ -159,7 +158,6 @@ sequenceDiagram
 {
 	"ok": true,
 	"data": {
-		"message": "User not found",
 		"userExists": false
 	}
 }

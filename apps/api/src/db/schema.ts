@@ -1,5 +1,5 @@
 import { createId } from "@paralleldrive/cuid2"
-import { index, integer, pgEnum, pgTable, text, timestamp } from "drizzle-orm/pg-core"
+import { index, integer, jsonb, pgEnum, pgTable, text, timestamp } from "drizzle-orm/pg-core"
 
 import type { InferInsertModel, InferSelectModel } from "drizzle-orm"
 
@@ -57,7 +57,7 @@ export const tokens = pgTable(
 			.references(() => auth.id, { onDelete: "cascade" })
 			.notNull(),
 		token: text("token").unique().notNull(),
-		deviceInfo: text("device_info"), // e.g., "iPhone 15 Pro" or "Chrome/Windows"
+		deviceInfo: jsonb("device_info"),
 		expiresAt: timestamp("expires_at").notNull(),
 		revokedAt: timestamp("revoked_at"), // For security - mark tokens as revoked
 		lastUsedAt: timestamp("last_used_at").defaultNow(), // Activity tracking
@@ -68,8 +68,6 @@ export const tokens = pgTable(
 		index("tokens_auth_idx").on(table.authId),
 		// Index for cleanup jobs (expires_at)
 		index("tokens_expires_at_idx").on(table.expiresAt),
-		// Index for revoked token queries
-		index("tokens_revoked_at_idx").on(table.revokedAt),
 	],
 )
 

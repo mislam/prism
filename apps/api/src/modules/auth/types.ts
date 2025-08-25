@@ -1,12 +1,5 @@
 // Authentication-related type definitions
 
-// JWT payload structure for access tokens
-export interface JWTPayload {
-	sub: string
-	iat: number
-	exp: number
-}
-
 // OTP verification error codes
 type OtpErrorCode = "OTP_NOT_FOUND" | "OTP_EXPIRED" | "OTP_MAX_ATTEMPTS" | "OTP_INVALID"
 

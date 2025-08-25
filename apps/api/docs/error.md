@@ -128,8 +128,8 @@ export type OtpVerificationResult = OtpVerificationSuccess | OtpVerificationFail
 Middleware implements security-conscious error handling:
 
 ```typescript
-const verifyAccessToken = async (c: Context, token: string): Promise<JWTPayload> => {
-	const payload = (await verify(token, getEnv(c).JWT_SECRET)) as unknown as JWTPayload
+const verifyAccessToken = async (c: Context, token: string): Promise<JwtPayload> => {
+	const payload = (await verify(token, getEnv(c).JWT_SECRET)) as unknown as JwtPayload
 	return payload
 }
 

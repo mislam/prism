@@ -1,11 +1,5 @@
 // API response interfaces
 
-export interface SuccessResponse<T = unknown> {
-	data: T
-	message?: string
-	meta?: Record<string, unknown>
-}
-
 export interface ErrorResponse {
 	error: string
 	code: string
@@ -18,7 +12,6 @@ export const UNKNOWN_ERROR: ErrorResponse = {
 }
 
 export interface OtpResponse {
-	message: string
 	userExists: boolean
 }
 

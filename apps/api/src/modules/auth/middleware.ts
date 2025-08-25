@@ -1,7 +1,7 @@
 import { eq } from "drizzle-orm"
 import { verify } from "hono/jwt"
 
-import type { JWTPayload } from "./types"
+import type { JwtPayload } from "@lalbag/types"
 import type { Context, Next } from "hono"
 
 import { getDb } from "@/adapters/database"
@@ -10,8 +10,8 @@ import { getEnv } from "@/utils/env"
 import { res } from "@/utils/response"
 
 // Verify an access token (local to middleware since it's only used here)
-const verifyAccessToken = async (c: Context, token: string): Promise<JWTPayload> => {
-	const payload = (await verify(token, getEnv(c).JWT_SECRET)) as unknown as JWTPayload
+const verifyAccessToken = async (c: Context, token: string): Promise<JwtPayload> => {
+	const payload = (await verify(token, getEnv(c).JWT_SECRET)) as unknown as JwtPayload
 	return payload
 }
 

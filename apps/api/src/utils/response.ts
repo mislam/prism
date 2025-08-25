@@ -1,4 +1,4 @@
-import type { SuccessResponse, ErrorResponse } from "@lalbag/types"
+import type { ErrorResponse } from "@lalbag/types"
 import type { Context } from "hono"
 import type { StatusCode, ContentfulStatusCode } from "hono/utils/http-status"
 
@@ -11,27 +11,24 @@ interface PaginationMeta {
 
 interface ResponseOptions {
 	status?: ContentfulStatusCode
-	message?: string
 	meta?: Record<string, unknown>
 }
 
 // Response utilities for consistent API responses.
 export const res = {
-	ok: <T>(c: Context, data: T, options: ResponseOptions = {}) => {
-		const response: SuccessResponse<T> = {
-			data,
+	ok: <T extends object>(c: Context, data: T, options: ResponseOptions = {}) => {
+		const response: T & { meta?: Record<string, unknown> } = {
+			...data,
+			...(options.meta ? { meta: options.meta } : {}),
 		}
-		if (options.message) response.message = options.message
-		if (options.meta) response.meta = options.meta
-
 		return c.json(response, options.status ?? 200)
 	},
 
-	created: <T>(c: Context, data: T) => res.ok(c, data, { status: 201 }),
+	created: <T extends object>(c: Context, data: T) => res.ok(c, data, { status: 201 }),
 
 	noContent: (c: Context) => c.body(null, 204 as StatusCode),
 
-	paginated: <T>(
+	paginated: <T extends object>(
 		c: Context,
 		data: T[],
 		pagination: PaginationMeta,
@@ -44,7 +41,14 @@ export const res = {
 				code: "INTERNAL_ERROR",
 			})
 		}
-		return res.ok(c, data, { ...options, meta: { pagination, ...options.meta } })
+		return res.ok(
+			c,
+			{ items: data },
+			{
+				...options,
+				meta: { pagination, ...options.meta },
+			},
+		)
 	},
 
 	err: (
@@ -136,4 +140,4 @@ export const res = {
 }
 
 // Export types
-export type { ErrorResponse, PaginationMeta, ResponseOptions, SuccessResponse }
+export type { ErrorResponse, PaginationMeta, ResponseOptions }

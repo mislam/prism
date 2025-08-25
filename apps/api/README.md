@@ -47,7 +47,7 @@ src/
 
   ```typescript
   // Success
-  { data, message?, meta? }
+  { data, meta? }
   // Error
   { error, code, details? }
   ```

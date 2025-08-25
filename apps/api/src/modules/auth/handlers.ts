@@ -12,7 +12,7 @@ import { AUTH_CONFIG } from "./config"
 
 import type { OtpVerificationResult } from "./types"
 import type { Handler } from "@/utils/validation"
-import type { OtpResponse, TokenResponse } from "@lalbag/types"
+import type { DeviceInfo, OtpResponse, TokenResponse } from "@lalbag/types"
 import type { Context, Hono } from "hono"
 
 import { getDb } from "@/adapters/database"
@@ -110,7 +110,7 @@ const requestOTP: Handler<typeof otpRequestSchema> = async (c) => {
 	if ("login" === purpose) {
 		// For login purpose, skip sending OTP if user doesn't exist
 		if (!userExists) {
-			return res.ok(c, { message: "User not found", userExists } as OtpResponse)
+			return res.ok(c, { userExists } as OtpResponse)
 		}
 	} else if ("signup" === purpose) {
 		// For signup purpose, return error if user already exists
@@ -139,10 +139,7 @@ const requestOTP: Handler<typeof otpRequestSchema> = async (c) => {
 	}
 
 	// Return response with userExists flag for login purpose
-	return res.ok(c, {
-		message: "OTP sent",
-		userExists,
-	} as OtpResponse)
+	return res.ok(c, { userExists } as OtpResponse)
 }
 
 // Common OTP verification logic
@@ -207,7 +204,7 @@ const verifyOTPCode = async (
 const issueTokens = async (
 	c: Context,
 	authId: string,
-	deviceInfo?: string,
+	deviceInfo?: DeviceInfo,
 ): Promise<TokenResponse> => {
 	const db = getDb(c)
 
@@ -367,7 +364,7 @@ const refreshTokens: Handler<typeof refreshTokensSchema> = async (c) => {
 		.where(eq(tokens.token, refreshToken))
 
 	const accessToken = await generateAccessToken(c, token.authId)
-	return res.ok(c, { accessToken, refreshToken: newRefreshToken })
+	return res.ok(c, { accessToken, refreshToken: newRefreshToken } as TokenResponse)
 }
 
 // Logout - Revoke refresh token

@@ -8,8 +8,6 @@ export const VALIDATION_PATTERNS = {
 	OTP: /^\d{6}$/,
 	// Name: letters, spaces, hyphens, apostrophes, 1-100 chars
 	NAME: /^[a-zA-Z\u00C0-\u017F\s\-']{1,100}$/,
-	// Device info: alphanumeric, spaces, hyphens, parentheses, 1-200 chars
-	DEVICE_INFO: /^[a-zA-Z0-9\s\-\(\)\.]{1,200}$/,
 } as const
 
 // Validation schemas for authentication and common inputs
@@ -40,12 +38,15 @@ export const ValidationSchemas = {
 		.max(new Date().getFullYear() - 13, "Must be at least 13 years old")
 		.refine((year) => year <= new Date().getFullYear(), "Birth year cannot be in the future"),
 
-	deviceInfo: z
-		.string()
-		.regex(VALIDATION_PATTERNS.DEVICE_INFO, "Device info contains invalid characters")
-		.max(200, "Device info too long")
-		.transform((val) => val?.trim())
-		.optional(),
+	deviceInfo: z.object({
+		os: z.enum(["ios", "android", "windows", "macos", "web"]),
+		osVersion: z.string(),
+		model: z.string(),
+		brand: z.string(),
+		deviceYearClass: z.number().nullable(), // Optional due to possible null
+		appVersion: z.string(),
+		buildNumber: z.string(),
+	}),
 
 	refreshToken: z
 		.string()
@@ -69,14 +70,14 @@ export const signupSchema = z.object({
 	name: ValidationSchemas.name,
 	gender: ValidationSchemas.gender,
 	birthYear: ValidationSchemas.birthYear,
-	deviceInfo: ValidationSchemas.deviceInfo,
+	deviceInfo: ValidationSchemas.deviceInfo.optional(), // optional for flexibility (although required by the database)
 })
 
 // Login Validation Schema
 export const loginSchema = z.object({
 	phone: ValidationSchemas.phone,
 	code: ValidationSchemas.otp,
-	deviceInfo: ValidationSchemas.deviceInfo,
+	deviceInfo: ValidationSchemas.deviceInfo.optional(), // optional for flexibility (although required by the database)
 })
 
 // Refresh Tokens Validation Schema
@@ -95,4 +96,6 @@ export type SignupRequest = z.infer<typeof signupSchema>
 export type LoginRequest = z.infer<typeof loginSchema>
 export type RefreshTokensRequest = z.infer<typeof refreshTokensSchema>
 export type LogoutRequest = z.infer<typeof logoutSchema>
+
 export type ValidationSchemas = typeof ValidationSchemas
+export type DeviceInfo = z.infer<typeof ValidationSchemas.deviceInfo>
