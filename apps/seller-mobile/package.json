@@ -14,20 +14,26 @@
 		"lint:fix": "expo lint --fix"
 	},
 	"dependencies": {
+		"@lalbag/types": "workspace:*",
+		"axios": "^1.11.0",
 		"expo": "~53.0.20",
 		"expo-constants": "~17.1.7",
 		"expo-dev-client": "~5.2.4",
+		"expo-device": "~7.1.4",
 		"expo-linking": "~7.1.7",
 		"expo-router": "~5.1.4",
+		"expo-secure-store": "~14.2.3",
 		"expo-splash-screen": "~0.30.10",
 		"expo-status-bar": "~2.2.3",
 		"expo-system-ui": "~5.0.10",
+		"jwt-decode": "^4.0.0",
 		"nativewind": "^4.1.23",
 		"react": "19.0.0",
 		"react-native": "0.79.5",
 		"react-native-reanimated": "~3.17.5",
 		"react-native-safe-area-context": "5.4.0",
-		"react-native-screens": "~4.11.1"
+		"react-native-screens": "~4.11.1",
+		"zustand": "^5.0.7"
 	},
 	"devDependencies": {
 		"@babel/core": "^7.25.2",

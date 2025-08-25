@@ -29,6 +29,7 @@
 		"plugins": [
 			"expo-system-ui",
 			"expo-router",
+			"expo-secure-store",
 			[
 				"expo-splash-screen",
 				{
