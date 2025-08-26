@@ -4,22 +4,26 @@ Mobile seller dashboard for Lalbag's e-commerce marketplace. Built with Expo, Re
 
 > **Part of Lalbag Monorepo** - This mobile app connects to the [Lalbag Hono API](../api) for all backend operations.
 
-## Development Setup
+## Quick Start
 
 ### Prerequisites
 
-- **Monorepo setup** - Run from workspace root, not this directory
-- Docker Desktop (for local API services)
-- Node.js with PNPM (workspace manager)
-- iOS and Android devices for testing
+- **Node.js**: Latest LTS version
+- **PNPM**: Workspace package manager
+- **React Native Development Tools**: Xcode (iOS), Android Studio (Android)
+- **Device/Simulator**: iOS and Android devices and simulators for testing
+- **Docker Desktop**: For local API services
 
-### Quick Start
+### Development
 
 ```sh
-# From monorepo root
+# Run from monorepo root
 pnpm install
 
-# Start API dev server
+# Create .env file in seller-mobile directory
+cp .env.example .env
+
+# Start API server (from monorepo root)
 pnpm dev:api
 
 # Start Expo dev server (new terminal)
@@ -28,13 +32,7 @@ pnpm dev:seller-mobile
 
 ### Dev Client Setup (One-time)
 
-This project uses a **custom Expo Dev Client** to support features like secure storage, and native modules. Expo Go will **not work**.
-
-**Why Dev Client?**
-
-- Native features not available in Expo Go (e.g. MMKV secure storage)
-- Provides a development environment **very close to production**
-- Allows **live reload**, like Expo Go (after initial build)
+This project uses a **custom Expo Dev Client** to support secure storage and native modules. Expo Go will **not work**.
 
 ```sh
 # Build and install Dev Client on a device
@@ -42,83 +40,459 @@ pnpm setup:ios      # for iOS device
 pnpm setup:android  # for Android device
 ```
 
-**When to rebuild?**
+**When to rebuild Dev Client:**
 
-Only if we:
-
-- Install/remove native packages (`pnpm install` or `npx expo install`)
-- Modify `app.json` config related to native behavior
-- Upgrade Expo SDK or switch runtime environments
-
-Otherwise, no rebuild needed — continue using `pnpm dev`.
+- After installing/removing native packages
+- After modifying `app.json` config
+- After upgrading Expo SDK
 
 ## Application Stack
 
 - **Frontend:** React Native, Expo, TypeScript
 - **Styling:** NativeWind v4 (Tailwind for React Native)
-- **Navigation:** Expo Router (file-based)
+- **Navigation:** Expo Router (file-based routing)
+- **State Management:** Zustand with secure storage persistence
 - **Backend:** Connects to Lalbag [Hono API](../api)
-- **State Management:** React Context + Custom Hooks
+- **Authentication:** SMS-based OTP with access and refresh tokens
 
-## Project Structure
+## Project Architecture
+
+### File Structure
 
 ```
-├── src/                  # Source code
-│   ├── screens/          # Expo Router pages (file-based routing)
-│   │   ├── (public)/     # Unauthenticated routes (login, register)
-│   │   └── (protected)/  # Authenticated routes with guard protection
-│   ├── components/       # Reusable UI components
-│   ├── contexts/         # React contexts (auth only)
-│   ├── guards/           # Route protection components
-│   ├── hooks/            # Custom React hooks (profile management)
-│   ├── services/         # API client & external service integrations
-│   ├── styles/           # Global styles and themes
-│   ├── utils/            # Utility functions
-│   ├── constants/        # App constants & API endpoints
-│   └── types/            # TypeScript type definitions (shared with API)
+├── src/
+│   ├── app/                   # Expo Router pages (file-based routing)
+│   │   ├── (auth)/            # Authentication routes (login, signup, OTP)
+│   │   └── (tabs)/            # Protected app routes
+│   │
+│   ├── modules/
+│   │   └── auth/              # Authentication module
+│   │       ├── service.ts     # Auth API calls
+│   │       ├── store.ts       # Zustand auth store
+│   │       ├── types.ts       # Auth type definitions
+│   │       └── util.ts        # Auth utilities
+│   │
+│   ├── utils/                 # Utility functions
+│   │   ├── api.ts             # Axios client with auth interceptors
+│   │   ├── device.ts          # Device info collection
+│   │   ├── logger.ts          # Logging utility
+│   │   └── secure-storage.ts  # Secure storage adapter
+│   │
+│   ├── components/  # Reusable UI components
+│   ├── styles/      # Global styles
+│   └── types/       # TypeScript declarations
 │
 ├── assets/
-│   ├── expo/             # Expo build assets (icons, splash, etc.)
-│   ├── images/           # Runtime images, illustrations
-│   ├── icons/            # Runtime SVG icons, component icons
-│   ├── fonts/            # Custom fonts (if any)
-│   └── data/             # JSON files, mock data
+│   ├── expo/        # Expo build assets (icons, splash, etc.)
+│   ├── images/      # Runtime images, illustrations
+│   ├── icons/       # Runtime SVG icons, component icons
+│   ├── fonts/       # Custom fonts (if any)
+│   └── data/        # JSON files, mock data
 │
-├── app.json              # Expo configuration
-├── tailwind.config.js    # Tailwind configuration
-├── babel.config.js       # Babel configuration
-├── metro.config.js       # Metro bundler configuration
-├── eslint.config.js      # ESLint configuration
-└── tsconfig.json         # TypeScript configuration
+├── docs/            # Documentation (see below)
+├── app.json         # Expo configuration
+└── package.json     # Dependencies
 ```
 
-## Architecture Patterns
+### Architecture Patterns
 
-**API Integration** - All backend calls routed through `src/services/api.ts` to Hono API  
-**File-based Routing** - Route groups for public/protected with nested layouts  
-**Type Safety** - Shared TypeScript types with API layer
+**1. Module-Based Organization:**
 
-**Path Aliases:** Use `@/*` for `./src/*` imports  
-Example: `import { Button } from '@/components/ui'`
+- Features organized into modules
+- Each module contains related functionality
+- Clear separation of concerns
+
+**2. State Management:**
+
+- Zustand for global state
+- Secure storage for persistence
+- React state for component-specific state
+
+**3. API Integration:**
+
+- Centralized API client
+- Automatic authentication handling
+- Type-safe API calls
+
+**4. Route Protection:**
+
+- File-based routing with Expo Router
+- Authentication guards
+- Nested layouts
+
+## Development Patterns
+
+### 1. Authentication Patterns
+
+**Store Usage:**
+
+```typescript
+import { useAuthStore } from "@/modules/auth"
+
+function MyComponent() {
+  const { isAuthenticated, isLoading, error } = useAuthStore()
+
+  if (isLoading) return <LoadingSpinner />
+  if (!isAuthenticated) return <LoginPrompt />
+
+  return <AuthenticatedContent />
+}
+```
+
+**Service Functions:**
+
+```typescript
+import { sendOtp, logIn } from "@/modules/auth"
+
+async function handleLogin() {
+	try {
+		await sendOtp({ phone: "01712345678", purpose: "login" })
+		// Handle success
+	} catch (error) {
+		// Error handled by store
+	}
+}
+```
+
+### 2. Component Patterns
+
+**Functional Components:**
+
+```typescript
+import React from "react"
+import { View, Text } from "react-native"
+
+interface Props {
+  title: string
+  onPress?: () => void
+}
+
+export function MyComponent({ title, onPress }: Props) {
+  return (
+    <View className="p-4 bg-white rounded-lg">
+      <Text className="text-lg font-semibold">{title}</Text>
+    </View>
+  )
+}
+```
+
+**Custom Hooks:**
+
+```typescript
+import { useState, useEffect } from "react"
+import { useAuthStore } from "@/modules/auth"
+
+export function useAuthStatus() {
+	const { isAuthenticated, isAuthLoading } = useAuthStore()
+
+	return {
+		isAuthenticated,
+		isAuthLoading,
+		isReady: !isAuthLoading,
+	}
+}
+```
+
+### 3. Styling Patterns
+
+**NativeWind Usage:**
+
+```typescript
+// Use Tailwind classes for styling
+<View className="flex-1 bg-white p-4">
+  <Text className="text-lg font-semibold text-gray-900 mb-2">
+    {title}
+  </Text>
+  <Text className="text-base text-gray-600">
+    {description}
+  </Text>
+</View>
+```
+
+**Conditional Styling:**
+
+```typescript
+<View className={`p-4 rounded-lg ${isActive ? 'bg-blue-50 border-blue-200' : 'bg-gray-50 border-gray-200'}`}>
+  <Text className={isActive ? 'text-blue-600' : 'text-gray-600'}>
+    {label}
+  </Text>
+</View>
+```
+
+## Type Safety
+
+### TypeScript Configuration
+
+**Strict Mode:**
+
+```json
+{
+	"compilerOptions": {
+		"strict": true,
+		"noImplicitAny": true,
+		"noImplicitReturns": true,
+		"noUnusedLocals": true,
+		"noUnusedParameters": true
+	}
+}
+```
+
+**Path Aliases:**
+
+```json
+{
+	"compilerOptions": {
+		"baseUrl": ".",
+		"paths": {
+			"@/*": ["src/*"]
+		}
+	}
+}
+```
+
+### Type Definitions
+
+**Shared Types:**
+
+```typescript
+import { type OtpRequest, type TokenResponse } from "@lalbag/types"
+
+// Use shared types for API calls
+const request: OtpRequest = {
+	phone: "01712345678",
+	purpose: "login",
+}
+```
+
+**Component Props:**
+
+```typescript
+interface ButtonProps {
+	title: string
+	onPress: () => void
+	variant?: "primary" | "secondary"
+	disabled?: boolean
+}
+```
+
+## Debugging and Development Tools
+
+### 1. Development Menu
+
+**Built-in Dev Tools:**
+
+```typescript
+// Available in development builds
+{
+  name: "Get Device Info",
+  callback: () => {
+    const deviceInfo = getDeviceInfo()
+    logger.debug("Device Info " + JSON.stringify(deviceInfo, null, 2))
+  },
+}
+```
+
+### 2. Logging
+
+**Structured Logging:**
+
+```typescript
+import { logger } from "@/utils/logger"
+
+logger.debug("Component mounted", { props })
+logger.warn("Deprecated API usage", { method })
+logger.error("API call failed", { error, url })
+```
+
+## Code Quality
+
+### 1. ESLint Configuration
+
+**Strict Rules:**
+
+```javascript
+module.exports = {
+	extends: ["expo", "prettier"],
+	rules: {
+		"@typescript-eslint/no-unused-vars": "error",
+		"@typescript-eslint/explicit-function-return-type": "warn",
+		"prefer-const": "error",
+	},
+}
+```
+
+### 2. Prettier Configuration
+
+**Consistent Formatting:**
+
+```json
+{
+	"semi": true,
+	"trailingComma": "es5",
+	"singleQuote": false,
+	"printWidth": 80,
+	"tabWidth": 2
+}
+```
+
+## Security Best Practices
+
+### 1. Authentication Security
+
+**Token Management:**
+
+- Never store tokens in plain text
+- Use secure storage for persistence
+- Implement proper token refresh
+- Clear tokens on logout
+
+**Input Validation:**
+
+```typescript
+// Validate all user inputs
+const phoneRegex = /^01[3-9]\d{8}$/
+if (!phoneRegex.test(phone)) {
+	throw new Error("Invalid phone number")
+}
+```
+
+### 2. Network Security
+
+**HTTPS Only:**
+
+```typescript
+// All API calls use HTTPS
+const api = axios.create({
+	baseURL: "https://api.lalbag.com",
+})
+```
+
+## Deployment and Build
+
+### 1. Environment Configuration
+
+**Build-time Environment:**
+
+```typescript
+// Environment variables are embedded at build time
+const apiUrl = process.env.EXPO_PUBLIC_API_BASE_URL
+```
+
+### 2. Build Process
+
+**Development Build:**
+
+```sh
+# Build for development
+expo run:ios
+expo run:android
+```
+
+**Production Build:**
+
+```sh
+# Build for production
+eas build --platform ios
+eas build --platform android
+```
+
+## Documentation
+
+- **[Authentication Guide](docs/auth.md)** - Complete auth system documentation
+- **[Error Handling](docs/error.md)** - Error handling patterns and best practices
+- **[API Integration](docs/api.md)** - API client configuration and usage
+- **[TODO](TODO.md)** - Future improvements and features
+
+## Path Aliases
+
+Use `@/*` for `./src/*` imports:
+
+```typescript
+import { useAuthStore } from "@/modules/auth"
+import { api } from "@/utils/api"
+```
 
 ## Troubleshooting
+
+### Common Issues
 
 **API Connection Issues:**
 
 - Ensure Hono API is running (`pnpm dev:api`)
-- Check network connectivity between mobile device and development machine
-- Verify API base URL in environment configuration
+- Check network connectivity between device and development machine
+- Verify `EXPO_PUBLIC_API_BASE_URL` environment variable
 
-**Dev Client won't connect:**
+**Dev Client Issues:**
 
-- Ensure phone/device is on same network as development machine
+- Ensure device is on same network as development machine
 - Use `pnpm clean` to reset native build cache
+- Rebuild Dev Client after native package changes
 
-**Need to rebuild Dev Client:**
+**Metro Bundler Issues:**
 
-- After installing native packages
-- After modifying `app.json`
-- After upgrading Expo SDK
+```sh
+# Clear cache
+npx expo start --clear
+
+# Reset cache
+rm -rf node_modules && pnpm install
+```
+
+**Native Build Issues:**
+
+```sh
+# Clean native build
+expo prebuild --clean
+
+# Rebuild native code
+expo run:ios --no-build-cache
+```
+
+### Debugging Tools
+
+**React Native Debugger:**
+
+- Network inspection
+- Component inspection
+- Performance profiling
+
+**Flipper:**
+
+- Network inspection
+- Database inspection
+- Plugin ecosystem
+
+## Best Practices Summary
+
+### 1. Code Organization
+
+- Use module-based architecture
+- Keep components small and focused
+- Implement proper separation of concerns
+
+### 2. State Management
+
+- Use Zustand for global state
+- Implement proper persistence
+- Handle loading and error states
+
+### 3. API Integration
+
+- Use centralized API client
+- Implement proper error handling
+- Follow authentication patterns
+
+### 4. Security
+
+- Validate all inputs
+- Use secure storage
+- Implement proper authentication
+
+### 5. Code Quality
+
+- Use TypeScript strictly
+- Follow ESLint rules
+- Maintain consistent formatting
 
 ## Related Apps
 
