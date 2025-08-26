@@ -9,6 +9,7 @@ Modern TypeScript-first marketplace API built with Hono v4.8.10 for Cloudflare W
 - **Database**: Neon Postgres with Drizzle ORM v0.44.4
 - **Authentication**: SMS OTP with access token + refresh token strategy
 - **Validation**: Zod schemas with centralized validation utilities and type-safe request handling
+- **Types**: Shared type definitions via `@lalbag/types` package
 
 ## Project Structure
 
@@ -32,7 +33,7 @@ src/
 │       └── config.ts      # Auth configuration
 ├── utils/                 # Shared utilities
 │   ├── date.ts            # Date/time utilities
-│   ├── response.ts        # JSON response helpers (res.*)
+│   ├── response.ts        # Response helpers (res.*)
 │   └── validation.ts      # Centralized validation schemas and middleware
 ├── adapters/              # External services
 │   ├── database.ts        # Neon database adapter
@@ -43,12 +44,13 @@ src/
 
 ## Core Patterns
 
-- **Response Format**: JSON-centric responses
+- **Response Format**: Direct data responses or structured error objects
 
   ```typescript
-  // Success
+  // Success - direct data
   { data, meta? }
-  // Error
+
+  // Error - structured error object
   { error, code, details? }
   ```
 
@@ -76,7 +78,6 @@ All validation failures return `422 Unprocessable Entity` with structured error 
 
 ```typescript
 {
-  "ok": false,
   "error": "Validation failed",
   "code": "VALIDATION_ERROR",
   "details": [

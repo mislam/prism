@@ -37,7 +37,6 @@ All validation failures return `422 Unprocessable Entity` with structured error 
 
 ```typescript
 {
-  "ok": false,
   "error": "Validation failed",
   "code": "VALIDATION_ERROR",
   "details": [
@@ -85,3 +84,37 @@ The JSON validation middleware is designed to work alongside file uploads:
 - **Mixed requests**: Non-JSON requests skip validation entirely
 
 When implementing file uploads to Cloudflare R2, they will automatically bypass this middleware.
+
+## Key Features
+
+### JSON Middleware
+
+- **Size limit**: 1MB maximum for JSON payloads
+- **Content validation**: Ensures proper `application/json` content type
+- **Syntax checking**: Validates JSON format before processing
+- **Performance**: Only processes actual JSON requests
+
+### CORS Configuration
+
+- **Mobile-friendly**: Allows all origins for Expo app compatibility
+- **Standard methods**: Supports GET, POST, PUT, DELETE, OPTIONS
+- **Security**: Explicitly disables credentials (safe for token-based auth)
+
+### Validation System
+
+- **Zod integration**: Type-safe validation with consistent error handling
+- **Context injection**: Validated data automatically available in route handlers
+- **Error standardization**: All validation errors follow the same format
+
+## Performance Considerations
+
+- **Early rejection**: Oversized or malformed requests are rejected quickly
+- **Conditional processing**: Non-JSON requests bypass validation entirely
+- **Background operations**: SMS and cleanup operations use `waitUntil` for non-blocking execution
+
+## Security Features
+
+- **Input validation**: All JSON requests validated before reaching business logic
+- **Size limits**: 1MB limit prevents DoS attacks
+- **Content enforcement**: Strict JSON validation for API endpoints
+- **Error sanitization**: Error messages don't expose internal implementation details

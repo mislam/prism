@@ -18,7 +18,6 @@ All error responses follow this consistent structure:
 
 ```typescript
 {
-  "ok": false,
   "error": "Human-readable error message",
   "code": "MACHINE_READABLE_CODE",
   "details": {} // Optional structured details
@@ -123,78 +122,45 @@ export interface OtpVerificationFailure {
 export type OtpVerificationResult = OtpVerificationSuccess | OtpVerificationFailure
 ```
 
-### Auth Middleware (`src/modules/auth/middleware.ts`)
+### Error Handler Middleware
 
-Middleware implements security-conscious error handling:
+The global error handler catches runtime errors and provides consistent error responses:
+
+- **Zod validation errors**: Automatically handled with structured error details
+- **Database errors**: Specific handling for constraint violations and connection issues
+- **Security logging**: Logs unexpected errors while avoiding sensitive data exposure
+- **Environment-aware**: Returns detailed errors in development, generic in production
+
+## Client Integration Guidance
+
+### Error Response Structure
+
+Clients should expect error responses in this format:
 
 ```typescript
-const verifyAccessToken = async (c: Context, token: string): Promise<JwtPayload> => {
-	const payload = (await verify(token, getEnv(c).JWT_SECRET)) as unknown as JwtPayload
-	return payload
-}
-
-try {
-	const decoded = await verifyAccessToken(c, token)
-	// ... validation logic
-} catch (error) {
-	if (error instanceof Error && error.message.includes("expired")) {
-		// Don't log expired tokens - normal user behavior
-		return res.expiredToken(c)
-	} else {
-		// Log potential security issues
-		console.warn("Access token verification failed:", {
-			error: error instanceof Error ? error.message : "Unknown error",
-			tokenPrefix: token.substring(0, 10) + "...",
-		})
-		return res.invalidToken(c)
-	}
+{
+  "error": "Human-readable error message",
+  "code": "MACHINE_READABLE_CODE",
+  "details": [] // Optional structured details for validation errors
 }
 ```
 
-## Mobile App Integration
+### Authentication Error Handling
 
-The mobile app handles these error codes appropriately:
+For authentication-related errors, clients should:
 
-### Auth API (`seller-mobile/src/modules/auth/api.ts`)
+- **401 EXPIRED_TOKEN**: Attempt token refresh and retry the request
+- **401 INVALID_TOKEN/INVALID_REFRESH_TOKEN**: Redirect to login
+- **429 RATE_LIMITED**: Implement exponential backoff
+- **422 VALIDATION_ERROR**: Display validation details to user
 
-```typescript
-const handleAuthError = (error: any): never => {
-	const errorCode = error.response?.data?.code || "UNKNOWN_ERROR"
+### Rate Limiting
 
-	switch (errorCode) {
-		case "INVALID_REFRESH_TOKEN":
-		case "INVALID_TOKEN":
-		case "EXPIRED_TOKEN":
-			// Trigger logout
-			useAuthStore.getState().logOut()
-			break
-		case "DATABASE_ERROR":
-		case "SMS_SERVICE_ERROR":
-			// Log for monitoring
-			console.error(`Service error (${errorCode}):`, errorMessage)
-			break
-		// ... other cases
-	}
-}
-```
+When receiving `429` responses:
 
-### Main API Interceptor (`seller-mobile/src/utils/api.ts`)
-
-The interceptor handles token refresh and retries:
-
-```typescript
-// Automatic token refresh 10% before expiry
-if (shouldRefreshToken(accessToken) && refreshToken) {
-	await useAuthStore.getState().refreshTokens()
-}
-
-// Handle expired tokens with retry
-if (errorCode === "EXPIRED_TOKEN" && !originalRequest._retry) {
-	originalRequest._retry = true
-	await useAuthStore.getState().refreshTokens()
-	return api(originalRequest)
-}
-```
+- Implement exponential backoff with jitter
+- Respect `Retry-After` headers if provided
+- Log rate limiting events for monitoring
 
 ## Best Practices
 

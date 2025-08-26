@@ -5,7 +5,8 @@ Modern TypeScript-first marketplace platform built with a scalable monorepo arch
 ## 🏗️ Architecture
 
 - **`apps/api`**: Hono v4.8.10 API for Cloudflare Workers
-- **`packages/`**: Shared libraries and utilities (future)
+- **`apps/seller-mobile`**: React Native mobile app with Expo
+- **`packages/types`**: Shared type definitions and validation schemas
 - **Infrastructure**: Docker Compose for local development
 
 ## 🚀 Quick Start
@@ -35,15 +36,22 @@ pnpm --filter @lalbag/api gen:jwt-secret
 # Start infrastructure (PostgreSQL, Neon Proxy, MinIO)
 pnpm dev:up
 
-# Start all apps in development mode (using Turbo)
-pnpm dev
-
-# Start API development server only
-pnpm dev:api
+# Start individual services:
+pnpm dev:api            # Start Hono API development server
+pnpm dev:seller-mobile  # Start seller-mobile Expo development server
 
 # Stop infrastructure
 pnpm dev:down
 ```
+
+#### Development Workflow
+
+For development, use tmux to split your terminal and run both servers simultaneously:
+
+- **Top pane**: Run `pnpm dev:api` for the Hono API server
+- **Bottom pane**: Run `pnpm dev:seller-mobile` for the Expo development server
+
+This avoids conflicts between the two development servers while allowing you to monitor both outputs.
 
 ### Database Operations
 
@@ -90,10 +98,12 @@ The hooks run the following pipeline:
 ## 📁 Project Structure
 
 ```
-lalbag/
+lalbag/                   # Monorepo
 ├── apps/
-│   └── api/              # Hono app
-├── packages/             # Shared packages
+│   ├── api/              # Hono API for Cloudflare Workers
+│   └── seller-mobile/    # React Native mobile app with Expo
+├── packages/
+│   └── types/            # Shared type definitions and validation schemas
 ├── scripts/              # Development scripts
 ├── compose.yaml          # Docker services
 ├── drizzle.config.ts     # Drizzle configuration

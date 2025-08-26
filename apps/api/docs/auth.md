@@ -116,6 +116,7 @@ sequenceDiagram
 - **Business logic handlers** live in `src/handlers` (e.g., `users`, `products`, `orders`, etc.)
 - **Cross-cutting/auth-only logic** lives in `src/modules/auth` (handlers, middleware, config, types)
 - **Shared middlewares** in `src/middlewares`, **shared utilities** in `src/utils`, **external adapters** in `src/adapters`
+- **Shared types** are defined in the `@lalbag/types` package and imported where needed
 - This separation keeps business routes independent from authentication internals and avoids tight coupling
 
 ### API Reference
@@ -133,33 +134,23 @@ sequenceDiagram
 
 // Response for signup purpose (user doesn't exist)
 {
-	"ok": true,
-	"data": {
-        "userExists": false
-	}
+	"userExists": false
 }
 
 // Response for signup purpose (user already exists)
 {
-	"ok": false,
 	"error": "User already exists. Please login instead.",
 	"code": "CONFLICT"
 }
 
 // Response for login purpose (user exists)
 {
-	"ok": true,
-	"data": {
-		"userExists": true
-	}
+	"userExists": true
 }
 
 // Response for login purpose (user doesn't exist)
 {
-	"ok": true,
-	"data": {
-		"userExists": false
-	}
+	"userExists": false
 }
 ```
 
@@ -175,16 +166,21 @@ sequenceDiagram
 	"name": "John Doe",
 	"gender": "male",
 	"birthYear": 1990,
-	"deviceInfo": "iPhone 15 Pro"
+	"deviceInfo": {
+		"os": "ios",
+		"osVersion": "17.0",
+		"model": "iPhone 15 Pro",
+		"brand": "Apple",
+		"deviceYearClass": 2023,
+		"appVersion": "1.0.0",
+		"buildNumber": "1"
+	}
 }
 
 // Response
 {
-	"ok": true,
-	"data": {
-		"accessToken": "eyJ...",
-		"refreshToken": "tz4a98xxat96iws9zmbrgj3a"
-	}
+	"accessToken": "eyJ...",
+	"refreshToken": "tz4a98xxat96iws9zmbrgj3a"
 }
 ```
 
@@ -197,16 +193,21 @@ sequenceDiagram
 {
 	"phone": "01712345678",
 	"code": "123456",
-	"deviceInfo": "iPhone 15 Pro"
+	"deviceInfo": {
+		"os": "ios",
+		"osVersion": "17.0",
+		"model": "iPhone 15 Pro",
+		"brand": "Apple",
+		"deviceYearClass": 2023,
+		"appVersion": "1.0.0",
+		"buildNumber": "1"
+	}
 }
 
 // Response
 {
-	"ok": true,
-	"data": {
-		"accessToken": "eyJ...",
-		"refreshToken": "tz4a98xxat96iws9zmbrgj3a"
-	}
+	"accessToken": "eyJ...",
+	"refreshToken": "tz4a98xxat96iws9zmbrgj3a"
 }
 ```
 
@@ -222,11 +223,8 @@ sequenceDiagram
 
 // Response
 {
-	"ok": true,
-	"data": {
-		"accessToken": "eyJ...",
-		"refreshToken": "tz4a98xxat96iws9zmbrgj3a"
-	}
+	"accessToken": "eyJ...",
+	"refreshToken": "tz4a98xxat96iws9zmbrgj3a"
 }
 ```
 
@@ -242,10 +240,7 @@ sequenceDiagram
 
 // Response
 {
-	"ok": true,
-	"data": {
-		"message": "Logged out"
-	}
+	"message": "Logged out"
 }
 ```
 
@@ -275,6 +270,7 @@ sequenceDiagram
 - **Token revocation**: Tokens can be marked as revoked for immediate invalidation
 - **Cascade deletion**: User deletion automatically cleans up all associated tokens
 - **Activity tracking**: Last used timestamps for security monitoring
+- **Device info storage**: Device information stored as JSONB for flexible metadata
 
 ### Implementation Details
 
@@ -287,7 +283,7 @@ sequenceDiagram
 
 - **auth table**: Core authentication data (phone numbers)
 - **users table**: User profile data (name, gender, birth year, email)
-- **tokens table**: Refresh token storage with device info and activity tracking
+- **tokens table**: Refresh token storage with device info (JSONB) and activity tracking
 - **otps table**: Temporary OTP storage with rate limiting
 
 #### Error Handling
@@ -338,3 +334,14 @@ app.post("/products", requireAuth, createProduct)
 - Send refresh token to logout endpoint
 - Clear local token storage
 - Handle 401 responses by redirecting to login
+
+#### Device Info
+
+The API now stores comprehensive device information as JSONB, including:
+
+- Operating system and version
+- Device model and brand
+- Device year class
+- App version and build number
+
+This enables better security monitoring and user experience personalization.
