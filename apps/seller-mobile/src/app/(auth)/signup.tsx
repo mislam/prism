@@ -2,8 +2,6 @@ import React, { useState, useEffect } from "react"
 
 import {
 	View,
-	Text,
-	TextInput,
 	TouchableOpacity,
 	Alert,
 	KeyboardAvoidingView,
@@ -13,6 +11,7 @@ import {
 
 import { router, useLocalSearchParams } from "expo-router"
 
+import { Button, Text, TextInput } from "@/components/ui"
 import { useAuthStore, sendOtp } from "@/modules/auth"
 
 import "@/styles/app.css"
@@ -119,7 +118,7 @@ export default function SignupScreen() {
 				segments.push(
 					<View
 						key={i}
-						className={`h-2 flex-1 rounded-full ${isActive ? "bg-blue-600" : "bg-gray-200"}`}
+						className={`h-2 flex-1 rounded-full ${isActive ? "bg-indigo-500 dark:bg-indigo-500" : "bg-slate-200 dark:bg-slate-700"}`}
 					/>,
 				)
 			}
@@ -129,14 +128,10 @@ export default function SignupScreen() {
 		return (
 			<View className="mb-8">
 				<View className="mb-2 flex-row justify-between">
-					<Text className="text-sm font-medium text-gray-600">
-						Step {currentStepIndex + 1} of 3
-					</Text>
-					<Text className="text-sm font-medium text-gray-600">
-						{Math.round(progressPercentage)}%
-					</Text>
+					<Text className="text-sm font-medium">Step {currentStepIndex + 1} of 3</Text>
+					<Text className="text-sm font-medium">{Math.round(progressPercentage)}%</Text>
 				</View>
-				<View className="flex-row space-x-1">{renderProgressSegments()}</View>
+				<View className="flex-row gap-1">{renderProgressSegments()}</View>
 			</View>
 		)
 	}
@@ -146,9 +141,8 @@ export default function SignupScreen() {
 			case "name":
 				return (
 					<View className="mb-6">
-						<Text className="mb-2 font-medium text-gray-700">Full Name</Text>
+						<Text className="mb-2 font-medium">Full Name</Text>
 						<TextInput
-							className="rounded-lg border border-gray-300 px-4 py-3 text-lg"
 							placeholder="Enter your full name"
 							value={signupData.name}
 							onChangeText={(text) => updateSignupData("name", text)}
@@ -161,9 +155,8 @@ export default function SignupScreen() {
 			case "birthYear":
 				return (
 					<View className="mb-6">
-						<Text className="mb-2 font-medium text-gray-700">Birth Year</Text>
+						<Text className="mb-2 font-medium">Birth Year</Text>
 						<TextInput
-							className="rounded-lg border border-gray-300 px-4 py-3 text-lg"
 							placeholder="YYYY"
 							value={signupData.birthYear?.toString() || ""}
 							onChangeText={(text) => {
@@ -175,27 +168,27 @@ export default function SignupScreen() {
 							autoFocus
 							returnKeyType="next"
 						/>
-						<Text className="mt-1 text-sm text-gray-500">Enter your birth year (e.g., 1990)</Text>
+						<Text className="mt-1 text-sm">Enter your birth year (e.g., 1990)</Text>
 					</View>
 				)
 
 			case "gender":
 				return (
 					<View className="mb-6">
-						<Text className="mb-4 font-medium text-gray-700">Gender</Text>
+						<Text className="mb-4 font-medium">Gender</Text>
 						<View className="space-y-3">
 							<TouchableOpacity
 								className={`rounded-lg border px-4 py-3 ${
 									signupData.gender === "male"
-										? "border-blue-600 bg-blue-50"
-										: "border-gray-300 bg-white"
+										? "border-indigo-600 bg-indigo-100"
+										: "border-slate-300 bg-white"
 								}`}
 								onPress={() => updateSignupData("gender", "male")}
 								activeOpacity={0.8}
 							>
 								<Text
-									className={`text-lg ${
-										signupData.gender === "male" ? "font-semibold text-blue-600" : "text-gray-700"
+									className={`${
+										signupData.gender === "male" ? "font-semibold text-indigo-700" : ""
 									}`}
 								>
 									Male
@@ -204,15 +197,15 @@ export default function SignupScreen() {
 							<TouchableOpacity
 								className={`rounded-lg border px-4 py-3 ${
 									signupData.gender === "female"
-										? "border-blue-600 bg-blue-50"
-										: "border-gray-300 bg-white"
+										? "border-indigo-600 bg-indigo-100"
+										: "border-slate-300 bg-white"
 								}`}
 								onPress={() => updateSignupData("gender", "female")}
 								activeOpacity={0.8}
 							>
 								<Text
-									className={`text-lg ${
-										signupData.gender === "female" ? "font-semibold text-blue-600" : "text-gray-700"
+									className={`${
+										signupData.gender === "female" ? "font-semibold text-indigo-700" : ""
 									}`}
 								>
 									Female
@@ -228,7 +221,7 @@ export default function SignupScreen() {
 	}
 
 	return (
-		<View className="flex-1 bg-white">
+		<View className="flex-1 bg-white dark:bg-slate-900">
 			<KeyboardAvoidingView
 				behavior={Platform.OS === "ios" ? "padding" : "height"}
 				className="flex-1"
@@ -240,13 +233,13 @@ export default function SignupScreen() {
 					showsVerticalScrollIndicator={false}
 				>
 					<View className="flex-1 justify-center px-6">
-						<TouchableOpacity onPress={handleBack} className="mb-6">
-							<Text className="text-lg text-blue-600">← Back</Text>
-						</TouchableOpacity>
+						<Button variant="outline" onPress={handleBack} className="mb-6">
+							Back
+						</Button>
 
 						<View className="mb-8">
-							<Text className="mb-2 text-3xl font-bold text-gray-900">Create Account</Text>
-							<Text className="text-base text-gray-600">Complete your profile to get started</Text>
+							<Text className="mb-2 text-3xl font-bold">Create Account</Text>
+							<Text>Complete your profile to get started</Text>
 						</View>
 
 						{renderProgressBar()}
@@ -254,20 +247,13 @@ export default function SignupScreen() {
 
 						{error && (
 							<View className="mb-4 rounded-lg border border-red-200 bg-red-50 p-3">
-								<Text className="text-sm text-red-600">{error}</Text>
+								<Text className="text-red-700">{error}</Text>
 							</View>
 						)}
 
-						<TouchableOpacity
-							className={`rounded-lg px-6 py-4 ${isLoading ? "bg-gray-400" : "bg-blue-600"}`}
-							onPress={handleNext}
-							disabled={isLoading}
-							activeOpacity={0.8}
-						>
-							<Text className="text-center text-lg font-semibold text-white">
-								{isLoading ? "Processing..." : currentStep === "gender" ? "Send OTP" : "Next"}
-							</Text>
-						</TouchableOpacity>
+						<Button disabled={isLoading} onPress={handleNext}>
+							{isLoading ? "Processing..." : currentStep === "gender" ? "Send OTP" : "Next"}
+						</Button>
 					</View>
 				</ScrollView>
 			</KeyboardAvoidingView>

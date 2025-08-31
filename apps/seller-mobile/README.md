@@ -200,10 +200,10 @@ export function useAuthStatus() {
 ```typescript
 // Use Tailwind classes for styling
 <View className="flex-1 bg-white p-4">
-  <Text className="text-lg font-semibold text-gray-900 mb-2">
+  <Text className="text-lg font-semibold text-slate-900 mb-2">
     {title}
   </Text>
-  <Text className="text-base text-gray-600">
+  <Text className="text-base">
     {description}
   </Text>
 </View>
@@ -212,8 +212,8 @@ export function useAuthStatus() {
 **Conditional Styling:**
 
 ```typescript
-<View className={`p-4 rounded-lg ${isActive ? 'bg-blue-50 border-blue-200' : 'bg-gray-50 border-gray-200'}`}>
-  <Text className={isActive ? 'text-blue-600' : 'text-gray-600'}>
+<View className={`p-4 rounded-lg ${isActive ? 'bg-indigo-100 border-indigo-200' : 'bg-slate-50 border-slate-200'}`}>
+  <Text className={isActive ? 'text-indigo-700' : ''}>
     {label}
   </Text>
 </View>
@@ -268,10 +268,11 @@ const request: OtpRequest = {
 
 ```typescript
 interface ButtonProps {
-	title: string
-	onPress: () => void
-	variant?: "primary" | "secondary"
+	variant?: "default" | "outline" | "danger"
 	disabled?: boolean
+	children: React.ReactNode
+	className?: string
+	// ... all TouchableOpacity props (except style)
 }
 ```
 
@@ -398,6 +399,7 @@ eas build --platform android
 
 ## Documentation
 
+- **[UI Component Library](docs/ui.md)** - Complete UI component documentation and usage
 - **[Authentication Guide](docs/auth.md)** - Complete auth system documentation
 - **[Error Handling](docs/error.md)** - Error handling patterns and best practices
 - **[API Integration](docs/api.md)** - API client configuration and usage

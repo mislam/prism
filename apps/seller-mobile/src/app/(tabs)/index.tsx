@@ -1,7 +1,8 @@
 import React, { useEffect, useState } from "react"
 
-import { View, Text, TouchableOpacity } from "react-native"
+import { View } from "react-native"
 
+import { Button, Text } from "@/components/ui"
 import { logOut } from "@/modules/auth"
 import { api } from "@/utils/api"
 
@@ -28,18 +29,18 @@ export default function HomeScreen() {
 	}
 
 	return (
-		<View className="flex-1 items-center justify-center bg-white px-6">
+		<View className="flex-1 items-center justify-center bg-white px-6 dark:bg-slate-900">
 			<Text className="mb-4 text-2xl font-bold text-gray-900">Welcome to Lalbag</Text>
-			<Text className="mb-8 text-center text-gray-600">You are successfully authenticated!</Text>
+			<Text className="mb-8 text-center">You are successfully authenticated!</Text>
 
 			<View className="mb-6 items-center">
 				<Text className="mb-2 text-sm font-medium text-gray-700">API Health Status:</Text>
-				<Text className="text-sm text-gray-600">{healthStatus}</Text>
+				<Text className="text-sm">{healthStatus}</Text>
 			</View>
 
-			<TouchableOpacity className="rounded-lg bg-red-600 px-6 py-3" onPress={handleLogout}>
-				<Text className="font-semibold text-white">Logout</Text>
-			</TouchableOpacity>
+			<Button variant="danger" onPress={handleLogout}>
+				Logout
+			</Button>
 		</View>
 	)
 }

@@ -1,18 +1,10 @@
 import React, { useState, useRef, useEffect } from "react"
 
-import {
-	View,
-	Text,
-	TextInput,
-	TouchableOpacity,
-	Alert,
-	KeyboardAvoidingView,
-	Platform,
-	ScrollView,
-} from "react-native"
+import { View, TextInput, Alert, KeyboardAvoidingView, Platform, ScrollView } from "react-native"
 
 import { router, useLocalSearchParams } from "expo-router"
 
+import { Text, Button } from "@/components/ui"
 import { useAuthStore, sendOtp, signUp, logIn } from "@/modules/auth"
 
 import "@/styles/app.css"
@@ -122,7 +114,7 @@ export default function OtpScreen() {
 	}
 
 	return (
-		<View className="flex-1 bg-white">
+		<View className="flex-1 bg-white dark:bg-slate-900">
 			<KeyboardAvoidingView
 				behavior={Platform.OS === "ios" ? "padding" : "height"}
 				className="flex-1"
@@ -136,13 +128,11 @@ export default function OtpScreen() {
 					<View className="flex-1 justify-center px-6">
 						<View className="mb-8">
 							<Text className="mb-2 text-3xl font-bold text-gray-900">Verify OTP</Text>
-							<Text className="text-base text-gray-600">
-								Enter the 6-digit code sent to {phone}
-							</Text>
+							<Text>Enter the 6-digit code sent to {phone}</Text>
 						</View>
 
 						<View className="mb-6">
-							<Text className="mb-4 font-medium text-gray-700">Enter OTP</Text>
+							<Text className="mb-4 font-medium">Enter OTP</Text>
 							<View className="flex-row justify-between">
 								{otp.map((digit, index) => (
 									<TextInput
@@ -164,39 +154,25 @@ export default function OtpScreen() {
 
 						{error && (
 							<View className="mb-4 rounded-lg border border-red-200 bg-red-50 p-3">
-								<Text className="text-sm text-red-600">{error}</Text>
+								<Text className="text-red-700">{error}</Text>
 							</View>
 						)}
 
-						<TouchableOpacity
-							className={`mb-4 rounded-lg px-6 py-4 ${isLoading ? "bg-gray-400" : "bg-blue-600"}`}
-							onPress={handleVerifyOtp}
-							disabled={isLoading}
-							activeOpacity={0.8}
-						>
-							<Text className="text-center text-lg font-semibold text-white">
-								{isLoading ? "Verifying..." : "Verify OTP"}
-							</Text>
-						</TouchableOpacity>
+						<Button disabled={isLoading} onPress={handleVerifyOtp}>
+							{isLoading ? "Verifying..." : "Verify OTP"}
+						</Button>
 
-						<TouchableOpacity
-							className="mb-4 rounded-lg border border-gray-300 px-6 py-4"
-							onPress={handleResendOtp}
+						<Button
+							variant="outline"
 							disabled={resendTimer > 0 || isLoading}
-							activeOpacity={0.8}
+							onPress={handleResendOtp}
 						>
-							<Text className="text-center text-lg font-semibold text-gray-700">
-								{resendTimer > 0 ? `Resend in ${resendTimer}s` : "Resend OTP"}
-							</Text>
-						</TouchableOpacity>
+							{resendTimer > 0 ? `Resend in ${resendTimer}s` : "Resend OTP"}
+						</Button>
 
-						<TouchableOpacity
-							className="rounded-lg px-6 py-4"
-							onPress={handleBack}
-							activeOpacity={0.8}
-						>
-							<Text className="text-center text-lg font-semibold text-gray-500">Back</Text>
-						</TouchableOpacity>
+						<Button variant="outline" onPress={handleBack}>
+							Back
+						</Button>
 					</View>
 				</ScrollView>
 			</KeyboardAvoidingView>

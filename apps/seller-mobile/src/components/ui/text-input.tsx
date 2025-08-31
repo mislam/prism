@@ -1,0 +1,26 @@
+import { forwardRef, memo, useMemo } from "react"
+
+import { TextInput as RNTextInput, type TextInputProps as RNTextInputProps } from "react-native"
+
+import { textInputBase, textInputVariants, type TextInputVariant } from "@/styles/theme"
+import { cn } from "@/utils/cn"
+
+export interface TextInputProps extends Omit<RNTextInputProps, "style"> {
+	variant?: TextInputVariant
+	className?: string
+}
+
+export const TextInput = memo(
+	forwardRef<RNTextInput, TextInputProps>(
+		({ variant = "default", className = "", ...props }, ref) => {
+			const allClasses = useMemo(
+				() => cn(textInputBase, textInputVariants[variant], className),
+				[variant, className],
+			)
+
+			return <RNTextInput ref={ref} className={allClasses} {...props} />
+		},
+	),
+)
+
+TextInput.displayName = "TextInput"
