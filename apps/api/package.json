@@ -4,13 +4,14 @@
 	"private": true,
 	"type": "module",
 	"scripts": {
-		"dev": "wrangler dev",
+		"dev": "wrangler dev --env local",
 		"typecheck": "tsc --noEmit",
 		"lint": "eslint .",
 		"lint:fix": "eslint . --fix",
 		"gen:cf-types": "wrangler types --env-interface CloudflareBindings && prettier --write worker-configuration.d.ts",
 		"gen:jwt-secret": "node scripts/generate-jwt-secret.js",
-		"deploy": "wrangler deploy --minify"
+		"deploy:staging": "wrangler deploy --env staging --minify",
+		"deploy:production": "wrangler deploy --env production --minify"
 	},
 	"dependencies": {
 		"@hono/zod-validator": "^0.7.2",
@@ -26,6 +27,6 @@
 		"eslint": "^9.33.0",
 		"pg": "^8.16.3",
 		"typescript": "^5.9.2",
-		"wrangler": "^4.27.0"
+		"wrangler": "^4.33.0"
 	}
 }

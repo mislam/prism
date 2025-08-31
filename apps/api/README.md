@@ -123,18 +123,36 @@ All validation failures return `422 Unprocessable Entity` with structured error 
 
 ## Environment Variables
 
-```bash
-# Required
-DATABASE_URL=postgresql://user:pass@host:port/db
-JWT_SECRET=your-64-character-secret-key
-SMS_API_KEY=your-sms-api-key
-SMS_SENDER_ID=your-sms-sender-id
+**Non-secret variables** (defined in `wrangler.jsonc`):
 
-# Optional (local development only; omit in deployment)
-ENV=development
+- `ENV`: Environment name (`"development" | "staging" | "production"`)
+
+**Secret variables** (stored in `.dev.vars` for local, and set via Wrangler CLI for production):
+
+- `DATABASE_URL`: PostgreSQL connection string
+- `JWT_SECRET`: 64-character secret key for JWT signing
+- `SMS_API_KEY`: API key for SMS provider
+- `SMS_SENDER_ID`: Sender ID for SMS messages
+
+**Set production secrets**:
+
+```bash
+pnpm wrangler secret put DATABASE_URL --env staging
 ```
 
-> **Note**: Use `getEnv(c)` helper for type-safe access to environment variables and `isDev(c)` for environment checks. The `ENV` variable controls development vs production behavior (e.g., SMS logging vs actual sending, Neon proxy). If unset, the app behaves as production. Do not set `ENV` for Cloudflare deployment unless you explicitly need non-production behavior.
+**Helper functions**:
+
+**`getEnv(c)`**: Type-safe access to all environment variables. Use it instead of direct `c.env` access for a better type safety.
+
+**`isDev(c)`**: Returns `true` for `development` environment.
+
+```typescript
+const { DATABASE_URL, JWT_SECRET } = getEnv(c)
+
+if (isDev(c)) {
+	// This code runs on development only
+}
+```
 
 ## Documentation
 

@@ -1,9 +1,10 @@
-# ENV is used for local development only
-# Omit this in production deployments
-ENV=development
-
+# Neon database connection string
 DATABASE_URL=postgres://postgres:postgres@db.localtest.me:5432/main
+
+# Secret key for signing JWT token
+# Generate with: pnpm gen:jwt-secret
 JWT_SECRET=
 
+# SMS service API credentials
 SMS_API_KEY=
 SMS_SENDER_ID=
