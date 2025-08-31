@@ -35,8 +35,7 @@ export const ValidationSchemas = {
 		.number()
 		.int("Birth year must be a whole number")
 		.min(1900, "Birth year too far in the past")
-		.max(new Date().getFullYear() - 13, "Must be at least 13 years old")
-		.refine((year) => year <= new Date().getFullYear(), "Birth year cannot be in the future"),
+		.refine((year) => year <= new Date().getFullYear() - 13, "Must be at least 13 years old"),
 
 	deviceInfo: z.object({
 		os: z.enum(["ios", "android", "windows", "macos", "web"]),
