@@ -9,12 +9,14 @@ const theme = {
 		base: "text-base",
 		variants: {
 			default: "text-slate-800 dark:text-slate-200",
+			secondary: "text-slate-600 dark:text-slate-400",
+			link: "text-indigo-600 dark:text-indigo-500",
 		},
 	},
 	button: {
 		base: {
-			container: "flex-row items-center justify-center px-4 py-3.5 rounded-lg border",
-			text: "text-center text-lg font-semibold",
+			container: "h-12 px-4 flex-row items-center justify-center rounded-lg border",
+			text: "text-center text-base font-semibold",
 		},
 		variants: {
 			default: {
@@ -35,7 +37,7 @@ const theme = {
 		},
 	},
 	textInput: {
-		base: "h-12 px-4 py-3 text-lg leading-tight rounded-lg border bg-white dark:bg-slate-900",
+		base: "h-12 px-3 text-base leading-tight rounded-lg border bg-white dark:bg-slate-900 placeholder:text-slate-400 dark:placeholder:text-slate-500",
 		variants: {
 			default: "border-slate-400 dark:border-slate-500 text-slate-800 dark:text-slate-200",
 			error: "border-red-600 dark:border-red-500 text-red-600 dark:text-red-500",
@@ -67,6 +69,30 @@ const theme = {
 			},
 		},
 	},
+	alert: {
+		base: {
+			container: "flex-row items-start p-3 rounded-lg border",
+			text: "text-base leading-snug",
+		},
+		variants: {
+			success: {
+				container: "bg-green-100 dark:bg-[#102C2E] border-green-300 dark:border-green-900",
+				text: "text-green-900 dark:text-green-200",
+			},
+			error: {
+				container: "bg-red-100 dark:bg-[#311827] border-red-300 dark:border-red-900",
+				text: "text-red-900 dark:text-red-200",
+			},
+			warning: {
+				container: "bg-yellow-100 dark:bg-[#302323] border-yellow-300 dark:border-yellow-900",
+				text: "text-yellow-900 dark:text-yellow-200",
+			},
+			info: {
+				container: "bg-blue-100 dark:bg-[#12224D] border-blue-300 dark:border-blue-900",
+				text: "text-blue-900 dark:text-blue-200",
+			},
+		},
+	},
 }
 
 export const textBase = theme.text.base
@@ -90,3 +116,7 @@ export type IconVariant = keyof typeof iconVariants
 
 export const svgVariants = theme.svg.variants
 export type SvgVariant = keyof typeof svgVariants
+
+export const alertBase = theme.alert.base
+export const alertVariants = theme.alert.variants
+export type AlertVariant = keyof typeof alertVariants

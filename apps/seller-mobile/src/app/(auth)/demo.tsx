@@ -6,7 +6,16 @@ import { ScrollView, View } from "react-native"
 
 import { router } from "expo-router"
 
-import { Button, Text, TextInput, Icon, Svg, OtpInput, type OtpInputRef } from "@/components/ui"
+import {
+	Alert,
+	Button,
+	Text,
+	TextInput,
+	Icon,
+	Svg,
+	OtpInput,
+	type OtpInputRef,
+} from "@/components/ui"
 import { logger } from "@/utils/logger"
 
 export default function DemoScreen() {
@@ -19,6 +28,8 @@ export default function DemoScreen() {
 	// OTP demo state
 	const [isLoading, setIsLoading] = useState(false)
 	const otpInputRef = useRef<OtpInputRef>(null)
+
+	// Alert demo state - inline alerts are now static (no state needed)
 
 	const handleOtpComplete = async (otp: string) => {
 		setIsLoading(true)
@@ -47,6 +58,53 @@ export default function DemoScreen() {
 		otpInputRef.current?.reset()
 	}
 
+	// Toast demo functions
+	const showSuccessToast = () => {
+		Alert.toast({
+			variant: "success",
+			title: "Success!",
+			message: "Your data has been saved successfully.",
+			showIcon: true,
+		})
+	}
+
+	const showErrorToast = () => {
+		Alert.toast({
+			variant: "error",
+			title: "Connection Failed",
+			message: "Unable to connect to the server. Please check your internet connection.",
+			showIcon: true,
+			dismiss: "5s", // Auto-dismiss after 5 seconds
+		})
+	}
+
+	const showWarningToast = () => {
+		Alert.toast({
+			variant: "warning",
+			title: "Low Storage",
+			message: "You're running low on storage space. Consider freeing up some space.",
+			showIcon: true,
+			dismiss: "manual", // Stays forever until manually closed
+		})
+	}
+
+	const showInfoToast = () => {
+		Alert.toast({
+			variant: "info",
+			title: "New Feature Available",
+			message: "Check out our latest update with new features and improvements!",
+			showIcon: true,
+			dismiss: "auto", // Auto-dismiss based on message length
+		})
+	}
+
+	const showSimpleToast = () => {
+		Alert.toast({
+			message: "Simple toast with just a message and no icon.",
+			dismiss: "auto", // Auto-dismiss based on message length
+		})
+	}
+
 	return (
 		<>
 			<View className="bg-white p-4 pt-16 dark:bg-slate-900">
@@ -55,7 +113,7 @@ export default function DemoScreen() {
 				</Button>
 			</View>
 			<ScrollView className="flex-1 bg-white dark:bg-slate-900">
-				<View className="mb-80 p-5">
+				<View className="mb-80 p-4">
 					<Text className="mb-5 text-4xl font-bold">UI Components Demo</Text>
 
 					{/* Text Component Section */}
@@ -425,6 +483,154 @@ export default function DemoScreen() {
 								</Text>
 								<Text className="mb-2 text-slate-700 dark:text-slate-300">
 									• Programmatic reset via ref
+								</Text>
+							</View>
+						</View>
+					</View>
+
+					{/* Divider */}
+					<View className="mb-8 h-px bg-slate-200 dark:bg-slate-700" />
+
+					{/* Alert Component Section */}
+					<View className="mb-8">
+						<Text className="mb-4 text-3xl font-bold">Alert Component</Text>
+						<Text className="mb-4 text-slate-700 dark:text-slate-300">
+							Alert component with both inline and toast modes. Inline alerts are persistent and
+							perfect for form validation, while toast alerts auto-dismiss with smooth animations.
+						</Text>
+
+						{/* Inline Alerts */}
+						<View className="mb-6">
+							<Text className="mb-3 text-2xl font-semibold">Inline Alerts</Text>
+							<Text className="mb-4 text-slate-700 dark:text-slate-300">
+								Static alerts that are always visible. Perfect for form validation errors and
+								success messages. These alerts are not closable and remain persistent.
+							</Text>
+
+							{/* Success Alert */}
+							<Alert
+								variant="success"
+								mode="inline"
+								title="Success!"
+								message="Your action was completed successfully. All changes have been saved."
+								showIcon={true}
+								className="mb-4"
+							/>
+
+							{/* Error Alert */}
+							<Alert
+								variant="error"
+								mode="inline"
+								title="Error occurred"
+								message="Something went wrong while processing your request. Please try again."
+								showIcon={true}
+								className="mb-4"
+							/>
+
+							{/* Warning Alert */}
+							<Alert
+								variant="warning"
+								mode="inline"
+								title="Warning"
+								message="Please review your information before proceeding. Some fields may be incomplete."
+								showIcon={true}
+								className="mb-4"
+							/>
+
+							{/* Info Alert */}
+							<Alert
+								variant="info"
+								mode="inline"
+								title="Information"
+								message="Here's some helpful information about the current process and what to expect next."
+								showIcon={true}
+								className="mb-4"
+							/>
+
+							{/* Alert without icon */}
+							<Alert
+								variant="info"
+								mode="inline"
+								title="No Icon Alert"
+								message="This alert has no icon (showIcon={false}). Useful when you want a cleaner look."
+								showIcon={false}
+								className="mb-4"
+							/>
+
+							{/* Alert without title */}
+							<Alert
+								variant="success"
+								mode="inline"
+								message="This alert has no title, just a message. Perfect for simple notifications."
+								showIcon={true}
+								className="mb-4"
+							/>
+						</View>
+
+						{/* Toast Alerts */}
+						<View className="mb-6">
+							<Text className="mb-3 text-2xl font-semibold">Toast Alerts</Text>
+							<Text className="mb-4 text-slate-700 dark:text-slate-300">
+								Single toast notifications with smooth slide-in animations. Only one toast can be
+								shown at a time. Smart auto-dismiss based on message length, with manual control
+								available.
+							</Text>
+
+							<View className="gap-2">
+								<View className="flex-row gap-2">
+									<Button onPress={showSuccessToast} className="flex-1">
+										Success
+									</Button>
+									<Button onPress={showErrorToast} className="flex-1">
+										Error (5s)
+									</Button>
+								</View>
+								<View className="flex-row gap-2">
+									<Button onPress={showWarningToast} className="flex-1">
+										Warning (Manual)
+									</Button>
+									<Button onPress={showInfoToast} className="flex-1">
+										Info
+									</Button>
+								</View>
+								<Button onPress={showSimpleToast} className="w-full">
+									Simple (Auto)
+								</Button>
+							</View>
+						</View>
+
+						{/* Features */}
+						<View className="mb-6">
+							<Text className="mb-3 text-2xl font-semibold">Key Features</Text>
+							<View className="gap-2">
+								<Text className="text-slate-700 dark:text-slate-300">
+									• Four variants: success, error, warning, info
+								</Text>
+								<Text className="text-slate-700 dark:text-slate-300">
+									• Two modes: inline (persistent) and toast (with close button)
+								</Text>
+								<Text className="text-slate-700 dark:text-slate-300">
+									• Smooth animations with react-native-reanimated
+								</Text>
+								<Text className="text-slate-700 dark:text-slate-300">
+									• Optional icons: showIcon={true} for default, showIcon={false} for none
+								</Text>
+								<Text className="text-slate-700 dark:text-slate-300">
+									• Smart dismiss: &quot;auto&quot; (message-based), &quot;manual&quot; (forever),
+									&quot;3s&quot; (custom)
+								</Text>
+								<Text className="text-slate-700 dark:text-slate-300">• Dark mode support</Text>
+								<Text className="text-slate-700 dark:text-slate-300">
+									• Accessible close button (44px minimum)
+								</Text>
+								<Text className="text-slate-700 dark:text-slate-300">
+									• Single toast system (no stacking complexity)
+								</Text>
+								<Text className="text-slate-700 dark:text-slate-300">
+									• Route-aware cleanup (auto-dismiss on navigation)
+								</Text>
+								<Text className="mb-2 text-slate-700 dark:text-slate-300">
+									• Unicode-safe character counting for smart timing
 								</Text>
 							</View>
 						</View>

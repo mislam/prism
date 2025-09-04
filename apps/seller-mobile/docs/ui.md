@@ -415,6 +415,104 @@ import { Icon } from '@/components/ui';
 />
 ```
 
+### **Alert**
+
+A flexible alert component with both inline and toast modes, featuring smooth animations and theme support.
+
+#### **Props**
+
+```tsx
+interface AlertProps {
+	variant?: "success" | "error" | "warning" | "info"
+	mode?: "inline" | "toast"
+	title?: string
+	message: string
+	showIcon?: boolean
+	dismiss?: "manual" | "auto" | string | number
+	className?: string
+	// ... all View props (except style)
+}
+```
+
+#### **Variants**
+
+- **success**: Green styling for success messages
+- **error**: Red styling for error messages
+- **warning**: Yellow styling for warning messages
+- **info**: Blue styling for informational messages
+
+#### **Modes**
+
+- **inline**: Static alerts that remain visible (not closable)
+- **toast**: Animated alerts with close button and optional auto-dismiss
+
+#### **Performance Features**
+
+- **React.memo**: Prevents re-renders when props are stable
+- **useMemo**: Optimizes class string computation
+- **Smooth animations**: Uses react-native-reanimated for toast mode
+- **Single toast system**: Simple global state management
+
+#### **Usage**
+
+```tsx
+import { Alert, Toast } from "@/components/ui"
+
+// Inline Alert (static, persistent)
+<Alert
+	variant="success"
+	mode="inline"
+	title="Success!"
+	message="Your data has been saved successfully."
+	showIcon={true}
+	className="mb-4"
+/>
+
+// Toast Alert (animated, closable) - Recommended API
+Alert.toast({
+	variant: "error",
+	title: "Connection Failed",
+	message: "Unable to connect to the server. Please check your internet connection.",
+	showIcon: true,
+	dismiss: "5s", // Auto-dismiss after 5 seconds
+})
+
+// Persistent Toast (manual dismiss)
+Alert.toast({
+	variant: "warning",
+	title: "Low Storage",
+	message: "You're running low on storage space. Consider freeing up some space.",
+	showIcon: true,
+	dismiss: "manual", // Stays forever until manually closed
+})
+
+// Smart Auto-dismiss Toast (based on message length)
+Alert.toast({
+	message: "Simple toast with just a message and no icon.",
+	dismiss: "auto", // Auto-dismiss based on character count
+})
+
+// Hide current toast
+Alert.hide()
+
+// Toast Container (add to root layout)
+<Toast />
+```
+
+#### **Key Features**
+
+- **Four variants**: success, error, warning, info
+- **Two modes**: inline (persistent) and toast (with close button)
+- **Smooth animations**: Slide-in/fade-in with react-native-reanimated
+- **Optional icons**: showIcon={true} for default, showIcon={false} for none
+- **Smart dismiss**: "auto" (message-based), "manual" (forever), "3s" (custom)
+- **Dark mode support**: Automatic theme adaptation
+- **Accessible close button**: 44px minimum touch target
+- **Single toast system**: No stacking complexity
+- **Route-aware cleanup**: Auto-dismiss on navigation (except manual)
+- **Unicode-safe timing**: Proper character counting for Bangla/emoji
+- **Simple API**: Minimal configuration required
+
 ### **Svg**
 
 A custom SVG component for brand-specific icons with advanced error handling and theme support.
@@ -574,7 +672,7 @@ const allClasses = useMemo(
 All UI components are demonstrated in a single, comprehensive demo page:
 
 - **Location**: `src/app/(auth)/demo.tsx`
-- **Components**: Text, Icon, Svg, Button, TextInput, OtpInput
+- **Components**: Text, Icon, Svg, Button, TextInput, OtpInput, Alert
 - **Interactive**: Live examples with state management
 - **Testing**: Real-world usage patterns and edge cases
 
@@ -586,6 +684,16 @@ The OTP input component includes a complete interactive demo:
 - **Error simulation**: Any other code triggers error state
 - **Reset functionality**: Clear button demonstrates ref usage
 - **Loading states**: Shows disabled state during verification
+
+### **Alert Component Demo**
+
+The Alert component includes comprehensive examples:
+
+- **Inline Alerts**: All 4 variants with/without icons and titles
+- **Toast Alerts**: Interactive buttons to trigger different toast types
+- **Auto-dismiss**: Examples with duration (5s) and persistent toasts
+- **Simple Toast**: Minimal example with just a message
+- **Close functionality**: Working close button for toast mode
 
 ## **Additional Resources**
 

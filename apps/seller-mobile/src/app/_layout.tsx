@@ -1,8 +1,11 @@
-import { useEffect } from "react"
+import { useEffect, useRef } from "react"
 
-import { Stack } from "expo-router"
+import { KeyboardProvider } from "react-native-keyboard-controller"
+
+import { Stack, usePathname } from "expo-router"
 import * as SplashScreen from "expo-splash-screen"
 
+import { Alert, Toast } from "@/components/ui"
 import { useAuthStore } from "@/modules/auth"
 import "@/utils/dev"
 
@@ -17,10 +20,20 @@ SplashScreen.preventAutoHideAsync()
 
 export default function RootLayout() {
 	const { isAuthenticated, isAuthLoading } = useAuthStore()
+	const pathname = usePathname()
+	const previousPathname = useRef(pathname)
 
+	// Auto-dismiss toasts on route changes (except manual ones)
+	useEffect(() => {
+		if (previousPathname.current !== pathname) {
+			Alert.hide()
+		}
+		previousPathname.current = pathname
+	}, [pathname])
+
+	// Hide the splash screen once authentication state is loaded
 	useEffect(() => {
 		if (!isAuthLoading) {
-			// Hide the splash screen once authentication state is loaded
 			SplashScreen.hideAsync()
 		}
 	}, [isAuthLoading])
@@ -31,16 +44,19 @@ export default function RootLayout() {
 	}
 
 	return (
-		<Stack screenOptions={{ headerShown: false }}>
-			{/* Auth routes - only accessible when NOT authenticated */}
-			<Stack.Protected guard={!isAuthenticated}>
-				<Stack.Screen name="(auth)" />
-			</Stack.Protected>
+		<KeyboardProvider>
+			<Stack screenOptions={{ headerShown: false }}>
+				{/* Auth routes - only accessible when NOT authenticated */}
+				<Stack.Protected guard={!isAuthenticated}>
+					<Stack.Screen name="(auth)" />
+				</Stack.Protected>
 
-			{/* App routes - only accessible when authenticated */}
-			<Stack.Protected guard={isAuthenticated}>
-				<Stack.Screen name="(tabs)" />
-			</Stack.Protected>
-		</Stack>
+				{/* App routes - only accessible when authenticated */}
+				<Stack.Protected guard={isAuthenticated}>
+					<Stack.Screen name="(tabs)" />
+				</Stack.Protected>
+			</Stack>
+			<Toast />
+		</KeyboardProvider>
 	)
 }
