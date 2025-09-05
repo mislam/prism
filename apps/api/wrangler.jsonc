@@ -40,7 +40,7 @@
 			},
 			"routes": [
 				{
-					"pattern": "api.redbag.dev",
+					"pattern": "api.redstg.com",
 					"custom_domain": true,
 				},
 			],

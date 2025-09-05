@@ -42,7 +42,7 @@ declare global {
 **Usage:**
 
 ```typescript
-// Development: http://localhost:8787
+// Development: https://api.redbag.dev
 // Production: https://api.lalbag.com
 const baseURL = process.env.EXPO_PUBLIC_API_BASE_URL
 ```

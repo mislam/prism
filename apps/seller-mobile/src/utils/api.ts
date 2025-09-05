@@ -21,6 +21,7 @@ const err = (errorCode: string): ErrorResponse => {
 	const errorMessage = {
 		NETWORK_ERROR: "Network error. Please check your connection.",
 		TIMEOUT_ERROR: "Request timed out. Please try again.",
+		INVALID_RESPONSE: UNKNOWN_ERROR.error, // Sanitize error message for sensitive information
 		UNKNOWN_ERROR: UNKNOWN_ERROR.error,
 	}[errorCode]
 
@@ -46,6 +47,12 @@ const handleError = async (error: AxiosError): Promise<ErrorResponse> => {
 		if (["ECONNABORTED", "ETIMEDOUT"].includes(error.code)) return err("TIMEOUT_ERROR")
 		// Default to unknown error
 		return UNKNOWN_ERROR
+	}
+
+	// Check if response includes data and is an object
+	// An example of invalid response data is when the API server is down and returns a 502 error
+	if (!response.data || typeof response.data !== "object") {
+		return err("INVALID_RESPONSE")
 	}
 
 	const errorCode = (response.data as ErrorResponse)?.code ?? "UNKNOWN_ERROR"
