@@ -1,10 +1,12 @@
 import React, { useState, useRef, useEffect } from "react"
 
-import { View, TextInput, Alert, KeyboardAvoidingView, Platform, ScrollView } from "react-native"
+import { KeyboardAwareScrollView } from "react-native-keyboard-controller"
+
+import { View } from "react-native"
 
 import { router, useLocalSearchParams } from "expo-router"
 
-import { Text, Button } from "@/components/ui"
+import { Text, Button, OtpInput, Alert } from "@/components/ui"
 import { useAuthStore, sendOtp, signUp, logIn } from "@/modules/auth"
 
 import "@/styles/app.css"
@@ -17,16 +19,10 @@ export default function OtpScreen() {
 		gender?: string
 		birthYear?: string
 	}>()
-	const [otp, setOtp] = useState(["", "", "", "", "", ""])
 	const [resendTimer, setResendTimer] = useState(0)
-	const inputRefs = useRef<TextInput[]>([])
+	const otpInputRef = useRef<{ reset: () => void }>(null)
 
-	const { isLoading, error, clearError } = useAuthStore()
-
-	// Clear any previous errors when component mounts
-	useEffect(() => {
-		clearError()
-	}, [clearError])
+	const { isLoading, clearError } = useAuthStore()
 
 	// Resend timer effect
 	useEffect(() => {
@@ -36,34 +32,13 @@ export default function OtpScreen() {
 		}
 	}, [resendTimer])
 
-	const handleOtpChange = (text: string, index: number) => {
-		const newOtp = [...otp]
-		newOtp[index] = text
-		setOtp(newOtp)
-
-		// Auto-focus next input
-		if (text && index < 5) {
-			inputRefs.current[index + 1]?.focus()
-		}
-	}
-
-	const handleKeyPress = (e: any, index: number) => {
-		// Handle backspace
-		if (e.nativeEvent.key === "Backspace" && !otp[index] && index > 0) {
-			inputRefs.current[index - 1]?.focus()
-		}
-	}
-
-	const handleVerifyOtp = async () => {
-		const code = otp.join("")
-		if (code.length !== 6) {
-			Alert.alert("Error", "Please enter the complete 6-digit OTP")
-			return
-		}
-
+	const handleVerifyOtp = async (code: string) => {
 		if (!phone) {
-			Alert.alert("Error", "Phone number not found")
-			return
+			Alert.toast({
+				variant: "error",
+				message: "Phone number not found",
+			})
+			return false
 		}
 
 		try {
@@ -72,8 +47,11 @@ export default function OtpScreen() {
 			if (purpose === "signup") {
 				// For signup, use the stored signup data
 				if (!name || !gender || !birthYear) {
-					Alert.alert("Error", "Signup data not found. Please try again.")
-					return
+					Alert.toast({
+						variant: "error",
+						message: "Signup data not found. Please try again.",
+					})
+					return false
 				}
 
 				await signUp({
@@ -84,26 +62,37 @@ export default function OtpScreen() {
 					birthYear: parseInt(birthYear),
 				})
 				router.replace("/")
+				return true
 			} else {
 				// For login, proceed with login
 				await logIn({ phone, code })
 				router.replace("/")
+				return true
 			}
 		} catch {
 			// Error is already handled in the store, no need to handle it here
+			return false
 		}
 	}
 
 	const handleResendOtp = async () => {
 		if (!phone) {
-			Alert.alert("Error", "Phone number not found")
+			Alert.toast({
+				variant: "error",
+				message: "Phone number not found",
+			})
 			return
 		}
 
 		try {
 			clearError()
 			await sendOtp({ phone, purpose })
+			Alert.toast({
+				variant: "success",
+				message: "A new code has been sent to your phone",
+			})
 			setResendTimer(60) // Start 60-second timer
+			otpInputRef.current?.reset() // Reset OTP input
 		} catch {
 			// Error is already handled in the store, no need to handle it here
 		}
@@ -114,68 +103,42 @@ export default function OtpScreen() {
 	}
 
 	return (
-		<View className="flex-1 bg-white dark:bg-slate-900">
-			<KeyboardAvoidingView
-				behavior={Platform.OS === "ios" ? "padding" : "height"}
-				className="flex-1"
-				keyboardVerticalOffset={Platform.OS === "ios" ? 0 : 20}
-			>
-				<ScrollView
-					contentContainerStyle={{ flexGrow: 1 }}
-					keyboardShouldPersistTaps="handled"
-					showsVerticalScrollIndicator={false}
+		<KeyboardAwareScrollView
+			contentContainerStyle={{ flexGrow: 1 }}
+			keyboardShouldPersistTaps="handled"
+			scrollEnabled={false}
+			className="bg-white dark:bg-slate-900"
+		>
+			<View className="flex-1 justify-center px-4">
+				<View className="mb-8">
+					<Text className="mb-2 text-3xl font-semibold">Verify your account</Text>
+					<Text variant="secondary">Enter the 6-digit code sent to {phone}</Text>
+				</View>
+
+				<View className="mb-6">
+					<Text className="mb-4 font-medium">Enter OTP</Text>
+					<OtpInput
+						ref={otpInputRef}
+						length={6}
+						onComplete={handleVerifyOtp}
+						autoFocus
+						disabled={isLoading}
+					/>
+				</View>
+
+				<Button
+					variant="outline"
+					disabled={resendTimer > 0 || isLoading}
+					onPress={handleResendOtp}
+					className="mb-4"
 				>
-					<View className="flex-1 justify-center px-6">
-						<View className="mb-8">
-							<Text className="mb-2 text-3xl font-bold text-gray-900">Verify OTP</Text>
-							<Text>Enter the 6-digit code sent to {phone}</Text>
-						</View>
+					{resendTimer > 0 ? `Resend in ${resendTimer}s` : "Resend OTP"}
+				</Button>
 
-						<View className="mb-6">
-							<Text className="mb-4 font-medium">Enter OTP</Text>
-							<View className="flex-row justify-between">
-								{otp.map((digit, index) => (
-									<TextInput
-										key={index}
-										ref={(ref) => {
-											if (ref) inputRefs.current[index] = ref
-										}}
-										className="h-12 w-12 rounded-lg border border-gray-300 text-center text-xl font-semibold"
-										value={digit}
-										onChangeText={(text) => handleOtpChange(text, index)}
-										onKeyPress={(e) => handleKeyPress(e, index)}
-										keyboardType="numeric"
-										maxLength={1}
-										autoFocus={index === 0}
-									/>
-								))}
-							</View>
-						</View>
-
-						{error && (
-							<View className="mb-4 rounded-lg border border-red-200 bg-red-50 p-3">
-								<Text className="text-red-700">{error}</Text>
-							</View>
-						)}
-
-						<Button disabled={isLoading} onPress={handleVerifyOtp}>
-							{isLoading ? "Verifying..." : "Verify OTP"}
-						</Button>
-
-						<Button
-							variant="outline"
-							disabled={resendTimer > 0 || isLoading}
-							onPress={handleResendOtp}
-						>
-							{resendTimer > 0 ? `Resend in ${resendTimer}s` : "Resend OTP"}
-						</Button>
-
-						<Button variant="outline" onPress={handleBack}>
-							Back
-						</Button>
-					</View>
-				</ScrollView>
-			</KeyboardAvoidingView>
-		</View>
+				<Button variant="outline" onPress={handleBack}>
+					Back
+				</Button>
+			</View>
+		</KeyboardAwareScrollView>
 	)
 }

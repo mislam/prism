@@ -25,7 +25,7 @@ export default function NotFoundScreen() {
 	}
 
 	return (
-		<View className="flex-1 justify-center gap-8 bg-white px-6 dark:bg-slate-900">
+		<View className="flex-1 justify-center gap-8 bg-white px-4 dark:bg-slate-900">
 			{/* Message */}
 			<View>
 				<Text className="mb-2 text-center text-3xl font-bold text-gray-900">Not Found</Text>

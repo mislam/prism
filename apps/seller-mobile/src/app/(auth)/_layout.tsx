@@ -1,6 +1,28 @@
+import React, { useEffect } from "react"
+
 import { Stack } from "expo-router"
 
+import { Alert } from "@/components/ui"
+import { useAuthStore } from "@/modules/auth"
+
 export default function AuthLayout() {
+	const { error, clearError } = useAuthStore()
+
+	// Clear any previous errors when auth layout mounts
+	useEffect(() => {
+		clearError()
+	}, [clearError])
+
+	// Show error as toast when error state changes
+	useEffect(() => {
+		if (error) {
+			Alert.toast({
+				variant: "error",
+				message: error,
+			})
+		}
+	}, [error])
+
 	return (
 		<Stack screenOptions={{ headerShown: false }}>
 			<Stack.Screen name="login" />

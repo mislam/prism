@@ -1,17 +1,23 @@
-import React, { useState, useEffect } from "react"
+import React, { useState, useEffect, useRef } from "react"
 
-import {
-	View,
-	TouchableOpacity,
-	Alert,
-	KeyboardAvoidingView,
-	Platform,
-	ScrollView,
-} from "react-native"
+import { KeyboardAwareScrollView } from "react-native-keyboard-controller"
+import { useSafeAreaInsets } from "react-native-safe-area-context"
+
+import { View, TouchableOpacity } from "react-native"
 
 import { router, useLocalSearchParams } from "expo-router"
 
-import { Button, Text, TextInput } from "@/components/ui"
+import {
+	Button,
+	Text,
+	TextInput,
+	Svg,
+	Alert,
+	Picker,
+	Icon,
+	type PickerItem,
+	type PickerRef,
+} from "@/components/ui"
 import { useAuthStore, sendOtp } from "@/modules/auth"
 
 import "@/styles/app.css"
@@ -32,15 +38,54 @@ export default function SignupScreen() {
 		birthYear: null,
 		gender: null,
 	})
-	const { isLoading, error, clearError } = useAuthStore()
+	const { isLoading, clearError } = useAuthStore()
+	const pickerRef = useRef<PickerRef>(null)
+	const insets = useSafeAreaInsets()
+
+	// Generate birth year options (1900 to current year - 13)
+	const birthYearOptions: PickerItem[] = (() => {
+		const currentYear = new Date().getFullYear()
+		const maxBirthYear = currentYear - 13 // Must be at least 13 years old
+		const years: PickerItem[] = []
+
+		// Generate years from max birth year down to 1900
+		for (let year = maxBirthYear; year >= 1900; year--) {
+			years.push({
+				label: year.toString(),
+				value: year,
+			})
+		}
+
+		return years
+	})()
 
 	const steps: SignupStep[] = ["name", "birthYear", "gender"]
 	const currentStepIndex = steps.indexOf(currentStep)
 
-	// Clear any previous errors when component mounts
+	// Step validation helper
+	const isCurrentStepValid = () => {
+		switch (currentStep) {
+			case "name":
+				return signupData.name.trim().length > 0
+			case "birthYear":
+				return signupData.birthYear !== null
+			case "gender":
+				return signupData.gender !== null
+			default:
+				return false
+		}
+	}
+
+	// Auto-open picker when step changes to birthYear
 	useEffect(() => {
-		clearError()
-	}, [clearError])
+		if (currentStep === "birthYear") {
+			// Small delay to ensure the component is rendered
+			const timer = setTimeout(() => {
+				pickerRef.current?.open()
+			}, 100)
+			return () => clearTimeout(timer)
+		}
+	}, [currentStep])
 
 	const updateSignupData = (field: keyof SignupData, value: any) => {
 		setSignupData((prev) => ({ ...prev, [field]: value }))
@@ -49,24 +94,28 @@ export default function SignupScreen() {
 	const handleNext = () => {
 		if (currentStep === "name") {
 			if (!signupData.name.trim()) {
-				Alert.alert("Error", "Please enter your name")
+				Alert.toast({
+					variant: "error",
+					message: "Please enter your full name",
+				})
 				return
 			}
 			setCurrentStep("birthYear")
 		} else if (currentStep === "birthYear") {
 			if (!signupData.birthYear) {
-				Alert.alert("Error", "Please enter your birth year")
-				return
-			}
-			const currentYear = new Date().getFullYear()
-			if (signupData.birthYear < 1900 || signupData.birthYear > currentYear) {
-				Alert.alert("Error", "Please enter a valid birth year")
+				Alert.toast({
+					variant: "error",
+					message: "Please select your birth year",
+				})
 				return
 			}
 			setCurrentStep("gender")
 		} else if (currentStep === "gender") {
 			if (!signupData.gender) {
-				Alert.alert("Error", "Please select your gender")
+				Alert.toast({
+					variant: "error",
+					message: "Please select your gender",
+				})
 				return
 			}
 			handleSendOtp()
@@ -84,7 +133,10 @@ export default function SignupScreen() {
 
 	const handleSendOtp = async () => {
 		if (!phone) {
-			Alert.alert("Error", "Phone number not found")
+			Alert.toast({
+				variant: "error",
+				message: "Phone number not found",
+			})
 			return
 		}
 
@@ -141,12 +193,13 @@ export default function SignupScreen() {
 			case "name":
 				return (
 					<View className="mb-6">
-						<Text className="mb-2 font-medium">Full Name</Text>
+						<Text className="mb-2 font-medium">What&apos;s your full name?</Text>
 						<TextInput
 							placeholder="Enter your full name"
 							value={signupData.name}
 							onChangeText={(text) => updateSignupData("name", text)}
 							autoFocus
+							autoCapitalize="words"
 							returnKeyType="next"
 						/>
 					</View>
@@ -155,63 +208,64 @@ export default function SignupScreen() {
 			case "birthYear":
 				return (
 					<View className="mb-6">
-						<Text className="mb-2 font-medium">Birth Year</Text>
-						<TextInput
-							placeholder="YYYY"
-							value={signupData.birthYear?.toString() || ""}
-							onChangeText={(text) => {
-								const year = parseInt(text)
-								updateSignupData("birthYear", isNaN(year) ? null : year)
-							}}
-							keyboardType="numeric"
-							maxLength={4}
-							autoFocus
-							returnKeyType="next"
+						<Text className="mb-2 font-medium">What&apos;s your birth year?</Text>
+						<Picker
+							ref={pickerRef}
+							items={birthYearOptions}
+							selectedValue={signupData.birthYear ?? undefined}
+							onValueChange={(value) => updateSignupData("birthYear", value)}
+							placeholder="Select your birth year"
+							modalTitle="Select your birth year"
+							itemAlignment="center"
 						/>
-						<Text className="mt-1 text-sm">Enter your birth year (e.g., 1990)</Text>
+						<Text variant="secondary" className="mt-2 text-sm">
+							You must be at least 13 years old
+						</Text>
 					</View>
 				)
 
 			case "gender":
 				return (
 					<View className="mb-6">
-						<Text className="mb-4 font-medium">Gender</Text>
-						<View className="space-y-3">
-							<TouchableOpacity
-								className={`rounded-lg border px-4 py-3 ${
-									signupData.gender === "male"
-										? "border-indigo-600 bg-indigo-100"
-										: "border-slate-300 bg-white"
-								}`}
-								onPress={() => updateSignupData("gender", "male")}
-								activeOpacity={0.8}
-							>
-								<Text
-									className={`${
-										signupData.gender === "male" ? "font-semibold text-indigo-700" : ""
-									}`}
-								>
-									Male
-								</Text>
-							</TouchableOpacity>
-							<TouchableOpacity
-								className={`rounded-lg border px-4 py-3 ${
-									signupData.gender === "female"
-										? "border-indigo-600 bg-indigo-100"
-										: "border-slate-300 bg-white"
-								}`}
-								onPress={() => updateSignupData("gender", "female")}
-								activeOpacity={0.8}
-							>
-								<Text
-									className={`${
-										signupData.gender === "female" ? "font-semibold text-indigo-700" : ""
-									}`}
-								>
-									Female
-								</Text>
-							</TouchableOpacity>
+						<Text className="mb-2 font-medium">What&apos;s your gender?</Text>
+						<View className="flex-row gap-4">
+							{[
+								{ value: "male", label: "Male", icon: "male" },
+								{ value: "female", label: "Female", icon: "female" },
+							].map(({ value, label, icon }) => (
+								<View key={value} className="flex-1">
+									<TouchableOpacity
+										className={`w-full items-center justify-center rounded-lg border-2 py-4 ${
+											signupData.gender === value
+												? "border-indigo-600 bg-indigo-200/50 dark:border-indigo-500 dark:bg-indigo-900/50"
+												: "border-slate-200 dark:border-slate-700"
+										}`}
+										onPress={() => updateSignupData("gender", value)}
+										activeOpacity={1}
+									>
+										<Svg
+											name={icon as "male" | "female"}
+											width={28}
+											height={28}
+											lightColor={signupData.gender === value ? "#4f46e5" : "#64748b"}
+											darkColor={signupData.gender === value ? "#818cf8" : "#94a3b8"}
+										/>
+										<Text
+											className={`mt-2 ${
+												signupData.gender === value
+													? "text-indigo-800 dark:text-indigo-200"
+													: "text-slate-800 dark:text-slate-200"
+											}`}
+										>
+											{label}
+										</Text>
+									</TouchableOpacity>
+								</View>
+							))}
 						</View>
+						<Text variant="secondary" className="mt-2 text-sm">
+							This helps us personalize your experience
+						</Text>
 					</View>
 				)
 
@@ -221,42 +275,34 @@ export default function SignupScreen() {
 	}
 
 	return (
-		<View className="flex-1 bg-white dark:bg-slate-900">
-			<KeyboardAvoidingView
-				behavior={Platform.OS === "ios" ? "padding" : "height"}
-				className="flex-1"
-				keyboardVerticalOffset={Platform.OS === "ios" ? 0 : 20}
-			>
-				<ScrollView
-					contentContainerStyle={{ flexGrow: 1 }}
-					keyboardShouldPersistTaps="handled"
-					showsVerticalScrollIndicator={false}
+		<KeyboardAwareScrollView
+			contentContainerStyle={{ flexGrow: 1 }}
+			keyboardShouldPersistTaps="handled"
+			scrollEnabled={false}
+			className="bg-white dark:bg-slate-900"
+		>
+			<View className="flex-1 justify-start px-4" style={{ paddingTop: insets.top }}>
+				<TouchableOpacity
+					onPress={handleBack}
+					className="-ml-1.5 mb-6 h-12 flex-row items-center self-start"
+					activeOpacity={0.8}
 				>
-					<View className="flex-1 justify-center px-6">
-						<Button variant="outline" onPress={handleBack} className="mb-6">
-							Back
-						</Button>
+					<Icon name="chevron-back" size={24} lightColor="#64748b" darkColor="#94a3b8" />
+					<Text className="ml-1 text-slate-600 dark:text-slate-400">Back</Text>
+				</TouchableOpacity>
 
-						<View className="mb-8">
-							<Text className="mb-2 text-3xl font-bold">Create Account</Text>
-							<Text>Complete your profile to get started</Text>
-						</View>
+				<View className="mb-8">
+					<Text className="mb-2 text-3xl font-semibold">Create your account</Text>
+					<Text variant="secondary">Complete your profile to get started</Text>
+				</View>
 
-						{renderProgressBar()}
-						{renderStepContent()}
+				{renderProgressBar()}
+				{renderStepContent()}
 
-						{error && (
-							<View className="mb-4 rounded-lg border border-red-200 bg-red-50 p-3">
-								<Text className="text-red-700">{error}</Text>
-							</View>
-						)}
-
-						<Button disabled={isLoading} onPress={handleNext}>
-							{isLoading ? "Processing..." : currentStep === "gender" ? "Send OTP" : "Next"}
-						</Button>
-					</View>
-				</ScrollView>
-			</KeyboardAvoidingView>
-		</View>
+				<Button disabled={isLoading || !isCurrentStepValid()} onPress={handleNext}>
+					{isLoading ? "Processing..." : currentStep === "gender" ? "Send OTP" : "Next"}
+				</Button>
+			</View>
+		</KeyboardAwareScrollView>
 	)
 }
