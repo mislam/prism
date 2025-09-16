@@ -14,7 +14,10 @@ import {
 	Icon,
 	Svg,
 	OtpInput,
+	Picker,
 	type OtpInputRef,
+	type PickerRef,
+	type PickerItem,
 } from "@/components/ui"
 import { logger } from "@/utils/logger"
 
@@ -28,6 +31,37 @@ export default function DemoScreen() {
 	// OTP demo state
 	const [isLoading, setIsLoading] = useState(false)
 	const otpInputRef = useRef<OtpInputRef>(null)
+
+	// Picker demo state
+	const [pickerValue, setPickerValue] = useState<string | number>("")
+	const [pickerVariant, setPickerVariant] = useState<"default" | "error" | "success" | "warning">(
+		"default",
+	)
+	const pickerRef = useRef<PickerRef>(null)
+
+	// Sample picker data
+	const sampleItems: PickerItem[] = [
+		{ label: "Apple", value: "apple" },
+		{ label: "Banana", value: "banana" },
+		{ label: "Cherry", value: "cherry" },
+		{ label: "Date", value: "date" },
+		{ label: "Elderberry", value: "elderberry" },
+		{ label: "Fig", value: "fig" },
+		{ label: "Grape", value: "grape" },
+		{ label: "Honeydew", value: "honeydew" },
+		{ label: "Kiwi", value: "kiwi" },
+		{ label: "Lemon", value: "lemon" },
+		{ label: "Mango", value: "mango" },
+		{ label: "Orange", value: "orange" },
+		{ label: "Papaya", value: "papaya" },
+		{ label: "Quince", value: "quince" },
+		{ label: "Raspberry", value: "raspberry" },
+		{ label: "Strawberry", value: "strawberry" },
+		{ label: "Tangerine", value: "tangerine" },
+		{ label: "Ugli fruit", value: "ugli" },
+		{ label: "Vanilla", value: "vanilla" },
+		{ label: "Watermelon", value: "watermelon" },
+	]
 
 	// Alert demo state - inline alerts are now static (no state needed)
 
@@ -103,6 +137,16 @@ export default function DemoScreen() {
 			message: "Simple toast with just a message and no icon.",
 			dismiss: "auto", // Auto-dismiss based on message length
 		})
+	}
+
+	// Picker demo functions
+	const handlePickerChange = (value: string | number, index: number) => {
+		setPickerValue(value)
+		logger.debug("Picker changed:", { value, index })
+	}
+
+	const openPickerProgrammatically = () => {
+		pickerRef.current?.open()
 	}
 
 	return (
@@ -455,7 +499,7 @@ export default function DemoScreen() {
 								ref={otpInputRef}
 								onComplete={handleOtpComplete}
 								disabled={isLoading}
-								autoFocus
+								// autoFocus
 								className="mb-4"
 							/>
 
@@ -483,6 +527,117 @@ export default function DemoScreen() {
 								</Text>
 								<Text className="mb-2 text-slate-700 dark:text-slate-300">
 									• Programmatic reset via ref
+								</Text>
+							</View>
+						</View>
+					</View>
+
+					{/* Divider */}
+					<View className="mb-8 h-px bg-slate-200 dark:bg-slate-700" />
+
+					{/* Picker Component Section */}
+					<View className="mb-8">
+						<Text className="mb-4 text-3xl font-bold">Picker Component</Text>
+						<Text className="mb-4 text-slate-700 dark:text-slate-300">
+							Cross-platform picker component that looks identical on iOS and Android. Tap to open a
+							modal with options. Perfect for forms and settings.
+						</Text>
+
+						{/* Picker Demo */}
+						<View className="mb-6">
+							{/* Variant Controls */}
+							<Text className="mb-3">Click buttons to change the input variant below</Text>
+							<View className="mb-3 gap-2">
+								<View className="flex-row gap-2">
+									<Button
+										variant="outline"
+										onPress={() => setPickerVariant("default")}
+										className="flex-1"
+									>
+										Default
+									</Button>
+									<Button
+										variant="outline"
+										onPress={() => setPickerVariant("error")}
+										className="flex-1"
+									>
+										Error
+									</Button>
+								</View>
+								<View className="flex-row gap-2">
+									<Button
+										variant="outline"
+										onPress={() => setPickerVariant("success")}
+										className="flex-1"
+									>
+										Success
+									</Button>
+									<Button
+										variant="outline"
+										onPress={() => setPickerVariant("warning")}
+										className="flex-1"
+									>
+										Warning
+									</Button>
+								</View>
+							</View>
+
+							{/* Picker */}
+							<Picker
+								ref={pickerRef}
+								items={sampleItems}
+								selectedValue={pickerValue}
+								onValueChange={handlePickerChange}
+								placeholder="Select a fruit..."
+								modalTitle="Choose Your Fruit"
+								variant={pickerVariant}
+								className="mb-3"
+							/>
+
+							{/* Programmatic Control */}
+							<Button variant="outline" onPress={openPickerProgrammatically} className="mb-2">
+								Open Picker Programmatically
+							</Button>
+
+							<Text className="text-sm text-slate-600 dark:text-slate-400">
+								Selected: {pickerValue || "None"} | Variant: {pickerVariant}
+							</Text>
+						</View>
+
+						{/* Features */}
+						<View className="mb-6">
+							<Text className="mb-3 text-2xl font-semibold">Key Features</Text>
+							<View className="gap-2">
+								<Text className="text-slate-700 dark:text-slate-300">
+									• Identical appearance on iOS and Android
+								</Text>
+								<Text className="text-slate-700 dark:text-slate-300">
+									• Modal-based dropdown interface
+								</Text>
+								<Text className="text-slate-700 dark:text-slate-300">
+									• Four variants: default, error, success, warning
+								</Text>
+								<Text className="text-slate-700 dark:text-slate-300">
+									• Dark mode support with theme-aware colors
+								</Text>
+								<Text className="text-slate-700 dark:text-slate-300">
+									• Programmatic control via ref (open/close)
+								</Text>
+								<Text className="text-slate-700 dark:text-slate-300">• Disabled state support</Text>
+								<Text className="text-slate-700 dark:text-slate-300">
+									• Customizable modal title and styling
+								</Text>
+								<Text className="text-slate-700 dark:text-slate-300">
+									• Configurable item alignment (left/center)
+								</Text>
+								<Text className="text-slate-700 dark:text-slate-300">
+									• Smooth animations and transitions
+								</Text>
+								<Text className="text-slate-700 dark:text-slate-300">
+									• Accessible with proper touch targets
+								</Text>
+								<Text className="mb-2 text-slate-700 dark:text-slate-300">
+									• TypeScript support with full type safety
 								</Text>
 							</View>
 						</View>

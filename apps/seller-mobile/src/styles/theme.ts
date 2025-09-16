@@ -93,6 +93,30 @@ const theme = {
 			},
 		},
 	},
+	picker: {
+		base: {
+			container:
+				"h-12 px-3 flex-row items-center justify-between rounded-lg border bg-white dark:bg-slate-900",
+			text: "text-base text-slate-800 dark:text-slate-200",
+			placeholder: "text-slate-400 dark:text-slate-500",
+			icon: "text-slate-400 dark:text-slate-500",
+		},
+		variants: {
+			default: "border-slate-400 dark:border-slate-500",
+			error: "border-red-600 dark:border-red-500",
+			success: "border-green-600 dark:border-green-500",
+			warning: "border-yellow-600 dark:border-yellow-500",
+		},
+		modal: {
+			container: "bg-white dark:bg-slate-900 rounded-t-2xl flex-col",
+			header:
+				"flex-row items-center justify-between p-4 border-b border-slate-200 dark:border-slate-700",
+			title: "text-lg font-medium text-slate-800 dark:text-slate-200",
+			item: "px-4 py-3 border-b border-slate-100 dark:border-slate-800 flex-row items-center",
+			itemText: "text-base text-slate-800 dark:text-slate-200",
+			itemSelected: "bg-indigo-200/50 dark:bg-indigo-900/50",
+		},
+	},
 }
 
 export const textBase = theme.text.base
@@ -120,3 +144,8 @@ export type SvgVariant = keyof typeof svgVariants
 export const alertBase = theme.alert.base
 export const alertVariants = theme.alert.variants
 export type AlertVariant = keyof typeof alertVariants
+
+export const pickerBase = theme.picker.base
+export const pickerVariants = theme.picker.variants
+export const pickerModal = theme.picker.modal
+export type PickerVariant = keyof typeof pickerVariants

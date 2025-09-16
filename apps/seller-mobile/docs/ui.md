@@ -513,6 +513,170 @@ Alert.hide()
 - **Unicode-safe timing**: Proper character counting for Bangla/emoji
 - **Simple API**: Minimal configuration required
 
+### **Picker**
+
+A high-performance, cross-platform picker component with custom animations, adaptive height, and theme support. Provides a consistent iOS-style appearance on both iOS and Android.
+
+#### **Props**
+
+```tsx
+interface PickerProps extends Omit<TouchableOpacityProps, "style" | "onPress"> {
+	/** Array of items to display in the picker */
+	items: PickerItem[]
+	/** Currently selected value */
+	selectedValue?: string | number
+	/** Callback when selection changes */
+	onValueChange?: (value: string | number, index: number) => void
+	/** Placeholder text when no item is selected */
+	placeholder?: string
+	/** Visual variant of the picker */
+	variant?: PickerVariant
+	/** Whether the picker is disabled */
+	disabled?: boolean
+	/** Custom className for styling */
+	className?: string
+	/** Title for the modal header */
+	modalTitle?: string
+	/** Horizontal alignment of list items */
+	itemAlignment?: "left" | "center"
+}
+
+interface PickerItem {
+	label: string
+	value: string | number
+	disabled?: boolean
+}
+```
+
+#### **Ref Interface**
+
+```tsx
+interface PickerRef {
+	/** Open the picker modal */
+	open: () => void
+	/** Close the picker modal */
+	close: () => void
+}
+```
+
+#### **Variants**
+
+- **default**: Standard picker with neutral styling
+- **error**: Red border for error states
+- **success**: Green border for success states
+- **warning**: Yellow border for warning states
+
+#### **Performance Features**
+
+- **React.memo**: Prevents re-renders when props are stable
+- **useMemo**: Optimizes class string computation and selected item lookup
+- **Custom animations**: Smooth slide-up with fade overlay using native Animated API
+- **Adaptive height**: Dynamically calculates modal height based on item count
+- **Imperative API**: Programmatic open/close via ref methods
+
+#### **Key Features**
+
+- **Cross-platform consistency**: Identical appearance on iOS and Android
+- **Custom animations**: Smooth slide-up with natural easing (no bounce)
+- **Adaptive sizing**: Modal height adjusts to content (max 50% screen height)
+- **Safe area support**: Proper handling of device notches and home indicators
+- **Accessibility**: Proper touch targets and disabled state handling
+- **Theme integration**: Automatic light/dark mode support
+- **Flexible alignment**: Left or center alignment for list items
+- **Disabled items**: Support for individual disabled items in the list
+
+#### **Usage**
+
+```tsx
+import { Picker, type PickerRef, type PickerItem } from "@/components/ui"
+import { useRef, useState } from "react"
+
+function PickerExample() {
+	const [selectedValue, setSelectedValue] = useState<string | number>()
+	const pickerRef = useRef<PickerRef>(null)
+
+	const items: PickerItem[] = [
+		{ label: "Apple", value: "apple" },
+		{ label: "Banana", value: "banana" },
+		{ label: "Cherry", value: "cherry" },
+		{ label: "Date", value: "date" },
+		{ label: "Elderberry", value: "elderberry" },
+	]
+
+	const handleValueChange = (value: string | number, index: number) => {
+		setSelectedValue(value)
+		console.log("Selected:", value, "at index:", index)
+	}
+
+	const openPicker = () => {
+		pickerRef.current?.open()
+	}
+
+	return (
+		<View className="p-4">
+			<Picker
+				ref={pickerRef}
+				items={items}
+				selectedValue={selectedValue}
+				onValueChange={handleValueChange}
+				placeholder="Choose a fruit"
+				modalTitle="Select Your Fruit"
+				itemAlignment="left"
+				className="mb-4"
+			/>
+
+			<Button onPress={openPicker} variant="outline">
+				Open Picker Programmatically
+			</Button>
+		</View>
+	)
+}
+```
+
+#### **Advanced Usage**
+
+```tsx
+// With different variants
+<Picker
+  items={items}
+  selectedValue={selectedValue}
+  onValueChange={handleValueChange}
+  variant="error"
+  placeholder="Select an option"
+/>
+
+// With center alignment
+<Picker
+  items={items}
+  selectedValue={selectedValue}
+  onValueChange={handleValueChange}
+  itemAlignment="center"
+  modalTitle="Choose Option"
+/>
+
+// With disabled items
+const itemsWithDisabled = [
+  { label: "Option 1", value: "1" },
+  { label: "Option 2 (Disabled)", value: "2", disabled: true },
+  { label: "Option 3", value: "3" },
+]
+
+<Picker
+  items={itemsWithDisabled}
+  selectedValue={selectedValue}
+  onValueChange={handleValueChange}
+/>
+
+// Programmatic control
+const pickerRef = useRef<PickerRef>(null)
+
+// Open picker
+pickerRef.current?.open()
+
+// Close picker
+pickerRef.current?.close()
+```
+
 ### **Svg**
 
 A custom SVG component for brand-specific icons with advanced error handling and theme support.
@@ -672,7 +836,7 @@ const allClasses = useMemo(
 All UI components are demonstrated in a single, comprehensive demo page:
 
 - **Location**: `src/app/(auth)/demo.tsx`
-- **Components**: Text, Icon, Svg, Button, TextInput, OtpInput, Alert
+- **Components**: Text, Icon, Svg, Button, TextInput, OtpInput, Alert, Picker
 - **Interactive**: Live examples with state management
 - **Testing**: Real-world usage patterns and edge cases
 
@@ -694,6 +858,16 @@ The Alert component includes comprehensive examples:
 - **Auto-dismiss**: Examples with duration (5s) and persistent toasts
 - **Simple Toast**: Minimal example with just a message
 - **Close functionality**: Working close button for toast mode
+
+### **Picker Component Demo**
+
+The Picker component includes comprehensive examples:
+
+- **Variant Controls**: Interactive buttons to test all picker variants (default, error, success, warning)
+- **Item Alignment**: Demonstrates both left and center alignment options
+- **Programmatic Control**: Button to open picker programmatically via ref
+- **Real-time Updates**: Shows selected value and current variant state
+- **Key Features**: Comprehensive list of picker capabilities and performance features
 
 ## **Additional Resources**
 
