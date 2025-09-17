@@ -1,12 +1,13 @@
 import React, { useState, useRef, useEffect } from "react"
 
 import { KeyboardAwareScrollView } from "react-native-keyboard-controller"
+import { useSafeAreaInsets } from "react-native-safe-area-context"
 
-import { View } from "react-native"
+import { View, TouchableOpacity } from "react-native"
 
 import { router, useLocalSearchParams } from "expo-router"
 
-import { Text, Button, OtpInput, Alert } from "@/components/ui"
+import { Text, Button, OtpInput, Alert, Icon } from "@/components/ui"
 import { useAuthStore, sendOtp, signUp, logIn } from "@/modules/auth"
 
 import "@/styles/app.css"
@@ -19,10 +20,11 @@ export default function OtpScreen() {
 		gender?: string
 		birthYear?: string
 	}>()
-	const [resendTimer, setResendTimer] = useState(0)
+	const [resendTimer, setResendTimer] = useState(60)
 	const otpInputRef = useRef<{ reset: () => void }>(null)
 
 	const { isLoading, clearError } = useAuthStore()
+	const insets = useSafeAreaInsets()
 
 	// Resend timer effect
 	useEffect(() => {
@@ -109,34 +111,37 @@ export default function OtpScreen() {
 			scrollEnabled={false}
 			className="bg-white dark:bg-slate-900"
 		>
-			<View className="flex-1 justify-center px-4">
+			<View className="flex-1 justify-start px-4" style={{ paddingTop: insets.top }}>
+				{/* Back button */}
+				<TouchableOpacity
+					onPress={handleBack}
+					className="-ml-1.5 mb-6 h-12 flex-row items-center self-start"
+					activeOpacity={0.8}
+				>
+					<Icon name="chevron-back" size={24} lightColor="#64748b" darkColor="#94a3b8" />
+					<Text className="ml-1 text-slate-600 dark:text-slate-400">Back</Text>
+				</TouchableOpacity>
+
 				<View className="mb-8">
 					<Text className="mb-2 text-3xl font-semibold">Verify your account</Text>
 					<Text variant="secondary">Enter the 6-digit code sent to {phone}</Text>
 				</View>
 
-				<View className="mb-6">
-					<Text className="mb-4 font-medium">Enter OTP</Text>
-					<OtpInput
-						ref={otpInputRef}
-						length={6}
-						onComplete={handleVerifyOtp}
-						autoFocus
-						disabled={isLoading}
-					/>
-				</View>
+				<OtpInput
+					ref={otpInputRef}
+					length={6}
+					onComplete={handleVerifyOtp}
+					autoFocus
+					disabled={isLoading}
+				/>
 
 				<Button
 					variant="outline"
 					disabled={resendTimer > 0 || isLoading}
 					onPress={handleResendOtp}
-					className="mb-4"
+					className="mt-8"
 				>
 					{resendTimer > 0 ? `Resend in ${resendTimer}s` : "Resend OTP"}
-				</Button>
-
-				<Button variant="outline" onPress={handleBack}>
-					Back
 				</Button>
 			</View>
 		</KeyboardAwareScrollView>

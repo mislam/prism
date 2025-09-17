@@ -24,7 +24,7 @@ export const getUnicodeLength = (text: string): number => {
  *
  * @param text - The text to calculate reading time for
  * @param baseTime - Base time in milliseconds (default: 1000ms)
- * @param charTime - Time per character in milliseconds (default: 50ms)
+ * @param charTime - Time per character in milliseconds (default: 100ms)
  * @returns Reading time in milliseconds, clamped between 2-10 seconds
  *
  * @example
@@ -32,7 +32,7 @@ export const getUnicodeLength = (text: string): number => {
  * calculateReadingTime("This is a longer message") // ~2250ms
  * calculateReadingTime("হ্যালো") // ~1250ms (same as English)
  */
-export const calculateReadingTime = (text: string, baseTime = 1000, charTime = 50): number => {
+export const calculateReadingTime = (text: string, baseTime = 1000, charTime = 100): number => {
 	const charCount = getUnicodeLength(text)
 	const calculatedTime = baseTime + charCount * charTime
 

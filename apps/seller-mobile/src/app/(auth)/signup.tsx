@@ -282,6 +282,7 @@ export default function SignupScreen() {
 			className="bg-white dark:bg-slate-900"
 		>
 			<View className="flex-1 justify-start px-4" style={{ paddingTop: insets.top }}>
+				{/* Back button */}
 				<TouchableOpacity
 					onPress={handleBack}
 					className="-ml-1.5 mb-6 h-12 flex-row items-center self-start"

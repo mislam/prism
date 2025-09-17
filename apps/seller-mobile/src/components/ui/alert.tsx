@@ -200,7 +200,7 @@ const AlertComponent = memo(
 						<TouchableOpacity
 							className="-m-3 h-12 w-12 items-center justify-center opacity-70"
 							onPress={handleClose}
-							activeOpacity={0.7}
+							activeOpacity={0.8}
 						>
 							<Icon name="close" size={20} lightColor="#1e293b" darkColor="#e2e8f0" />
 						</TouchableOpacity>

@@ -150,7 +150,7 @@ export const Picker = memo(
 						className={containerClasses}
 						onPress={() => !disabled && setIsModalOpen(true)}
 						disabled={disabled}
-						activeOpacity={disabled ? 1 : 0.7}
+						activeOpacity={disabled ? 1 : 0.8}
 						{...props}
 					>
 						<Text className={textClasses}>{selectedItem?.label || placeholder}</Text>
@@ -207,7 +207,7 @@ export const Picker = memo(
 												className={itemClasses}
 												onPress={() => handleItemSelect(item, index)}
 												disabled={item.disabled}
-												activeOpacity={item.disabled ? 1 : 0.7}
+												activeOpacity={item.disabled ? 1 : 0.8}
 											>
 												<View className="flex-1">
 													<Text className={textClasses}>{item.label}</Text>

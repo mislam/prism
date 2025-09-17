@@ -192,7 +192,11 @@ const verifyOTPCode = async (
 			}
 		}
 
-		return { success: false, errorCode: "OTP_INVALID", error: "Invalid OTP code" }
+		return {
+			success: false,
+			errorCode: "OTP_INVALID",
+			error: "Invalid OTP code! Please check and try again.",
+		}
 	}
 
 	// OTP is valid - clean it up
