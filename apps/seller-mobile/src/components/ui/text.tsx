@@ -6,6 +6,12 @@ import { textBase, textVariants, type TextVariant } from "@/styles/theme"
 import { cn } from "@/utils/cn"
 
 export interface TextProps extends Omit<RNTextProps, "style"> {
+	/**
+	 * Text variant determines the color and styling
+	 * - `default`: Primary text color (slate-800/200)
+	 * - `secondary`: Secondary text color (slate-600/400)
+	 * - `link`: Link text color (indigo-600/500) - use with onPress for clickable links
+	 */
 	variant?: TextVariant
 	className?: string
 }

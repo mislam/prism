@@ -151,7 +151,7 @@ A lightweight text component with theme support and optimal performance.
 
 ```tsx
 interface TextProps {
-	variant?: "default"
+	variant?: "default" | "secondary" | "link"
 	className?: string
 	children: React.ReactNode
 	// ... all Text props (except style)
@@ -172,9 +172,14 @@ import { Text } from '@/components/ui';
 // Basic usage
 <Text>Enter your phone number</Text>
 
+// With variants
+<Text variant="secondary">Helper text</Text>
+<Text variant="link" onPress={() => openURL('https://example.com')}>
+  Clickable link
+</Text>
+
 // With custom styling
 <Text className="text-2xl font-bold mb-4">Page Title</Text>
-<Text className="text-sm text-slate-600">Helper text</Text>
 
 // Headings
 <Text className="text-4xl font-bold">Main Heading</Text>
@@ -878,3 +883,7 @@ The Picker component includes comprehensive examples:
 ---
 
 _This UI library is designed for high-performance applications with a focus on developer experience, optimal rendering performance, and clean, maintainable code. All components use modern React patterns with named imports for optimal bundle size._
+
+```
+
+```

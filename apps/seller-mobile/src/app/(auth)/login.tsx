@@ -6,6 +6,7 @@ import { KeyboardAwareScrollView } from "react-native-keyboard-controller"
 import { View } from "react-native"
 
 import { router } from "expo-router"
+import * as WebBrowser from "expo-web-browser"
 
 import { Alert, Button, Text, TextInput, Svg } from "@/components/ui"
 import { useAuthStore, sendOtp } from "@/modules/auth"
@@ -15,6 +16,10 @@ import "@/styles/app.css"
 export default function LoginScreen() {
 	const [phone, setPhone] = useState("")
 	const { isLoading, clearError } = useAuthStore()
+
+	// URLs for terms of service and privacy policy
+	const TERMS_URL = "https://www.lalbag.com/terms"
+	const PRIVACY_URL = "https://www.lalbag.com/privacy"
 
 	// Phone validation helper - using shared validation pattern
 	const isPhoneValid = () => {
@@ -99,11 +104,19 @@ export default function LoginScreen() {
 				{/* Terms of Service and Privacy Policy */}
 				<Text variant="secondary" className="text-center text-xs">
 					By continuing, you agree to our{" "}
-					<Text variant="link" className="text-xs">
+					<Text
+						variant="link"
+						className="text-xs"
+						onPress={() => WebBrowser.openBrowserAsync(TERMS_URL)}
+					>
 						Terms of Service
 					</Text>{" "}
 					and acknowledge that you have read our{" "}
-					<Text variant="link" className="text-xs">
+					<Text
+						variant="link"
+						className="text-xs"
+						onPress={() => WebBrowser.openBrowserAsync(PRIVACY_URL)}
+					>
 						Privacy Policy
 					</Text>{" "}
 					to learn how we collect, use, and share your data.
