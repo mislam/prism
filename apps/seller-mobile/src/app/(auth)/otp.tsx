@@ -2,6 +2,7 @@ import React, { useState, useRef, useEffect } from "react"
 
 import { KeyboardAwareScrollView } from "react-native-keyboard-controller"
 import { useSafeAreaInsets } from "react-native-safe-area-context"
+import colors from "tailwindcss/colors"
 
 import { View, TouchableOpacity } from "react-native"
 
@@ -118,8 +119,13 @@ export default function OtpScreen() {
 					className="-ml-1.5 mb-6 h-12 flex-row items-center self-start"
 					activeOpacity={0.8}
 				>
-					<Icon name="chevron-back" size={24} lightColor="#64748b" darkColor="#94a3b8" />
-					<Text className="ml-1 text-slate-600 dark:text-slate-400">Back</Text>
+					<Icon
+						name="chevron-back"
+						size={24}
+						lightColor={colors.slate[800]}
+						darkColor={colors.slate[200]}
+					/>
+					<Text className="ml-1 text-slate-800 dark:text-slate-200">Back</Text>
 				</TouchableOpacity>
 
 				<View className="mb-8">

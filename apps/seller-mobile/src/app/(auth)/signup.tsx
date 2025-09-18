@@ -2,6 +2,7 @@ import React, { useState, useEffect, useRef } from "react"
 
 import { KeyboardAwareScrollView } from "react-native-keyboard-controller"
 import { useSafeAreaInsets } from "react-native-safe-area-context"
+import colors from "tailwindcss/colors"
 
 import { View, TouchableOpacity } from "react-native"
 
@@ -19,6 +20,7 @@ import {
 	type PickerRef,
 } from "@/components/ui"
 import { useAuthStore, sendOtp } from "@/modules/auth"
+import { capitalizeWords } from "@/utils/text"
 
 import "@/styles/app.css"
 
@@ -197,9 +199,8 @@ export default function SignupScreen() {
 						<TextInput
 							placeholder="Enter your full name"
 							value={signupData.name}
-							onChangeText={(text) => updateSignupData("name", text)}
+							onChangeText={(text) => updateSignupData("name", capitalizeWords(text))}
 							autoFocus
-							autoCapitalize="words"
 							returnKeyType="next"
 						/>
 					</View>
@@ -247,8 +248,12 @@ export default function SignupScreen() {
 											name={icon as "male" | "female"}
 											width={28}
 											height={28}
-											lightColor={signupData.gender === value ? "#4f46e5" : "#64748b"}
-											darkColor={signupData.gender === value ? "#818cf8" : "#94a3b8"}
+											lightColor={
+												signupData.gender === value ? colors.indigo[600] : colors.slate[500]
+											}
+											darkColor={
+												signupData.gender === value ? colors.indigo[400] : colors.slate[400]
+											}
 										/>
 										<Text
 											className={`mt-2 ${
@@ -288,8 +293,13 @@ export default function SignupScreen() {
 					className="-ml-1.5 mb-6 h-12 flex-row items-center self-start"
 					activeOpacity={0.8}
 				>
-					<Icon name="chevron-back" size={24} lightColor="#64748b" darkColor="#94a3b8" />
-					<Text className="ml-1 text-slate-600 dark:text-slate-400">Back</Text>
+					<Icon
+						name="chevron-back"
+						size={24}
+						lightColor={colors.slate[800]}
+						darkColor={colors.slate[200]}
+					/>
+					<Text className="ml-1 text-slate-800 dark:text-slate-200">Back</Text>
 				</TouchableOpacity>
 
 				<View className="mb-8">

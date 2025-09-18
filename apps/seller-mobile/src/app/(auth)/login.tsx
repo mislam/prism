@@ -92,7 +92,7 @@ export default function LoginScreen() {
 						autoFocus
 					/>
 					<Text variant="secondary" className="mt-2 text-sm">
-						Enter your 11-digit Bangladeshi mobile phone number
+						Enter your 11-digit Bangladeshi mobile number
 					</Text>
 				</View>
 

@@ -7,6 +7,7 @@ import Animated, {
 	withSpring,
 } from "react-native-reanimated"
 import { useSafeAreaInsets } from "react-native-safe-area-context"
+import colors from "tailwindcss/colors"
 
 import { View, TouchableOpacity, type ViewProps } from "react-native"
 
@@ -151,10 +152,10 @@ const AlertComponent = memo(
 				}
 
 				const colorMap = {
-					success: { light: "#16a34a", dark: "#4ade80" },
-					error: { light: "#dc2626", dark: "#f87171" },
-					warning: { light: "#ca8a04", dark: "#facc15" },
-					info: { light: "#2563eb", dark: "#60a5fa" },
+					success: { light: colors.green[600], dark: colors.green[400] },
+					error: { light: colors.red[600], dark: colors.red[400] },
+					warning: { light: colors.yellow[600], dark: colors.yellow[400] },
+					info: { light: colors.blue[600], dark: colors.blue[400] },
 				}
 
 				return (
@@ -202,7 +203,12 @@ const AlertComponent = memo(
 							onPress={handleClose}
 							activeOpacity={0.8}
 						>
-							<Icon name="close" size={20} lightColor="#1e293b" darkColor="#e2e8f0" />
+							<Icon
+								name="close"
+								size={20}
+								lightColor={colors.slate[800]}
+								darkColor={colors.slate[200]}
+							/>
 						</TouchableOpacity>
 					)}
 				</Animated.View>

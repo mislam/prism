@@ -41,6 +41,43 @@ export const calculateReadingTime = (text: string, baseTime = 1000, charTime = 1
 }
 
 /**
+ * Capitalize the first letter of each word in text
+ * Handles both English and Bangla text properly
+ * Preserves existing capitalization for non-Latin scripts
+ *
+ * @param text - The text to capitalize
+ * @returns Text with first letter of each word capitalized
+ *
+ * @example
+ * capitalizeWords("john doe") // "John Doe"
+ * capitalizeWords("আবুল কালাম") // "আবুল কালাম" (Bangla - no change needed)
+ * capitalizeWords("john আবুল") // "John আবুল" (Mixed - only English parts capitalized)
+ * capitalizeWords("company name") // "Company Name"
+ * capitalizeWords("street address") // "Street Address"
+ */
+export const capitalizeWords = (text: string): string => {
+	// Split by whitespace and process each word
+	return text
+		.split(/\s+/)
+		.map((word) => {
+			if (!word) return word
+
+			// Check if the word contains Latin characters
+			const hasLatinChars = /[a-zA-Z]/.test(word)
+
+			if (hasLatinChars) {
+				// Only capitalize if it contains Latin characters
+				// This preserves Bangla, Arabic, etc. as-is
+				return word.charAt(0).toUpperCase() + word.slice(1).toLowerCase()
+			}
+
+			// Return non-Latin words as-is (Bangla, Arabic, etc.)
+			return word
+		})
+		.join(" ")
+}
+
+/**
  * Parse duration string to milliseconds
  * Supports various formats: "3s", "500ms", "1.5s"
  *

@@ -1,6 +1,7 @@
 import { forwardRef, memo, useMemo, useState, useImperativeHandle, useEffect } from "react"
 
 import { useSafeAreaInsets } from "react-native-safe-area-context"
+import colors from "tailwindcss/colors"
 
 import {
 	View,
@@ -154,7 +155,12 @@ export const Picker = memo(
 						{...props}
 					>
 						<Text className={textClasses}>{selectedItem?.label || placeholder}</Text>
-						<Icon name="chevron-down" size={20} lightColor="#94a3b8" darkColor="#64748b" />
+						<Icon
+							name="chevron-down"
+							size={20}
+							lightColor={colors.slate[400]}
+							darkColor={colors.slate[500]}
+						/>
 					</TouchableOpacity>
 
 					<Modal
@@ -178,7 +184,12 @@ export const Picker = memo(
 								<View className={pickerModal.header}>
 									<Text className={pickerModal.title}>{modalTitle}</Text>
 									<TouchableOpacity className="-m-3 p-3" onPress={closeModal} activeOpacity={0.8}>
-										<Icon name="close" size={24} lightColor="#475569" darkColor="#94a3b8" />
+										<Icon
+											name="close"
+											size={24}
+											lightColor={colors.slate[600]}
+											darkColor={colors.slate[400]}
+										/>
 									</TouchableOpacity>
 								</View>
 
@@ -221,8 +232,8 @@ export const Picker = memo(
 														<Icon
 															name="checkmark"
 															size={20}
-															lightColor="#3730a3"
-															darkColor="#c7d2fe"
+															lightColor={colors.indigo[800]}
+															darkColor={colors.indigo[200]}
 														/>
 													</View>
 												)}
