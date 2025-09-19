@@ -1,7 +1,7 @@
 {
 	"folders": [
 		{ "path": ".." },
-		{ "path": "../packages/types" },
+		{ "path": "../packages" },
 		{ "path": "../apps/api" },
 		{ "path": "../apps/seller-mobile" },
 	],

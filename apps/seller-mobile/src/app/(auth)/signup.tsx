@@ -22,8 +22,6 @@ import {
 import { useAuthStore, sendOtp } from "@/modules/auth"
 import { capitalizeWords } from "@/utils/text"
 
-import "@/styles/app.css"
-
 type SignupStep = "name" | "birthYear" | "gender"
 
 interface SignupData {

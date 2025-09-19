@@ -6,8 +6,6 @@ import { Button, Text } from "@/components/ui"
 import { logOut } from "@/modules/auth"
 import { api } from "@/utils/api"
 
-import "@/styles/app.css"
-
 export default function HomeScreen() {
 	const [healthStatus, setHealthStatus] = useState<string>("Loading...")
 

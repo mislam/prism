@@ -11,8 +11,6 @@ import * as WebBrowser from "expo-web-browser"
 import { Alert, Button, Text, TextInput, Svg } from "@/components/ui"
 import { useAuthStore, sendOtp } from "@/modules/auth"
 
-import "@/styles/app.css"
-
 export default function LoginScreen() {
 	const [phone, setPhone] = useState("")
 	const { isLoading, clearError } = useAuthStore()

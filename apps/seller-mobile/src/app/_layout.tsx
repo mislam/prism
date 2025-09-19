@@ -7,7 +7,9 @@ import * as SplashScreen from "expo-splash-screen"
 
 import { Alert, Toast } from "@/components/ui"
 import { useAuthStore } from "@/modules/auth"
+
 import "@/utils/dev"
+import "@/styles/app.css"
 
 // Configure splash screen animation
 SplashScreen.setOptions({

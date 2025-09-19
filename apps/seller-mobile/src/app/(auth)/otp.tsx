@@ -11,8 +11,6 @@ import { router, useLocalSearchParams } from "expo-router"
 import { Text, Button, OtpInput, Alert, Icon } from "@/components/ui"
 import { useAuthStore, sendOtp, signUp, logIn } from "@/modules/auth"
 
-import "@/styles/app.css"
-
 export default function OtpScreen() {
 	const { phone, purpose, name, gender, birthYear } = useLocalSearchParams<{
 		phone: string
