@@ -6,13 +6,12 @@ import {
 	type ErrorResponse,
 	UNKNOWN_ERROR,
 } from "@lalbag/types"
+import { logger } from "@lalbag/utils/expo"
 import axios, { type AxiosError, type AxiosResponse, type InternalAxiosRequestConfig } from "axios"
 import { jwtDecode } from "jwt-decode"
 
 import { useAuthStore } from "@/modules/auth/store"
 import { setErrorState } from "@/modules/auth/util"
-
-import { logger } from "./logger"
 
 // Singleton promise for token refresh to prevent concurrent refreshes
 let refreshPromise: Promise<void> | null = null

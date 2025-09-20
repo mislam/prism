@@ -14,4 +14,4 @@ config.resolver = {
 	sourceExts: [...config.resolver.sourceExts, "svg"],
 }
 
-module.exports = withNativeWind(config, { input: "./src/styles/app.css", inlineRem: 16 })
+module.exports = withNativeWind(config, { input: "./src/config/app.css", inlineRem: 16 })

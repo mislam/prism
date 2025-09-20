@@ -12,16 +12,16 @@ const getErrorMessage = (error: unknown): string => {
 		return `Error ${error}`
 	}
 	if (error && typeof error === "object" && "message" in error) {
-		return String((error as any).message)
+		return String((error as { message: unknown }).message)
 	}
 	return String(error)
 }
 
 // Helper function to format log details with automatic error handling
-const formatDetails = (details?: Record<string, any>): Record<string, any> => {
+const formatDetails = (details?: Record<string, unknown>): Record<string, unknown> => {
 	if (!details) return {}
 
-	const formatted: Record<string, any> = {}
+	const formatted: Record<string, unknown> = {}
 	for (const [key, value] of Object.entries(details)) {
 		if (key === "error" && value !== undefined) {
 			formatted[key] = getErrorMessage(value)
@@ -46,7 +46,7 @@ const formatDetails = (details?: Record<string, any>): Record<string, any> => {
  * - logger.error("Request failed", { error, url: "/api" })       // Mixed context
  */
 class Logger {
-	debug(message: string, details?: Record<string, any>) {
+	debug(message: string, details?: Record<string, unknown>) {
 		if (__DEV__) {
 			if (details && Object.keys(details).length > 0) {
 				console.debug(message, formatDetails(details))
@@ -57,18 +57,18 @@ class Logger {
 		// In production, do nothing
 	}
 
-	warn(message: string, details?: Record<string, any>) {
+	warn(message: string, details?: Record<string, unknown>) {
 		if (__DEV__) {
 			if (details && Object.keys(details).length > 0) {
-				console.warn(` ${message}`, formatDetails(details)) // the leading space is intentional
+				console.warn(message, formatDetails(details))
 			} else {
-				console.warn(` ${message}`) // the leading space is intentional
+				console.warn(message)
 			}
 		}
 		// In production, decide whether to send to Sentry
 	}
 
-	error(message: string, details?: Record<string, any>) {
+	error(message: string, details?: Record<string, unknown>) {
 		if (details && Object.keys(details).length > 0) {
 			console.error(message, formatDetails(details))
 		} else {

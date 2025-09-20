@@ -1,9 +1,10 @@
 import { forwardRef, memo, useMemo, type ComponentRef, type ReactNode } from "react"
 
+import { cn } from "@lalbag/utils/expo"
+
 import { TouchableOpacity, type TouchableOpacityProps } from "react-native"
 
-import { buttonBase, buttonVariants, type ButtonVariant } from "@/styles/theme"
-import { cn } from "@/utils/cn"
+import { buttonBase, buttonVariants, type ButtonVariant } from "../theme"
 
 import { Text } from "./text"
 

@@ -1,7 +1,7 @@
 import { forwardRef, memo, useMemo, useState, useImperativeHandle, useEffect } from "react"
 
+import { cn } from "@lalbag/utils/expo"
 import { useSafeAreaInsets } from "react-native-safe-area-context"
-import colors from "tailwindcss/colors"
 
 import {
 	View,
@@ -14,8 +14,8 @@ import {
 	Easing,
 } from "react-native"
 
-import { pickerBase, pickerVariants, pickerModal, type PickerVariant } from "@/styles/theme"
-import { cn } from "@/utils/cn"
+import { colors } from "../colors"
+import { pickerBase, pickerVariants, pickerModal, type PickerVariant } from "../theme"
 
 import { Icon } from "./icon"
 import { Text } from "./text"

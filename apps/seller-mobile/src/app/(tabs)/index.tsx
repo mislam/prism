@@ -1,8 +1,9 @@
 import React, { useEffect, useState } from "react"
 
+import { Button, Text } from "@lalbag/ui/expo"
+
 import { View } from "react-native"
 
-import { Button, Text } from "@/components/ui"
 import { logOut } from "@/modules/auth"
 import { api } from "@/utils/api"
 

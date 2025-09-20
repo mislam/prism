@@ -1,9 +1,4 @@
 {
-	"compilerOptions": {
-		"module": "esnext",
-		"moduleResolution": "bundler",
-		"strict": true,
-		"noEmit": true
-	},
+	"extends": "../../config/tsconfig.json",
 	"include": ["src/**/*"]
 }

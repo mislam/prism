@@ -7,6 +7,8 @@ module.exports = defineConfig([
 	eslintPluginPrettierRecommended,
 	{
 		rules: {
+			// Allow all console statements in apps (for debugging)
+			"no-console": "off",
 			// Override Expo's import/order with better organization
 			"import/order": [
 				"error",

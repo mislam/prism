@@ -1,15 +1,16 @@
 import { useEffect, useRef } from "react"
 
+import { Alert, Toast } from "@lalbag/ui/expo"
+import { registerDevMenu } from "@lalbag/utils/expo"
 import { KeyboardProvider } from "react-native-keyboard-controller"
 
 import { Stack, usePathname } from "expo-router"
 import * as SplashScreen from "expo-splash-screen"
 
-import { Alert, Toast } from "@/components/ui"
 import { useAuthStore } from "@/modules/auth"
 
-import "@/utils/dev"
-import "@/styles/app.css"
+import "@/config/app.css"
+import "@/config/svg"
 
 // Configure splash screen animation
 SplashScreen.setOptions({
@@ -24,6 +25,9 @@ export default function RootLayout() {
 	const { isAuthenticated, isAuthLoading } = useAuthStore()
 	const pathname = usePathname()
 	const previousPathname = useRef(pathname)
+
+	// Register custom dev menu items
+	registerDevMenu(useAuthStore)
 
 	// Auto-dismiss toasts on route changes (except manual ones)
 	useEffect(() => {

@@ -1,8 +1,226 @@
-# UI Component Library
+# @lalbag/ui/expo
 
-A high-performance UI component library built with React Native and NativeWind v4, featuring theme-aware components with advanced memoization and optimization strategies.
+A reusable UI component library for React Native Expo apps, featuring theme-aware components with advanced memoization and optimization strategies.
 
-## **Performance Architecture**
+## Features
+
+- **🎨 Theme System**: Centralized theme configuration with light/dark mode support
+- **🎯 Performance Optimized**: Memoized components with optimized re-rendering
+- **📱 Expo Ready**: Built specifically for React Native Expo applications
+- **🔧 TypeScript**: Full TypeScript support with comprehensive type definitions
+- **🎨 SVG Support**: Flexible SVG component with app-specific asset registration
+
+## Installation
+
+```bash
+pnpm add @lalbag/ui/expo
+```
+
+## Quick Start
+
+### 1. Register SVG Assets (App-Specific)
+
+Each app needs to register its own SVG assets:
+
+```tsx
+// src/config/svg.ts
+import { registerSvgAssets } from "@lalbag/ui/expo"
+
+// Import SVG assets
+import female from "../../assets/icons/female.svg"
+import male from "../../assets/icons/male.svg"
+import logo from "../../assets/images/logo.svg"
+
+// Register SVG assets with the UI library
+registerSvgAssets({
+	logo,
+	male,
+	female,
+})
+```
+
+### 2. Import in App Entry Point
+
+```tsx
+// src/app/_layout.tsx
+import "@/config/app.css"
+import "@/config/svg" // Register SVG assets
+import { Alert, Toast } from "@lalbag/ui/expo"
+
+export default function RootLayout() {
+	return <Stack>{/* Your app screens */}</Stack>
+}
+```
+
+### 3. Use SVG asset in the app
+
+```tsx
+// src/app/(auth)/login.tsx
+import { Alert, Button, Svg, Text, TextInput } from "@lalbag/ui/expo"
+import { View } from "react-native"
+
+export default function LoginScreen() {
+	return (
+		<View>
+			<Svg name="logo" width={96} height={32} />
+			<Text>Welcome Back</Text>
+		</View>
+	)
+}
+```
+
+## Components
+
+### Svg
+
+A flexible SVG component that works with app-specific assets.
+
+```tsx
+import { Svg } from "@lalbag/ui/expo"
+
+// Basic usage
+<Svg name="logo" width={100} height={50} />
+
+// With custom colors
+<Svg
+  name="icon"
+  width={24}
+  height={24}
+  lightColor="#000000"
+  darkColor="#ffffff"
+/>
+
+// With theme variant
+<Svg
+  name="icon"
+  width={24}
+  height={24}
+  variant="default"
+/>
+```
+
+### Other Components
+
+```tsx
+import {
+  Button,
+  Text,
+  TextInput,
+  Alert,
+  Icon,
+  Picker,
+  OtpInput,
+  colors
+} from "@lalbag/ui/expo"
+
+// Use components with theme support
+<Button variant="default" onPress={() => {}}>
+  <Text>Click me</Text>
+</Button>
+
+<TextInput
+  placeholder="Enter text"
+  variant="default"
+/>
+
+<Alert
+  variant="success"
+  message="Operation completed successfully"
+/>
+```
+
+## Multi-App Architecture
+
+This library is designed to work across multiple Expo apps in a monorepo:
+
+### App 1: Seller Mobile
+
+```tsx
+// apps/seller-mobile/src/config/svg.ts
+import { registerSvgAssets } from "@lalbag/ui/expo"
+
+// Import SVG assets
+import female from "../../assets/icons/female.svg"
+import male from "../../assets/icons/male.svg"
+import logo from "../../assets/images/logo.svg"
+
+// Register SVG assets with the UI library
+registerSvgAssets({
+	logo,
+	male,
+	female,
+})
+```
+
+### App 2: Customer Mobile
+
+```tsx
+// apps/customer-mobile/src/config/svg.ts
+import { registerSvgAssets } from "@lalbag/ui/expo"
+
+// Import SVG assets
+import cart from "../../assets/icons/cart.svg"
+import heart from "../../assets/icons/heart.svg"
+import logo from "../../assets/images/logo.svg"
+
+// Register SVG assets with the UI library
+registerSvgAssets({
+	logo,
+	cart,
+	heart,
+})
+```
+
+Both apps can use the same `<Svg>` component but with their own assets!
+
+## API Reference
+
+### `registerSvgAssets(assets)`
+
+Register SVG assets for the current app.
+
+**Parameters:**
+
+- `assets`: Object mapping SVG names to their React components
+
+**Example:**
+
+```tsx
+registerSvgAssets({
+	logo: LogoComponent,
+	icon: IconComponent,
+})
+```
+
+### `getRegisteredSvgNames()`
+
+Get all registered SVG names (useful for debugging).
+
+**Returns:** Array of registered SVG names
+
+**Example:**
+
+```tsx
+import { getRegisteredSvgNames } from "@lalbag/ui/expo"
+
+// Get all registered SVG names
+const registeredSvgs = getRegisteredSvgNames()
+console.log("Available SVGs:", registeredSvgs) // ["logo", "male", "female"]
+```
+
+### `Svg` Component Props
+
+| Prop         | Type         | Default     | Description                          |
+| ------------ | ------------ | ----------- | ------------------------------------ |
+| `name`       | `string`     | -           | Name of the SVG (must be registered) |
+| `width`      | `number`     | `24`        | Width of the SVG                     |
+| `height`     | `number`     | `24`        | Height of the SVG                    |
+| `variant`    | `SvgVariant` | `"default"` | Theme variant for colors             |
+| `color`      | `string`     | -           | Override color for all modes         |
+| `lightColor` | `string`     | -           | Light mode color                     |
+| `darkColor`  | `string`     | -           | Dark mode color                      |
+
+## Performance Architecture
 
 ### **memo + Named Imports Strategy**
 
@@ -31,25 +249,25 @@ const allClasses = useMemo(
 - **Class computation**: Memoized for optimal string processing
 - **Theme switching**: Efficient color resolution without re-renders
 
-## **Theme System**
+## Theme System
 
 ### **Base + Variants Pattern**
 
 Each component follows a consistent theme structure:
 
 ```tsx
-// src/styles/theme.ts
+// packages/ui/expo/src/theme.ts
 
-button: {
-  base: {
-    container: "flex-row items-center justify-center px-4 py-3.5 rounded-lg border",
-    text: "text-center text-lg font-semibold",
-  },
-  variants: {
-    default: { container: "bg-indigo-600...", text: "text-white..." },
-    outline: { container: "bg-transparent...", text: "text-slate-800..." },
-    danger: { container: "bg-red-600...", text: "text-white..." },
-  },
+export const button = {
+	base: {
+		container: "flex-row items-center justify-center px-4 py-3.5 rounded-lg border",
+		text: "text-center text-lg font-semibold",
+	},
+	variants: {
+		default: { container: "bg-indigo-600...", text: "text-white..." },
+		outline: { container: "bg-transparent...", text: "text-slate-800..." },
+		danger: { container: "bg-red-600...", text: "text-white..." },
+	},
 }
 ```
 
@@ -94,7 +312,7 @@ Each component is composed of three layers: Base + Variant + Custom
 - **Consistent theming**: All components support light/dark variants
 - **No manual switching**: Components automatically adapt to system theme
 
-## **Components**
+## Detailed Component Documentation
 
 ### **Button**
 
@@ -127,7 +345,7 @@ interface ButtonProps {
 #### **Usage**
 
 ```tsx
-import { Button } from '@/components/ui';
+import { Button } from "@lalbag/ui/expo"
 
 // Basic usage
 <Button onPress={handlePress}>Click me</Button>
@@ -167,7 +385,7 @@ interface TextProps {
 #### **Usage**
 
 ```tsx
-import { Text } from '@/components/ui';
+import { Text } from "@lalbag/ui/expo"
 
 // Basic usage
 <Text>Enter your phone number</Text>
@@ -180,10 +398,6 @@ import { Text } from '@/components/ui';
 
 // With custom styling
 <Text className="text-2xl font-bold mb-4">Page Title</Text>
-
-// Headings
-<Text className="text-4xl font-bold">Main Heading</Text>
-<Text className="text-2xl font-semibold">Section Title</Text>
 ```
 
 ### **TextInput**
@@ -207,16 +421,10 @@ interface TextInputProps {
 - **success**: Green border for success states
 - **warning**: Yellow border for warning states
 
-#### **Performance Features**
-
-- **React.memo**: Prevents re-renders when props are stable
-- **useMemo**: Optimizes class string computation
-- **Efficient variants**: Multiple states without performance penalty
-
 #### **Usage**
 
 ```tsx
-import { TextInput } from '@/components/ui';
+import { TextInput } from "@lalbag/ui/expo"
 
 // Basic usage
 <TextInput placeholder="Enter your email" className="mb-4" />
@@ -260,19 +468,6 @@ interface OtpInputRef {
 }
 ```
 
-#### **Variants (Internal)**
-
-- **default**: Standard input with neutral styling
-- **error**: Red border for error states (auto-clears input)
-- **success**: Green border for success states
-
-#### **Performance Features**
-
-- **memo**: Prevents re-renders when props are stable
-- **Internal state management**: No external state needed
-- **Efficient focus management**: Minimal re-renders during focus changes
-- **Named imports**: Optimized bundle size with tree shaking
-
 #### **Key Features**
 
 - **Self-contained**: Manages its own OTP value and variant state
@@ -285,8 +480,9 @@ interface OtpInputRef {
 #### **Usage**
 
 ```tsx
-import { OtpInput, type OtpInputRef } from "@/components/ui"
-import { useRef } from "react"
+import { OtpInput, type OtpInputRef, Text, Button } from "@lalbag/ui/expo"
+import { useRef, useState } from "react"
+import { View } from "react-native"
 
 function OtpScreen() {
 	const [isLoading, setIsLoading] = useState(false)
@@ -305,10 +501,6 @@ function OtpScreen() {
 		}
 	}
 
-	const handleClear = () => {
-		otpInputRef.current?.reset()
-	}
-
 	return (
 		<View className="p-6">
 			<Text className="mb-4 text-2xl font-bold">Enter OTP</Text>
@@ -322,51 +514,12 @@ function OtpScreen() {
 				className="mb-6"
 			/>
 
-			<Button onPress={handleClear} variant="outline" disabled={isLoading}>
+			<Button onPress={() => otpInputRef.current?.reset()} variant="outline" disabled={isLoading}>
 				Clear OTP
 			</Button>
-
-			{isLoading && <Text className="text-center text-slate-600">Verifying...</Text>}
 		</View>
 	)
 }
-```
-
-#### **Advanced Usage**
-
-```tsx
-// Custom length (4 digits)
-<OtpInput
-  length={4}
-  onComplete={handleOtpComplete}
-  className="mb-4"
-/>
-
-// Disabled state
-<OtpInput
-  onComplete={handleOtpComplete}
-  disabled={true}
-  className="mb-4"
-/>
-
-// Custom styling
-<OtpInput
-  onComplete={handleOtpComplete}
-  className="w-full max-w-xs mx-auto"
-/>
-
-// With reset functionality
-const otpInputRef = useRef<OtpInputRef>(null)
-
-<OtpInput
-  ref={otpInputRef}
-  onComplete={handleOtpComplete}
-  className="mb-4"
-/>
-
-<Button onPress={() => otpInputRef.current?.reset()}>
-  Reset OTP
-</Button>
 ```
 
 ### **Icon**
@@ -392,16 +545,10 @@ interface IconProps {
 2. **Custom light/dark**: Automatic theme switching
 3. **Theme variant**: Fallback to design system colors
 
-#### **Performance Features**
-
-- **React.memo**: Prevents unnecessary re-renders
-- **useMemo**: Optimizes color resolution computation
-- **Efficient theming**: Smart color scheme detection
-
 #### **Usage**
 
 ```tsx
-import { Icon } from '@/components/ui';
+import { Icon } from "@lalbag/ui/expo"
 
 // Basic usage (automatic theming)
 <Icon name="person" />
@@ -451,17 +598,10 @@ interface AlertProps {
 - **inline**: Static alerts that remain visible (not closable)
 - **toast**: Animated alerts with close button and optional auto-dismiss
 
-#### **Performance Features**
-
-- **React.memo**: Prevents re-renders when props are stable
-- **useMemo**: Optimizes class string computation
-- **Smooth animations**: Uses react-native-reanimated for toast mode
-- **Single toast system**: Simple global state management
-
 #### **Usage**
 
 ```tsx
-import { Alert, Toast } from "@/components/ui"
+import { Alert, Toast } from "@lalbag/ui/expo"
 
 // Inline Alert (static, persistent)
 <Alert
@@ -482,21 +622,6 @@ Alert.toast({
 	dismiss: "5s", // Auto-dismiss after 5 seconds
 })
 
-// Persistent Toast (manual dismiss)
-Alert.toast({
-	variant: "warning",
-	title: "Low Storage",
-	message: "You're running low on storage space. Consider freeing up some space.",
-	showIcon: true,
-	dismiss: "manual", // Stays forever until manually closed
-})
-
-// Smart Auto-dismiss Toast (based on message length)
-Alert.toast({
-	message: "Simple toast with just a message and no icon.",
-	dismiss: "auto", // Auto-dismiss based on character count
-})
-
 // Hide current toast
 Alert.hide()
 
@@ -504,45 +629,22 @@ Alert.hide()
 <Toast />
 ```
 
-#### **Key Features**
-
-- **Four variants**: success, error, warning, info
-- **Two modes**: inline (persistent) and toast (with close button)
-- **Smooth animations**: Slide-in/fade-in with react-native-reanimated
-- **Optional icons**: showIcon={true} for default, showIcon={false} for none
-- **Smart dismiss**: "auto" (message-based), "manual" (forever), "3s" (custom)
-- **Dark mode support**: Automatic theme adaptation
-- **Accessible close button**: 44px minimum touch target
-- **Single toast system**: No stacking complexity
-- **Route-aware cleanup**: Auto-dismiss on navigation (except manual)
-- **Unicode-safe timing**: Proper character counting for Bangla/emoji
-- **Simple API**: Minimal configuration required
-
 ### **Picker**
 
-A high-performance, cross-platform picker component with custom animations, adaptive height, and theme support. Provides a consistent iOS-style appearance on both iOS and Android.
+A high-performance, cross-platform picker component with custom animations, adaptive height, and theme support.
 
 #### **Props**
 
 ```tsx
 interface PickerProps extends Omit<TouchableOpacityProps, "style" | "onPress"> {
-	/** Array of items to display in the picker */
 	items: PickerItem[]
-	/** Currently selected value */
 	selectedValue?: string | number
-	/** Callback when selection changes */
 	onValueChange?: (value: string | number, index: number) => void
-	/** Placeholder text when no item is selected */
 	placeholder?: string
-	/** Visual variant of the picker */
 	variant?: PickerVariant
-	/** Whether the picker is disabled */
 	disabled?: boolean
-	/** Custom className for styling */
 	className?: string
-	/** Title for the modal header */
 	modalTitle?: string
-	/** Horizontal alignment of list items */
 	itemAlignment?: "left" | "center"
 }
 
@@ -557,44 +659,26 @@ interface PickerItem {
 
 ```tsx
 interface PickerRef {
-	/** Open the picker modal */
 	open: () => void
-	/** Close the picker modal */
 	close: () => void
 }
 ```
 
-#### **Variants**
-
-- **default**: Standard picker with neutral styling
-- **error**: Red border for error states
-- **success**: Green border for success states
-- **warning**: Yellow border for warning states
-
-#### **Performance Features**
-
-- **React.memo**: Prevents re-renders when props are stable
-- **useMemo**: Optimizes class string computation and selected item lookup
-- **Custom animations**: Smooth slide-up with fade overlay using native Animated API
-- **Adaptive height**: Dynamically calculates modal height based on item count
-- **Imperative API**: Programmatic open/close via ref methods
-
 #### **Key Features**
 
 - **Cross-platform consistency**: Identical appearance on iOS and Android
-- **Custom animations**: Smooth slide-up with natural easing (no bounce)
+- **Custom animations**: Smooth slide-up with natural easing
 - **Adaptive sizing**: Modal height adjusts to content (max 50% screen height)
 - **Safe area support**: Proper handling of device notches and home indicators
 - **Accessibility**: Proper touch targets and disabled state handling
 - **Theme integration**: Automatic light/dark mode support
-- **Flexible alignment**: Left or center alignment for list items
-- **Disabled items**: Support for individual disabled items in the list
 
 #### **Usage**
 
 ```tsx
-import { Picker, type PickerRef, type PickerItem } from "@/components/ui"
+import { Picker, type PickerRef, type PickerItem, Button } from "@lalbag/ui/expo"
 import { useRef, useState } from "react"
+import { View } from "react-native"
 
 function PickerExample() {
 	const [selectedValue, setSelectedValue] = useState<string | number>()
@@ -604,17 +688,10 @@ function PickerExample() {
 		{ label: "Apple", value: "apple" },
 		{ label: "Banana", value: "banana" },
 		{ label: "Cherry", value: "cherry" },
-		{ label: "Date", value: "date" },
-		{ label: "Elderberry", value: "elderberry" },
 	]
 
 	const handleValueChange = (value: string | number, index: number) => {
 		setSelectedValue(value)
-		console.log("Selected:", value, "at index:", index)
-	}
-
-	const openPicker = () => {
-		pickerRef.current?.open()
 	}
 
 	return (
@@ -630,7 +707,7 @@ function PickerExample() {
 				className="mb-4"
 			/>
 
-			<Button onPress={openPicker} variant="outline">
+			<Button onPress={() => pickerRef.current?.open()} variant="outline">
 				Open Picker Programmatically
 			</Button>
 		</View>
@@ -638,110 +715,15 @@ function PickerExample() {
 }
 ```
 
-#### **Advanced Usage**
-
-```tsx
-// With different variants
-<Picker
-  items={items}
-  selectedValue={selectedValue}
-  onValueChange={handleValueChange}
-  variant="error"
-  placeholder="Select an option"
-/>
-
-// With center alignment
-<Picker
-  items={items}
-  selectedValue={selectedValue}
-  onValueChange={handleValueChange}
-  itemAlignment="center"
-  modalTitle="Choose Option"
-/>
-
-// With disabled items
-const itemsWithDisabled = [
-  { label: "Option 1", value: "1" },
-  { label: "Option 2 (Disabled)", value: "2", disabled: true },
-  { label: "Option 3", value: "3" },
-]
-
-<Picker
-  items={itemsWithDisabled}
-  selectedValue={selectedValue}
-  onValueChange={handleValueChange}
-/>
-
-// Programmatic control
-const pickerRef = useRef<PickerRef>(null)
-
-// Open picker
-pickerRef.current?.open()
-
-// Close picker
-pickerRef.current?.close()
-```
-
-### **Svg**
-
-A custom SVG component for brand-specific icons with advanced error handling and theme support.
-
-#### **Props**
-
-```tsx
-interface SvgProps {
-	name: SvgName
-	width?: number
-	height?: number
-	variant?: "default"
-	color?: string
-	lightColor?: string
-	darkColor?: string
-}
-```
-
-#### **Available Icons**
-
-- **male**: Male gender icon
-- **female**: Female gender icon
-- **logo**: Brand logo
-
-#### **Performance Features**
-
-- **React.memo**: Prevents unnecessary re-renders
-- **useMemo**: Optimizes color resolution
-- **Registry lookup**: O(1) icon resolution
-- **Error handling**: Graceful degradation on failures
-
-#### **Usage**
-
-```tsx
-import { Svg } from '@/components/ui';
-
-// Basic usage
-<Svg name="male" />
-
-// With custom dimensions
-<Svg name="female" width={32} height={32} />
-
-// With custom color
-<Svg name="logo" color="#ec4899" />
-
-// With custom light/dark colors
-<Svg
-  name="logo"
-  lightColor="#1e293b"
-  darkColor="#e2e8f0"
-/>
-```
-
-## **Performance Best Practices**
+## Performance Best Practices
 
 ### **Stable Props**
 
 Use stable references to prevent unnecessary re-renders:
 
 ```tsx
+import { useCallback } from "react"
+
 // ✅ Good - stable function reference
 const handlePress = useCallback(() => {
   // handle press logic
@@ -784,106 +766,6 @@ Leverage the theme system for consistent styling:
 </Button>
 ```
 
-## **Testing Performance**
+## License
 
-### **Component Re-render Detection**
-
-Use React DevTools Profiler to monitor component performance:
-
-1. **Open React DevTools**
-2. **Go to Profiler tab**
-3. **Record interactions**
-4. **Analyze render counts**
-
-### **Expected Behavior**
-
-- **Static components**: Should render only once
-- **Dynamic components**: Should re-render only when relevant props change
-- **Theme switching**: Should not cause unnecessary re-renders
-
-## **Technical Implementation**
-
-### **Class Name Resolution**
-
-Components use the `cn()` utility for optimal class handling:
-
-```tsx
-import { cn } from "@/utils/cn"
-
-// Combines clsx and tailwind-merge
-const allClasses = cn(baseClasses, variantClasses, customClasses)
-```
-
-### **Memoization Strategy**
-
-```tsx
-// Component-level memoization with named imports
-export const Button = memo(forwardRef(...))
-
-// Direct class resolution (no memoization needed for simple operations)
-const allClasses = cn(baseClasses, variantClasses, customClasses)
-```
-
-### **Theme Integration**
-
-```tsx
-// Direct theme access for optimal performance
-const allClasses = useMemo(
-	() => cn(buttonBase.container, buttonVariants[variant].container, className),
-	[variant, className],
-)
-```
-
-## **Demo and Testing**
-
-### **Consolidated Demo Page**
-
-All UI components are demonstrated in a single, comprehensive demo page:
-
-- **Location**: `src/app/(auth)/demo.tsx`
-- **Components**: Text, Icon, Svg, Button, TextInput, OtpInput, Alert, Picker
-- **Interactive**: Live examples with state management
-- **Testing**: Real-world usage patterns and edge cases
-
-### **OTP Input Demo**
-
-The OTP input component includes a complete interactive demo:
-
-- **Success simulation**: Enter "123456" for success state
-- **Error simulation**: Any other code triggers error state
-- **Reset functionality**: Clear button demonstrates ref usage
-- **Loading states**: Shows disabled state during verification
-
-### **Alert Component Demo**
-
-The Alert component includes comprehensive examples:
-
-- **Inline Alerts**: All 4 variants with/without icons and titles
-- **Toast Alerts**: Interactive buttons to trigger different toast types
-- **Auto-dismiss**: Examples with duration (5s) and persistent toasts
-- **Simple Toast**: Minimal example with just a message
-- **Close functionality**: Working close button for toast mode
-
-### **Picker Component Demo**
-
-The Picker component includes comprehensive examples:
-
-- **Variant Controls**: Interactive buttons to test all picker variants (default, error, success, warning)
-- **Item Alignment**: Demonstrates both left and center alignment options
-- **Programmatic Control**: Button to open picker programmatically via ref
-- **Real-time Updates**: Shows selected value and current variant state
-- **Key Features**: Comprehensive list of picker capabilities and performance features
-
-## **Additional Resources**
-
-- **NativeWind v4**: [Documentation](https://www.nativewind.dev/)
-- **memo**: [React Documentation](https://react.dev/reference/react/memo)
-- **Performance Optimization**: [React Native Performance](https://reactnative.dev/docs/performance)
-
----
-
-_This UI library is designed for high-performance applications with a focus on developer experience, optimal rendering performance, and clean, maintainable code. All components use modern React patterns with named imports for optimal bundle size._
-
-```
-
-```
+Private - Lalbag Monorepo

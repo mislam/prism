@@ -84,7 +84,7 @@ export const res = {
 	invalidRefreshToken: (c: Context, error = "Invalid or expired refresh token") =>
 		res.err(c, error, { status: 401, code: "INVALID_REFRESH_TOKEN" }),
 
-	invalidOtp: (c: Context, error = "Invalid OTP code! Please check and try again.") =>
+	invalidOtp: (c: Context, error = "Invalid OTP! Please check and try again.") =>
 		res.err(c, error, { status: 401, code: "OTP_INVALID" }),
 
 	expiredOtp: (c: Context, error = "OTP has expired") =>

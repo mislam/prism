@@ -1,9 +1,10 @@
 import { forwardRef, memo, useMemo } from "react"
 
+import { cn } from "@lalbag/utils/expo"
+
 import { TextInput as RNTextInput, type TextInputProps as RNTextInputProps } from "react-native"
 
-import { textInputBase, textInputVariants, type TextInputVariant } from "@/styles/theme"
-import { cn } from "@/utils/cn"
+import { textInputBase, textInputVariants, type TextInputVariant } from "../theme"
 
 export interface TextInputProps extends Omit<RNTextInputProps, "style"> {
 	variant?: TextInputVariant

@@ -1,6 +1,8 @@
 /**
- * Standalone SVG component for custom SVG icons
- * @param name - The name of the SVG icon
+ * Reusable SVG component for custom SVG icons
+ * Apps can register their own SVG assets using the registerSvgAssets function
+ *
+ * @param name - The name of the SVG icon (must be registered by the app)
  * @param width - The width of the icon (default: 24)
  * @param height - The height of the icon (default: width value for square icons)
  * @param variant - The icon variant to use for theming (fallback when no custom colors)
@@ -12,23 +14,18 @@
 
 import { forwardRef, memo, useMemo, type ComponentRef } from "react"
 
+import { logger } from "@lalbag/utils/expo"
+
 import { useColorScheme } from "react-native"
 
-// SVG imports
-import Female from "@assets/icons/female.svg"
-import Male from "@assets/icons/male.svg"
-import Logo from "@assets/images/logo.svg"
+import { svgVariants, type SvgVariant } from "../theme"
 
-import { svgVariants, type SvgVariant } from "@/styles/theme"
+// Global SVG registry - apps can register their assets here
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+let svgRegistry: Record<string, React.ComponentType<any>> = {}
 
-// SVG registry for easy lookup
-const svgIcons = {
-	male: Male,
-	female: Female,
-	logo: Logo,
-} as const
-
-export type SvgName = keyof typeof svgIcons
+// Type for registered SVG names
+export type SvgName = string
 
 export interface SvgProps {
 	name: SvgName
@@ -40,8 +37,42 @@ export interface SvgProps {
 	darkColor?: string
 }
 
+/**
+ * Register SVG assets for the app
+ * Call this function in your app's entry point to register your SVG assets
+ *
+ * @param assets - Object mapping SVG names to their React components
+ *
+ * @example
+ * ```tsx
+ * import { registerSvgAssets } from "@lalbag/ui/expo"
+ * import logo from "./assets/logo.svg"
+ * import icon from "./assets/icon.svg"
+ *
+ * registerSvgAssets({
+ *   logo,
+ *   icon,
+ * })
+ * ```
+ */
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+export function registerSvgAssets(assets: Record<string, React.ComponentType<any>>) {
+	svgRegistry = { ...svgRegistry, ...assets }
+	logger.debug(
+		`Registered ${Object.keys(assets).length} SVG assets [${Object.keys(assets).join(", ")}]`,
+	)
+}
+
+/**
+ * Get all registered SVG names
+ * Useful for debugging or validation
+ */
+export function getRegisteredSvgNames(): string[] {
+	return Object.keys(svgRegistry)
+}
+
 export const Svg = memo(
-	forwardRef<ComponentRef<typeof Male>, SvgProps>(
+	forwardRef<ComponentRef<"svg">, SvgProps>(
 		(
 			{
 				name,
@@ -53,7 +84,7 @@ export const Svg = memo(
 				darkColor,
 				...props
 			},
-			ref,
+			_ref,
 		) => {
 			const colorScheme = useColorScheme()
 
@@ -74,18 +105,20 @@ export const Svg = memo(
 				return colorScheme === "dark" ? themeColors.dark : themeColors.light
 			}, [color, lightColor, darkColor, variant, colorScheme])
 
-			const SvgComponent = svgIcons[name]
+			const SvgComponent = svgRegistry[name]
 
 			// Safety check - if component doesn't exist or is invalid, return null
 			if (!SvgComponent || typeof SvgComponent !== "function") {
-				console.warn(`SVG icon "${name}" not found or invalid`)
+				logger.warn(
+					`SVG icon "${name}" not found. Available icons: ${Object.keys(svgRegistry).join(", ")}`,
+				)
 				return null
 			}
 
 			try {
 				return <SvgComponent width={width} height={height} color={resolvedColor} {...props} />
 			} catch (error) {
-				console.error(`Error rendering SVG icon "${name}":`, error)
+				logger.warn(`Error rendering SVG icon "${name}"`, { error })
 				return null
 			}
 		},

@@ -2,7 +2,7 @@
  * Centralized theme configuration for all UI components
  */
 
-import colors from "tailwindcss/colors"
+import { colors } from "./colors"
 
 const theme = {
 	text: {

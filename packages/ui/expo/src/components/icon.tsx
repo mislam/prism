@@ -17,7 +17,7 @@ import { Ionicons } from "@expo/vector-icons"
 
 import { useColorScheme } from "react-native"
 
-import { iconVariants, type IconVariant } from "@/styles/theme"
+import { iconVariants, type IconVariant } from "../theme"
 
 export type IconName = keyof typeof Ionicons.glyphMap
 

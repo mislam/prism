@@ -1,5 +1,7 @@
 import { forwardRef, memo, useCallback, useEffect, useMemo, useState } from "react"
 
+import { cn } from "@lalbag/utils/expo"
+import { calculateReadingTime, parseDuration } from "@lalbag/utils/shared"
 import Animated, {
 	useSharedValue,
 	useAnimatedStyle,
@@ -7,13 +9,11 @@ import Animated, {
 	withSpring,
 } from "react-native-reanimated"
 import { useSafeAreaInsets } from "react-native-safe-area-context"
-import colors from "tailwindcss/colors"
 
 import { View, TouchableOpacity, type ViewProps } from "react-native"
 
-import { alertBase, alertVariants, type AlertVariant } from "@/styles/theme"
-import { cn } from "@/utils/cn"
-import { calculateReadingTime, parseDuration } from "@/utils/text"
+import { colors } from "../colors"
+import { alertBase, alertVariants, type AlertVariant } from "../theme"
 
 import { Icon } from "./icon"
 import { Text } from "./text"

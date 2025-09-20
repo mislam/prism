@@ -1,10 +1,11 @@
 import React from "react"
 
+import { Button, Text } from "@lalbag/ui/expo"
+
 import { View } from "react-native"
 
 import { router } from "expo-router"
 
-import { Button, Text } from "@/components/ui"
 import { useAuthStore } from "@/modules/auth"
 
 export default function NotFoundScreen() {

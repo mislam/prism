@@ -5,9 +5,9 @@ import {
 	type LoginRequest,
 	type TokenResponse,
 } from "@lalbag/types"
+import { getDeviceInfo } from "@lalbag/utils/expo"
 
 import { api, refreshTokens, logOut } from "@/utils/api"
-import { getDeviceInfo } from "@/utils/device"
 
 import { useAuthStore } from "./store"
 import { setErrorState } from "./util"

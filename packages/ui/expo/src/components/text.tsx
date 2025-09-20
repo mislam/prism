@@ -1,9 +1,10 @@
 import { forwardRef, memo, useMemo } from "react"
 
+import { cn } from "@lalbag/utils/expo"
+
 import { Text as RNText, type TextProps as RNTextProps } from "react-native"
 
-import { textBase, textVariants, type TextVariant } from "@/styles/theme"
-import { cn } from "@/utils/cn"
+import { textBase, textVariants, type TextVariant } from "../theme"
 
 export interface TextProps extends Omit<RNTextProps, "style"> {
 	/**

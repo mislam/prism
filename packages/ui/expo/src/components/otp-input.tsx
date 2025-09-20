@@ -1,5 +1,7 @@
 import { forwardRef, useRef, useState, useImperativeHandle, memo } from "react"
 
+import { cn, logger } from "@lalbag/utils/expo"
+
 import {
 	TextInput as RNTextInput,
 	type TextInputProps as RNTextInputProps,
@@ -7,9 +9,7 @@ import {
 	Text,
 } from "react-native"
 
-import { otpInputBase, otpInputVariants, type OtpInputVariant } from "@/styles/theme"
-import { cn } from "@/utils/cn"
-import { logger } from "@/utils/logger"
+import { otpInputBase, otpInputVariants, type OtpInputVariant } from "../theme"
 
 // Ref interface for OTP input
 export interface OtpInputRef {

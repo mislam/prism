@@ -1,25 +1,24 @@
 import React, { useState, useRef } from "react"
 
-import colors from "tailwindcss/colors"
-
-import { ScrollView, View } from "react-native"
-
-import { router } from "expo-router"
-
 import {
 	Alert,
 	Button,
 	Text,
 	TextInput,
 	Icon,
-	Svg,
 	OtpInput,
 	Picker,
+	Svg,
 	type OtpInputRef,
 	type PickerRef,
 	type PickerItem,
-} from "@/components/ui"
-import { logger } from "@/utils/logger"
+	colors,
+} from "@lalbag/ui/expo"
+import { logger } from "@lalbag/utils/expo"
+
+import { ScrollView, View } from "react-native"
+
+import { router } from "expo-router"
 
 export default function DemoScreen() {
 	const buttonVariants = ["default", "outline", "danger"] as const
@@ -77,7 +76,7 @@ export default function DemoScreen() {
 				logger.debug("OTP verified successfully!")
 				return true // Success
 			} else {
-				logger.debug("Invalid OTP. Please try again.")
+				logger.debug("Invalid OTP! Please check and try again.")
 				return false // Error
 			}
 		} catch (error) {

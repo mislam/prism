@@ -1,26 +1,26 @@
 import React, { useState, useEffect, useRef } from "react"
 
+import {
+	Button,
+	Text,
+	TextInput,
+	Alert,
+	Picker,
+	Icon,
+	Svg,
+	type PickerItem,
+	type PickerRef,
+	colors,
+} from "@lalbag/ui/expo"
+import { capitalizeWords } from "@lalbag/utils/shared"
 import { KeyboardAwareScrollView } from "react-native-keyboard-controller"
 import { useSafeAreaInsets } from "react-native-safe-area-context"
-import colors from "tailwindcss/colors"
 
 import { View, TouchableOpacity } from "react-native"
 
 import { router, useLocalSearchParams } from "expo-router"
 
-import {
-	Button,
-	Text,
-	TextInput,
-	Svg,
-	Alert,
-	Picker,
-	Icon,
-	type PickerItem,
-	type PickerRef,
-} from "@/components/ui"
 import { useAuthStore, sendOtp } from "@/modules/auth"
-import { capitalizeWords } from "@/utils/text"
 
 type SignupStep = "name" | "birthYear" | "gender"
 

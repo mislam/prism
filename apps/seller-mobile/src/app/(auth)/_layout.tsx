@@ -1,8 +1,9 @@
 import React, { useEffect } from "react"
 
+import { Alert } from "@lalbag/ui/expo"
+
 import { Stack } from "expo-router"
 
-import { Alert } from "@/components/ui"
 import { useAuthStore } from "@/modules/auth"
 
 export default function AuthLayout() {

@@ -1,8 +1,6 @@
+import { logger, secureStorage } from "@lalbag/utils/expo"
 import { create } from "zustand"
 import { createJSONStorage, persist } from "zustand/middleware"
-
-import { logger } from "@/utils/logger"
-import { secureStorage } from "@/utils/secure-storage"
 
 import { type AuthStore } from "./types"
 

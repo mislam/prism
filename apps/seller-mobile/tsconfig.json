@@ -5,8 +5,7 @@
 		"baseUrl": ".",
 		"paths": {
 			"@/*": ["./src/*"],
-			"@assets/*": ["./assets/*"],
-			"@lalbag/types": ["../../packages/types"]
+			"@assets/*": ["./assets/*"]
 		}
 	}
 }
