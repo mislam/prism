@@ -1,13 +1,12 @@
 import { useEffect, useRef } from "react"
 
+import { useAuthStore } from "@lalbag/auth/expo"
 import { Alert, Toast } from "@lalbag/ui/expo"
 import { registerDevMenu } from "@lalbag/utils/expo"
 import { KeyboardProvider } from "react-native-keyboard-controller"
 
 import { Stack, usePathname } from "expo-router"
 import * as SplashScreen from "expo-splash-screen"
-
-import { useAuthStore } from "@/modules/auth"
 
 import "@/config/app.css"
 import "@/config/svg"

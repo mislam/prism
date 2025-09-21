@@ -1,6 +1,6 @@
 import type { ErrorResponse } from "@lalbag/types"
 import type { Context } from "hono"
-import type { StatusCode, ContentfulStatusCode } from "hono/utils/http-status"
+import type { ContentfulStatusCode, StatusCode } from "hono/utils/http-status"
 
 interface PaginationMeta {
 	page: number

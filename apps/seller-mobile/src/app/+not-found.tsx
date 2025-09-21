@@ -1,12 +1,11 @@
 import React from "react"
 
+import { useAuthStore } from "@lalbag/auth/expo"
 import { Button, Text } from "@lalbag/ui/expo"
 
 import { View } from "react-native"
 
 import { router } from "expo-router"
-
-import { useAuthStore } from "@/modules/auth"
 
 export default function NotFoundScreen() {
 	const { isAuthenticated } = useAuthStore()

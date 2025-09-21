@@ -3,7 +3,7 @@ import { cors } from "hono/cors"
 
 import { corsConfig } from "@/config/cors"
 import * as health from "@/handlers/health"
-import { errorHandler, notFoundHandler, json } from "@/middlewares"
+import { errorHandler, json, notFoundHandler } from "@/middlewares"
 import * as auth from "@/modules/auth"
 
 const app = new Hono()

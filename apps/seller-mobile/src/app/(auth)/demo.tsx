@@ -1,18 +1,18 @@
-import React, { useState, useRef } from "react"
+import React, { useRef, useState } from "react"
 
 import {
 	Alert,
 	Button,
-	Text,
-	TextInput,
+	colors,
 	Icon,
 	OtpInput,
-	Picker,
-	Svg,
 	type OtpInputRef,
-	type PickerRef,
+	Picker,
 	type PickerItem,
-	colors,
+	type PickerRef,
+	Svg,
+	Text,
+	TextInput,
 } from "@lalbag/ui/expo"
 import { logger } from "@lalbag/utils/expo"
 

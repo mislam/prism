@@ -74,7 +74,7 @@ export default [
 	{
 		rules: {
 			...typeCheckedRules,
-			// Import member sorting rules
+			// Import statement sorting rules
 			"import-x/order": [
 				"error",
 				{
@@ -93,6 +93,17 @@ export default [
 						order: "asc",
 						caseInsensitive: true,
 					},
+				},
+			],
+			// Sort members within each import statement
+			"sort-imports": [
+				"error",
+				{
+					ignoreCase: true,
+					ignoreDeclarationSort: true, // We use import-x/order for declaration sorting
+					ignoreMemberSort: false,
+					memberSyntaxSortOrder: ["none", "all", "multiple", "single"],
+					allowSeparatedGroups: false,
 				},
 			],
 		},

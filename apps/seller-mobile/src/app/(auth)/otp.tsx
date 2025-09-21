@@ -1,14 +1,13 @@
-import React, { useState, useRef, useEffect } from "react"
+import React, { useEffect, useRef, useState } from "react"
 
-import { Text, Button, OtpInput, Alert, Icon, colors } from "@lalbag/ui/expo"
+import { logIn, sendOtp, signUp, useAuthStore } from "@lalbag/auth/expo"
+import { Alert, Button, colors, Icon, OtpInput, Text } from "@lalbag/ui/expo"
 import { KeyboardAwareScrollView } from "react-native-keyboard-controller"
 import { useSafeAreaInsets } from "react-native-safe-area-context"
 
-import { View, TouchableOpacity } from "react-native"
+import { TouchableOpacity, View } from "react-native"
 
 import { router, useLocalSearchParams } from "expo-router"
-
-import { useAuthStore, sendOtp, signUp, logIn } from "@/modules/auth"
 
 export default function OtpScreen() {
 	const { phone, purpose, name, gender, birthYear } = useLocalSearchParams<{

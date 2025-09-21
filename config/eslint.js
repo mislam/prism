@@ -100,6 +100,17 @@ module.exports = [
 			],
 			// Ensure no duplicate imports
 			"import-x/no-duplicates": "error",
+			// Sort members within each import statement
+			"sort-imports": [
+				"error",
+				{
+					ignoreCase: true,
+					ignoreDeclarationSort: true, // We use import-x/order for declaration sorting
+					ignoreMemberSort: false,
+					memberSyntaxSortOrder: ["none", "all", "multiple", "single"],
+					allowSeparatedGroups: false,
+				},
+			],
 			// TypeScript import rules for better type imports
 			"@typescript-eslint/consistent-type-imports": [
 				"error",

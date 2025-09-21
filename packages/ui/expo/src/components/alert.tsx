@@ -3,17 +3,17 @@ import { forwardRef, memo, useCallback, useEffect, useMemo, useState } from "rea
 import { cn } from "@lalbag/utils/expo"
 import { calculateReadingTime, parseDuration } from "@lalbag/utils/shared"
 import Animated, {
-	useSharedValue,
 	useAnimatedStyle,
-	withTiming,
+	useSharedValue,
 	withSpring,
+	withTiming,
 } from "react-native-reanimated"
 import { useSafeAreaInsets } from "react-native-safe-area-context"
 
-import { View, TouchableOpacity, type ViewProps } from "react-native"
+import { TouchableOpacity, View, type ViewProps } from "react-native"
 
 import { colors } from "../colors"
-import { alertBase, alertVariants, type AlertVariant } from "../theme"
+import { alertBase, type AlertVariant, alertVariants } from "../theme"
 
 import { Icon } from "./icon"
 import { Text } from "./text"

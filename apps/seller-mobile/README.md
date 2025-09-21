@@ -61,38 +61,36 @@ pnpm setup:android  # for Android device
 
 ```
 ├── src/
-│   ├── app/                   # Expo Router pages (file-based routing)
-│   │   ├── (auth)/            # Authentication routes (login, signup, OTP)
-│   │   └── (tabs)/            # Protected app routes
+│   ├── app/          # Expo Router pages (file-based routing)
+│   │   ├── (auth)/   # Authentication routes (login, signup, OTP)
+│   │   └── (tabs)/   # Protected app routes
 │   │
-│   ├── modules/
-│   │   └── auth/              # Authentication module
-│   │       ├── service.ts     # Auth API calls
-│   │       ├── store.ts       # Zustand auth store
-│   │       ├── types.ts       # Auth type definitions
-│   │       └── util.ts        # Auth utilities
+│   ├── config/       # App configuration
+│   │   ├── app.css   # Global styles
+│   │   └── svg.ts    # SVG configuration
 │   │
-│   ├── utils/                 # Utility functions
-│   │   ├── api.ts             # Axios client with auth interceptors
-│   │   ├── device.ts          # Device info collection
-│   │   ├── logger.ts          # Logging utility
-│   │   └── secure-storage.ts  # Secure storage adapter
-│   │
-│   ├── components/  # Reusable UI components
-│   ├── styles/      # Global styles
-│   └── types/       # TypeScript declarations
+│   └── types/        # TypeScript declarations
+│       ├── env.d.ts  # Environment types
+│       └── svg.d.ts  # SVG types
 │
 ├── assets/
-│   ├── expo/        # Expo build assets (icons, splash, etc.)
-│   ├── images/      # Runtime images, illustrations
-│   ├── icons/       # Runtime SVG icons, component icons
-│   ├── fonts/       # Custom fonts (if any)
-│   └── data/        # JSON files, mock data
+│   ├── expo/         # Expo build assets (icons, splash, etc.)
+│   ├── svg/          # Runtime SVG icons and illustrations
+│   ├── fonts/        # Custom fonts (if any)
+│   └── data/         # JSON files, mock data
 │
-├── docs/            # Documentation (see below)
-├── app.json         # Expo configuration
-└── package.json     # Dependencies
+├── docs/             # Documentation (see below)
+├── app.json          # Expo configuration
+└── package.json      # Dependencies
 ```
+
+**Note:** Authentication functionality is provided by the `@lalbag/auth/expo` package, which includes:
+
+- Auth store and state management
+- API client with automatic token handling
+- OTP and authentication services
+- Device information collection
+- Secure storage integration
 
 ### Architecture Patterns
 
@@ -127,7 +125,7 @@ pnpm setup:android  # for Android device
 **Store Usage:**
 
 ```typescript
-import { useAuthStore } from "@/modules/auth"
+import { useAuthStore } from "@lalbag/auth/expo"
 
 function MyComponent() {
   const { isAuthenticated, isLoading, error } = useAuthStore()
@@ -142,7 +140,7 @@ function MyComponent() {
 **Service Functions:**
 
 ```typescript
-import { sendOtp, logIn } from "@/modules/auth"
+import { sendOtp, logIn } from "@lalbag/auth/expo"
 
 async function handleLogin() {
 	try {
@@ -180,7 +178,7 @@ export function MyComponent({ title, onPress }: Props) {
 
 ```typescript
 import { useState, useEffect } from "react"
-import { useAuthStore } from "@/modules/auth"
+import { useAuthStore } from "@lalbag/auth/expo"
 
 export function useAuthStatus() {
 	const { isAuthenticated, isAuthLoading } = useAuthStore()
@@ -400,18 +398,22 @@ eas build --platform android
 ## Documentation
 
 - **[UI Component Library](docs/ui.md)** - Complete UI component documentation and usage
-- **[Authentication Guide](docs/auth.md)** - Complete auth system documentation
-- **[Error Handling](docs/error.md)** - Error handling patterns and best practices
-- **[API Integration](docs/api.md)** - API client configuration and usage
 - **[TODO](TODO.md)** - Future improvements and features
+
+### Package Documentation
+
+This app uses several Lalbag packages:
+
+- **[Auth Package Guide](../../packages/auth/expo/docs/auth.md)** - Complete authentication system documentation
+- **[API Client Guide](../../packages/auth/expo/docs/api.md)** - API client configuration and usage
+- **[Error Handling Guide](../../packages/utils/expo/docs/error.md)** - Error handling patterns and best practices
 
 ## Path Aliases
 
 Use `@/*` for `./src/*` imports:
 
 ```typescript
-import { useAuthStore } from "@/modules/auth"
-import { api } from "@/utils/api"
+import { useAuthStore, api } from "@lalbag/auth/expo"
 ```
 
 ## Troubleshooting

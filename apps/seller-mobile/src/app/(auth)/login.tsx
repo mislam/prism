@@ -1,5 +1,6 @@
 import React, { useState } from "react"
 
+import { sendOtp, useAuthStore } from "@lalbag/auth/expo"
 import { VALIDATION_PATTERNS } from "@lalbag/types"
 import { Alert, Button, Svg, Text, TextInput } from "@lalbag/ui/expo"
 import { KeyboardAwareScrollView } from "react-native-keyboard-controller"
@@ -8,8 +9,6 @@ import { View } from "react-native"
 
 import { router } from "expo-router"
 import * as WebBrowser from "expo-web-browser"
-
-import { useAuthStore, sendOtp } from "@/modules/auth"
 
 export default function LoginScreen() {
 	const [phone, setPhone] = useState("")

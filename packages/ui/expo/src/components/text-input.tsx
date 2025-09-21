@@ -4,7 +4,7 @@ import { cn } from "@lalbag/utils/expo"
 
 import { TextInput as RNTextInput, type TextInputProps as RNTextInputProps } from "react-native"
 
-import { textInputBase, textInputVariants, type TextInputVariant } from "../theme"
+import { textInputBase, type TextInputVariant, textInputVariants } from "../theme"
 
 export interface TextInputProps extends Omit<RNTextInputProps, "style"> {
 	variant?: TextInputVariant

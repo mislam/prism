@@ -1,10 +1,9 @@
 import React, { useEffect } from "react"
 
+import { useAuthStore } from "@lalbag/auth/expo"
 import { Alert } from "@lalbag/ui/expo"
 
 import { Stack } from "expo-router"
-
-import { useAuthStore } from "@/modules/auth"
 
 export default function AuthLayout() {
 	const { error, clearError } = useAuthStore()

@@ -4,7 +4,7 @@ import { cn } from "@lalbag/utils/expo"
 
 import { Text as RNText, type TextProps as RNTextProps } from "react-native"
 
-import { textBase, textVariants, type TextVariant } from "../theme"
+import { textBase, type TextVariant, textVariants } from "../theme"
 
 export interface TextProps extends Omit<RNTextProps, "style"> {
 	/**

@@ -2,7 +2,7 @@
 
 ## Overview
 
-The Lalbag Seller Mobile App implements a comprehensive error handling system that provides consistent error responses, user-friendly error messages, and robust error recovery mechanisms. The system integrates seamlessly with the [Lalbag Hono API error handling](../api/docs/error.md).
+This guide provides comprehensive error handling patterns for Expo/React Native applications using the Lalbag packages. The system provides consistent error responses, user-friendly error messages, and robust error recovery mechanisms that integrate seamlessly with the [Lalbag Hono API error handling](../../../apps/api/docs/error.md).
 
 ## Error Response Format
 
@@ -55,31 +55,24 @@ All error responses follow a consistent structure that matches the backend API:
 
 ## Implementation Details
 
-### Error Handling Utilities (`src/modules/auth/util.ts`)
+### Error Handling Utilities
 
-The `setErrorState` utility provides centralized error handling:
+The `@lalbag/auth/expo` package provides centralized error handling through the `setErrorState` utility:
 
 ```typescript
-export const setErrorState = (error: unknown): Error => {
-	const errorMessage =
-		typeof error === "string"
-			? error
-			: ((error as ErrorResponse).error ?? (error as Error).message ?? UNKNOWN_ERROR.error)
-	const errorCode = (error as ErrorResponse).code ?? UNKNOWN_ERROR.code
+import { setErrorState } from "@lalbag/auth/expo"
 
-	useAuthStore.setState({
-		error: errorMessage,
-		isLoading: false,
-	})
-
-	logger.debug(`${errorCode}: ${errorMessage}`)
-	return new Error(errorMessage)
+// Error handling in auth operations
+try {
+	await logIn({ phone, code })
+} catch (error) {
+	throw setErrorState(error)
 }
 ```
 
 ### API Error Handling
 
-For detailed API error handling implementation, see the [API Integration Guide](api.md#response-interceptors).
+For detailed API error handling implementation, see the [API Integration Guide](../../auth/expo/docs/api.md#response-interceptors).
 
 **Key Features:**
 
@@ -88,11 +81,13 @@ For detailed API error handling implementation, see the [API Integration Guide](
 - **Structured Error Responses**: Consistent error format across the app
 - **Graceful Degradation**: Proper fallback mechanisms
 
-### Logging System (`src/utils/logger.ts`)
+### Logging System
 
-The app uses a structured logging system with automatic error formatting:
+The `@lalbag/utils/expo` package provides a structured logging system with automatic error formatting:
 
 ```typescript
+import { logger } from "@lalbag/utils/expo"
+
 class Logger {
 	debug(message: string, details?: Record<string, any>) {
 		if (__DEV__) {
@@ -120,6 +115,8 @@ class Logger {
 **OTP Validation Errors:**
 
 ```typescript
+import { logIn } from "@lalbag/auth/expo"
+
 try {
 	await logIn({ phone, code })
 	router.replace("/")
@@ -132,6 +129,8 @@ try {
 **Token Refresh Errors:**
 
 ```typescript
+import { refreshTokens, logOut } from "@lalbag/auth/expo"
+
 try {
 	await refreshTokens()
 	// Continue with original request
@@ -268,9 +267,18 @@ if (!phoneRegex.test(phone.trim())) {
 
 ## Integration with Backend
 
-The mobile app's error handling system fully integrates with the [Lalbag Hono API error handling](../api/docs/error.md):
+The error handling system fully integrates with the [Lalbag Hono API error handling](../../../apps/api/docs/error.md):
 
 - **Consistent Error Format**: Matches backend error response structure
 - **Shared Error Codes**: Uses same error codes as backend
 - **Coordinated Error Handling**: Handles backend errors appropriately
 - **Unified Error Experience**: Provides consistent error experience across platforms
+
+## Package Integration
+
+This error handling guide works with the following Lalbag packages:
+
+- **`@lalbag/auth/expo`**: Authentication error handling and token management
+- **`@lalbag/utils/expo`**: Logging utilities and error formatting
+- **`@lalbag/types`**: Shared error response types
+- **`@lalbag/ui/expo`**: Error display components

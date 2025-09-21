@@ -1,8 +1,8 @@
-# API Integration Guide
+# API Client Guide
 
 ## Overview
 
-The Lalbag Seller Mobile App uses a sophisticated API client built on Axios that provides automatic authentication, token management, error handling, and device information injection. The client fully integrates with the [Lalbag Hono API](../api) and implements all the security and error handling patterns.
+The `@lalbag/auth/expo` package includes a sophisticated API client built on Axios that provides automatic authentication, token management, error handling, and device information injection. The client fully integrates with the [Lalbag Hono API](../../../apps/api) and implements all the security and error handling patterns.
 
 ## API Client Configuration
 
@@ -415,7 +415,7 @@ logger.debug(`${errorCode}: ${errorMessage}`)
 
 ## Integration with Backend
 
-The API client fully integrates with the [Lalbag Hono API](../api):
+The API client fully integrates with the [Lalbag Hono API](../../../apps/api):
 
 - **Shared Types**: Uses `@lalbag/types` for type safety
 - **Consistent Error Handling**: Matches backend error format

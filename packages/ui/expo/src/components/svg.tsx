@@ -12,13 +12,13 @@
  * @param props - Additional props to pass to the SVG component
  */
 
-import { forwardRef, memo, useMemo, type ComponentRef } from "react"
+import { type ComponentRef, forwardRef, memo, useMemo } from "react"
 
 import { logger } from "@lalbag/utils/expo"
 
 import { useColorScheme } from "react-native"
 
-import { svgVariants, type SvgVariant } from "../theme"
+import { type SvgVariant, svgVariants } from "../theme"
 
 // Global SVG registry - apps can register their assets here
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -58,9 +58,9 @@ export interface SvgProps {
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 export function registerSvgAssets(assets: Record<string, React.ComponentType<any>>) {
 	svgRegistry = { ...svgRegistry, ...assets }
-	logger.debug(
-		`Registered ${Object.keys(assets).length} SVG assets [${Object.keys(assets).join(", ")}]`,
-	)
+	// logger.debug(
+	// 	`Registered ${Object.keys(assets).length} SVG assets [${Object.keys(assets).join(", ")}]`,
+	// )
 }
 
 /**

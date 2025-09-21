@@ -11,13 +11,13 @@
  * @param props - Additional props to pass to the icon component
  */
 
-import { forwardRef, memo, useMemo, type ComponentRef } from "react"
+import { type ComponentRef, forwardRef, memo, useMemo } from "react"
 
 import { Ionicons } from "@expo/vector-icons"
 
 import { useColorScheme } from "react-native"
 
-import { iconVariants, type IconVariant } from "../theme"
+import { type IconVariant, iconVariants } from "../theme"
 
 export type IconName = keyof typeof Ionicons.glyphMap
 

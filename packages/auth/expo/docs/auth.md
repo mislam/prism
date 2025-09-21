@@ -1,8 +1,51 @@
-# Authentication Guide
+# Authentication Package Guide
 
 ## Overview
 
-The Lalbag Seller Mobile App implements a comprehensive OTP-based authentication system that fully integrates with the [Lalbag Hono API](../api). The system provides secure, user-friendly authentication with automatic token refresh and robust error handling.
+The `@lalbag/auth/expo` package provides a comprehensive OTP-based authentication system for Expo/React Native applications. It fully integrates with the [Lalbag Hono API](../../../apps/api) and provides secure, user-friendly authentication with automatic token refresh and robust error handling.
+
+## Installation
+
+```bash
+# Add to your app's package.json
+pnpm add @lalbag/auth/expo
+
+# Or if using npm
+npm install @lalbag/auth/expo
+```
+
+## Quick Start
+
+```typescript
+import { useAuthStore, sendOtp, logIn, signUp, logOut, api } from "@lalbag/auth/expo"
+
+// Use the auth store
+const { isAuthenticated, isLoading, error } = useAuthStore()
+
+// Send OTP
+const { userExists } = await sendOtp({
+	phone: "01712345678",
+	purpose: "login",
+})
+
+// Login
+await logIn({ phone: "01712345678", code: "123456" })
+
+// Signup
+await signUp({
+	phone: "01712345678",
+	code: "123456",
+	name: "John Doe",
+	gender: "male",
+	birthYear: 1990,
+})
+
+// Logout
+await logOut()
+
+// Make API calls
+const response = await api.get("~/products")
+```
 
 ## Authentication Flow
 
@@ -58,7 +101,7 @@ sequenceDiagram
 
 **Automatic Token Refresh:**
 
-The app implements a sophisticated token refresh system. For detailed implementation, see the [API Integration Guide](api.md#token-refresh-strategy).
+The package implements a sophisticated token refresh system. For detailed implementation, see the [API Integration Guide](api.md#token-refresh-strategy).
 
 **Key Features:**
 
@@ -114,7 +157,7 @@ interface UIState {
 
 ### Device Information
 
-The app automatically collects and sends device information for security tracking:
+The package automatically collects and sends device information for security tracking:
 
 ```typescript
 {
@@ -128,16 +171,24 @@ The app automatically collects and sends device information for security trackin
 }
 ```
 
-## Code Organization
+## Package Structure
 
-### Authentication Module (`src/modules/auth/`)
+```
+@lalbag/auth/expo/
+├── src/
+│   ├── index.ts    # Main exports
+│   ├── api.ts      # Axios client + token management
+│   ├── service.ts  # Auth service functions
+│   ├── store.ts    # Zustand store
+│   ├── types.ts    # TypeScript type definitions
+│   └── util.ts     # Error handling utilities
+├── docs/
+│   ├── auth.md     # This file
+│   └── api.md      # API client documentation
+└── package.json
+```
 
-- **`service.ts`** - API calls for authentication operations
-- **`store.ts`** - Zustand store with secure storage persistence
-- **`types.ts`** - TypeScript type definitions
-- **`util.ts`** - Error handling utilities
-
-### Route Protection
+## Route Protection
 
 **Expo Router Integration:**
 
@@ -197,7 +248,7 @@ The app automatically collects and sends device information for security trackin
 
 ### Dev Menu Integration
 
-The app includes development tools for debugging authentication:
+The package includes development tools for debugging authentication:
 
 - **Get Device Info**: Log current device information
 - **Log Auth Store**: Display current authentication state
@@ -234,10 +285,44 @@ The app includes development tools for debugging authentication:
 
 ## Integration with Backend
 
-The mobile app fully complies with the [Lalbag Hono API authentication system](../api/docs/auth.md):
+The package fully complies with the [Lalbag Hono API authentication system](../../../apps/api/docs/auth.md):
 
 - **Shared Types**: Uses `@lalbag/types` package for type safety
 - **Consistent Error Handling**: Matches backend error response format
 - **Device Information**: Sends comprehensive device data
 - **Token Management**: Implements same token refresh strategy
 - **OTP Flow**: Follows backend OTP validation and rate limiting
+
+## Environment Configuration
+
+The package requires the following environment variable:
+
+```typescript
+// .env
+EXPO_PUBLIC_API_BASE_URL=https://api.lalbag.com
+```
+
+For development, you can use:
+
+```typescript
+EXPO_PUBLIC_API_BASE_URL=https://api.redbag.dev
+```
+
+## Dependencies
+
+The package depends on:
+
+- `@lalbag/types` - Shared type definitions
+- `@lalbag/utils/expo` - Expo utilities
+- `axios` - HTTP client
+- `jwt-decode` - JWT token decoding
+- `zustand` - State management
+- `expo-secure-store` - Secure storage
+
+## TypeScript Support
+
+The package is fully typed and exports all necessary types:
+
+```typescript
+import type { AuthStore, AuthState, UIState } from "@lalbag/auth/expo"
+```

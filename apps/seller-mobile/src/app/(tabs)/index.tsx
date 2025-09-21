@@ -1,11 +1,9 @@
 import React, { useEffect, useState } from "react"
 
+import { api, logOut } from "@lalbag/auth/expo"
 import { Button, Text } from "@lalbag/ui/expo"
 
 import { View } from "react-native"
-
-import { logOut } from "@/modules/auth"
-import { api } from "@/utils/api"
 
 export default function HomeScreen() {
 	const [healthStatus, setHealthStatus] = useState<string>("Loading...")

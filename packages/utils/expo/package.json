@@ -10,6 +10,7 @@
 		"lint:fix": "eslint src --fix"
 	},
 	"dependencies": {
+		"@lalbag/types": "workspace:*",
 		"@lalbag/utils/shared": "workspace:*",
 		"clsx": "^2.1.1",
 		"tailwind-merge": "^3.3.1"

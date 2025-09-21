@@ -1,14 +1,13 @@
 import {
+	type LoginRequest,
 	type OtpRequest,
 	type OtpResponse,
 	type SignupRequest,
-	type LoginRequest,
 	type TokenResponse,
 } from "@lalbag/types"
 import { getDeviceInfo } from "@lalbag/utils/expo"
 
-import { api, refreshTokens, logOut } from "@/utils/api"
-
+import { api, logOut, refreshTokens } from "./api"
 import { useAuthStore } from "./store"
 import { setErrorState } from "./util"
 
@@ -63,4 +62,4 @@ export const logIn = async (req: LoginRequest) => {
 	}
 }
 
-export { refreshTokens, logOut } // implemented in utils/api.ts to avoid circular dependency
+export { refreshTokens, logOut } // implemented in api.ts to avoid circular dependency

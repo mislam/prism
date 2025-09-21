@@ -1,9 +1,9 @@
 import {
-	otpRequestSchema,
-	signupSchema,
 	loginSchema,
-	refreshTokensSchema,
 	logoutSchema,
+	otpRequestSchema,
+	refreshTokensSchema,
+	signupSchema,
 } from "@lalbag/types"
 import { eq } from "drizzle-orm"
 import { sign } from "hono/jwt"

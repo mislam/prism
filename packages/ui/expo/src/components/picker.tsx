@@ -1,21 +1,21 @@
-import { forwardRef, memo, useMemo, useState, useImperativeHandle, useEffect } from "react"
+import { forwardRef, memo, useEffect, useImperativeHandle, useMemo, useState } from "react"
 
 import { cn } from "@lalbag/utils/expo"
 import { useSafeAreaInsets } from "react-native-safe-area-context"
 
 import {
-	View,
-	TouchableOpacity,
-	Modal,
-	FlatList,
-	type TouchableOpacityProps,
-	Dimensions,
 	Animated,
+	Dimensions,
 	Easing,
+	FlatList,
+	Modal,
+	TouchableOpacity,
+	type TouchableOpacityProps,
+	View,
 } from "react-native"
 
 import { colors } from "../colors"
-import { pickerBase, pickerVariants, pickerModal, type PickerVariant } from "../theme"
+import { pickerBase, pickerModal, type PickerVariant, pickerVariants } from "../theme"
 
 import { Icon } from "./icon"
 import { Text } from "./text"
