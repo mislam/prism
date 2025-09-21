@@ -1,7 +1,14 @@
 const { getDefaultConfig } = require("expo/metro-config")
 const { withNativeWind } = require("nativewind/metro")
+const path = require("path")
 
 const config = getDefaultConfig(__dirname)
+
+// Restrict Metro to only watch the current app directory and shared packages
+config.watchFolders = [
+	__dirname, // Current app directory
+	path.resolve(__dirname, "../../packages"), // Shared packages
+]
 
 config.transformer = {
 	...config.transformer,
