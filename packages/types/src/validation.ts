@@ -1,32 +1,22 @@
 import { z } from "zod"
 
-// Common validation patterns
-export const VALIDATION_PATTERNS = {
-	// Bangladesh phone number: 01[1-9] + 8 digits
-	PHONE: /^01[1-9]\d{8}$/,
-	// OTP: exactly 6 digits
-	OTP: /^\d{6}$/,
-	// Name: letters, spaces, hyphens, apostrophes, 1-100 chars
-	NAME: /^[a-zA-Z\u00C0-\u017F\s\-']{1,100}$/,
-} as const
-
 // Validation schemas for authentication and common inputs
 export const ValidationSchemas = {
 	phone: z
 		.string()
-		.regex(VALIDATION_PATTERNS.PHONE, "Invalid Bangladesh phone number format")
+		.regex(/^01[1-9]\d{8}$/, "Invalid phone number format")
 		.transform((val) => val.trim()),
 
 	otp: z
 		.string()
-		.regex(VALIDATION_PATTERNS.OTP, "OTP must be exactly 6 digits")
+		.regex(/^\d{6}$/, "OTP must be 6 digits long")
 		.transform((val) => val.trim()),
 
-	name: z
+	userName: z
 		.string()
-		.regex(VALIDATION_PATTERNS.NAME, "Name contains invalid characters")
 		.min(1, "Name is required")
-		.max(100, "Name too long")
+		.max(50, "Name is too long")
+		.regex(/^[a-zA-Z\s]+$/, "Name contains invalid characters")
 		.transform((val) => val.trim()),
 
 	gender: z.enum(["male", "female"]),
@@ -66,7 +56,7 @@ export const otpRequestSchema = z.object({
 export const signupSchema = z.object({
 	phone: ValidationSchemas.phone,
 	code: ValidationSchemas.otp,
-	name: ValidationSchemas.name,
+	name: ValidationSchemas.userName,
 	gender: ValidationSchemas.gender,
 	birthYear: ValidationSchemas.birthYear,
 	deviceInfo: ValidationSchemas.deviceInfo.optional(), // optional for flexibility (although required by the database)
@@ -95,6 +85,16 @@ export type SignupRequest = z.infer<typeof signupSchema>
 export type LoginRequest = z.infer<typeof loginSchema>
 export type RefreshTokensRequest = z.infer<typeof refreshTokensSchema>
 export type LogoutRequest = z.infer<typeof logoutSchema>
+
+// Helper functions for validation
+export const isValid = (schemaKey: keyof typeof ValidationSchemas, value: unknown) => {
+	return ValidationSchemas[schemaKey].safeParse(value).success
+}
+
+export const validationError = (schemaKey: keyof typeof ValidationSchemas, value: unknown) => {
+	const result = ValidationSchemas[schemaKey].safeParse(value)
+	return result.success ? "" : result.error.issues[0]?.message || "Invalid input"
+}
 
 export type ValidationSchemas = typeof ValidationSchemas
 export type DeviceInfo = z.infer<typeof ValidationSchemas.deviceInfo>

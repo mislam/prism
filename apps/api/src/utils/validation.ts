@@ -5,9 +5,6 @@ import type { z } from "zod"
 
 import { res } from "@/utils/response"
 
-// Re-export ValidationSchemas from shared types package
-export { ValidationSchemas } from "@lalbag/types"
-
 // Type for validated route handlers
 export type Handler<T extends z.ZodType> = (
 	c: Context<{ Variables: { validated: z.infer<T> } }>,

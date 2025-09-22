@@ -1,7 +1,7 @@
 import React, { useState } from "react"
 
 import { sendOtp, useAuthStore } from "@lalbag/auth/expo"
-import { VALIDATION_PATTERNS } from "@lalbag/types"
+import { isValid, validationError } from "@lalbag/types"
 import { Alert, Button, Svg, Text, TextInput } from "@lalbag/ui/expo"
 import { KeyboardAwareScrollView } from "react-native-keyboard-controller"
 
@@ -18,17 +18,11 @@ export default function LoginScreen() {
 	const TERMS_URL = "https://www.lalbag.com/terms"
 	const PRIVACY_URL = "https://www.lalbag.com/privacy"
 
-	// Phone validation helper - using shared validation pattern
-	const isPhoneValid = () => {
-		const trimmedPhone = phone.trim()
-		return VALIDATION_PATTERNS.PHONE.test(trimmedPhone)
-	}
-
 	const handleSendOtp = async () => {
-		if (!phone.trim()) {
+		if (!isValid("phone", phone)) {
 			Alert.toast({
 				variant: "error",
-				message: "Please enter your phone number",
+				message: validationError("phone", phone),
 			})
 			return
 		}
@@ -94,7 +88,7 @@ export default function LoginScreen() {
 				</View>
 
 				{/* Continue Button */}
-				<Button disabled={isLoading || !isPhoneValid()} onPress={handleSendOtp}>
+				<Button disabled={isLoading || !isValid("phone", phone)} onPress={handleSendOtp}>
 					{isLoading ? "Please wait..." : "Continue"}
 				</Button>
 

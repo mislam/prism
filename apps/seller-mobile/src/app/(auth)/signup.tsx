@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from "react"
 
 import { sendOtp, useAuthStore } from "@lalbag/auth/expo"
+import { isValid, validationError } from "@lalbag/types"
 import {
 	Alert,
 	Button,
@@ -65,7 +66,7 @@ export default function SignupScreen() {
 	const isCurrentStepValid = () => {
 		switch (currentStep) {
 			case "name":
-				return signupData.name.trim().length > 0
+				return isValid("userName", signupData.name)
 			case "birthYear":
 				return signupData.birthYear !== null
 			case "gender":
@@ -92,10 +93,10 @@ export default function SignupScreen() {
 
 	const handleNext = () => {
 		if (currentStep === "name") {
-			if (!signupData.name.trim()) {
+			if (!isValid("userName", signupData.name)) {
 				Alert.toast({
 					variant: "error",
-					message: "Please enter your full name",
+					message: validationError("userName", signupData.name),
 				})
 				return
 			}
@@ -194,12 +195,15 @@ export default function SignupScreen() {
 					<View className="mb-6">
 						<Text className="mb-2 font-medium">What&apos;s your full name?</Text>
 						<TextInput
-							placeholder="Enter your full name"
+							placeholder="Enter your full name in English"
 							value={signupData.name}
 							onChangeText={(text) => updateSignupData("name", capitalizeWords(text))}
 							autoFocus
 							returnKeyType="next"
 						/>
+						<Text variant="secondary" className="mt-2 text-sm">
+							Please enter your full name in English letters only
+						</Text>
 					</View>
 				)
 
