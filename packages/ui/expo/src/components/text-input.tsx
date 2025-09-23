@@ -19,7 +19,15 @@ export const TextInput = memo(
 				[variant, className],
 			)
 
-			return <RNTextInput ref={ref} className={allClasses} {...props} />
+			return (
+				<RNTextInput
+					ref={ref}
+					className={allClasses}
+					autoCorrect={false}
+					spellCheck={false}
+					{...props}
+				/>
+			)
 		},
 	),
 )

@@ -20,7 +20,6 @@ export interface OtpInputProps extends Omit<RNTextInputProps, "style" | "value" 
 	length?: number // Number of OTP digits (default: 6)
 	className?: string // Custom container class names
 	disabled?: boolean // Whether the input is disabled
-	autoFocus?: boolean // Auto-focus on mount
 
 	// Callback when OTP is complete - return true for success, false for error
 	onComplete?: (otp: string) => Promise<boolean> | boolean
@@ -28,10 +27,7 @@ export interface OtpInputProps extends Omit<RNTextInputProps, "style" | "value" 
 
 export const OtpInput = memo(
 	forwardRef<OtpInputRef, OtpInputProps>(
-		(
-			{ length = 6, className = "", disabled = false, autoFocus = false, onComplete, ...props },
-			ref,
-		) => {
+		({ length = 6, className = "", disabled = false, onComplete, ...props }, ref) => {
 			const inputRef = useRef<RNTextInput>(null)
 			const [otp, setOtp] = useState("")
 			const [variant, setVariant] = useState<OtpInputVariant>("default")
@@ -94,7 +90,6 @@ export const OtpInput = memo(
 						caretHidden
 						contextMenuHidden
 						editable={!disabled}
-						autoFocus={autoFocus}
 						style={{
 							position: "absolute",
 							left: -9999,

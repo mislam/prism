@@ -192,14 +192,16 @@ export default function SignupScreen() {
 		switch (currentStep) {
 			case "name":
 				return (
-					<View className="mb-6">
+					<View className="mb-8">
 						<Text className="mb-2 font-medium">What&apos;s your full name?</Text>
 						<TextInput
+							autoFocus
 							placeholder="Enter your full name in English"
 							value={signupData.name}
 							onChangeText={(text) => updateSignupData("name", capitalizeWords(text))}
-							autoFocus
 							returnKeyType="next"
+							submitBehavior="submit"
+							onSubmitEditing={isCurrentStepValid() ? handleNext : undefined}
 						/>
 						<Text variant="secondary" className="mt-2 text-sm">
 							Please enter your full name in English letters only
@@ -209,7 +211,7 @@ export default function SignupScreen() {
 
 			case "birthYear":
 				return (
-					<View className="mb-6">
+					<View>
 						<Text className="mb-2 font-medium">What&apos;s your birth year?</Text>
 						<Picker
 							ref={pickerRef}
@@ -228,7 +230,7 @@ export default function SignupScreen() {
 
 			case "gender":
 				return (
-					<View className="mb-6">
+					<View>
 						<Text className="mb-2 font-medium">What&apos;s your gender?</Text>
 						<View className="flex-row gap-4">
 							{[
@@ -283,15 +285,18 @@ export default function SignupScreen() {
 	return (
 		<KeyboardAwareScrollView
 			contentContainerStyle={{ flexGrow: 1 }}
-			keyboardShouldPersistTaps="handled"
+			keyboardShouldPersistTaps="always" // prevent keyboard dismissal when tapped outside input fields
 			scrollEnabled={false}
 			className="bg-white dark:bg-slate-900"
 		>
-			<View className="flex-1 justify-start px-4" style={{ paddingTop: insets.top }}>
+			<View
+				className="flex-1 px-4"
+				style={{ paddingTop: insets.top || 20, paddingBottom: insets.bottom || 20 }}
+			>
 				{/* Back button */}
 				<TouchableOpacity
 					onPress={handleBack}
-					className="-ml-1.5 mb-6 h-12 flex-row items-center self-start"
+					className="-ml-1.5 mb-4 h-12 flex-row items-center self-start"
 					activeOpacity={0.8}
 				>
 					<Icon
@@ -311,9 +316,11 @@ export default function SignupScreen() {
 				{renderProgressBar()}
 				{renderStepContent()}
 
-				<Button disabled={isLoading || !isCurrentStepValid()} onPress={handleNext}>
-					{isLoading ? "Processing..." : currentStep === "gender" ? "Send OTP" : "Next"}
-				</Button>
+				<View className={`flex-1 ${currentStep !== "name" ? "justify-end" : ""}`}>
+					<Button disabled={isLoading || !isCurrentStepValid()} onPress={handleNext}>
+						{isLoading ? "Please wait..." : "Next"}
+					</Button>
+				</View>
 			</View>
 		</KeyboardAwareScrollView>
 	)

@@ -60,6 +60,11 @@ export default function OtpScreen() {
 					gender: gender as "male" | "female",
 					birthYear: parseInt(birthYear),
 				})
+				Alert.toast({
+					variant: "success",
+					showIcon: true,
+					message: "Phone verified. Welcome aboard!",
+				})
 				router.replace("/")
 				return true
 			} else {
@@ -104,15 +109,18 @@ export default function OtpScreen() {
 	return (
 		<KeyboardAwareScrollView
 			contentContainerStyle={{ flexGrow: 1 }}
-			keyboardShouldPersistTaps="handled"
+			keyboardShouldPersistTaps="always" // prevent keyboard dismissal when tapped outside input fields
 			scrollEnabled={false}
 			className="bg-white dark:bg-slate-900"
 		>
-			<View className="flex-1 justify-start px-4" style={{ paddingTop: insets.top }}>
+			<View
+				className="flex-1 px-4"
+				style={{ paddingTop: insets.top || 20, paddingBottom: insets.bottom || 20 }}
+			>
 				{/* Back button */}
 				<TouchableOpacity
 					onPress={handleBack}
-					className="-ml-1.5 mb-6 h-12 flex-row items-center self-start"
+					className="-ml-1.5 mb-4 h-12 flex-row items-center self-start"
 					activeOpacity={0.8}
 				>
 					<Icon
@@ -125,8 +133,10 @@ export default function OtpScreen() {
 				</TouchableOpacity>
 
 				<View className="mb-8">
-					<Text className="mb-2 text-3xl font-semibold">Verify your account</Text>
-					<Text variant="secondary">Enter the 6-digit code sent to {phone}</Text>
+					<Text className="mb-2 text-3xl font-semibold">Verify your phone</Text>
+					<Text variant="secondary">
+						We sent a 6-digit OTP code to your phone via SMS. Enter it below to verify your account.
+					</Text>
 				</View>
 
 				<OtpInput
@@ -137,14 +147,15 @@ export default function OtpScreen() {
 					disabled={isLoading}
 				/>
 
-				<Button
-					variant="outline"
-					disabled={resendTimer > 0 || isLoading}
-					onPress={handleResendOtp}
-					className="mt-8"
-				>
-					{resendTimer > 0 ? `Resend in ${resendTimer}s` : "Resend OTP"}
-				</Button>
+				<View className="mt-8 flex-1 justify-end">
+					<Button
+						variant="outline"
+						disabled={resendTimer > 0 || isLoading}
+						onPress={handleResendOtp}
+					>
+						{resendTimer > 0 ? `Resend in ${resendTimer}s` : "Resend OTP"}
+					</Button>
+				</View>
 			</View>
 		</KeyboardAwareScrollView>
 	)

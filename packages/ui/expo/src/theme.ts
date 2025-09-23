@@ -15,7 +15,7 @@ const theme = {
 	},
 	button: {
 		base: {
-			container: "h-12 px-4 flex-row items-center justify-center rounded-lg border",
+			container: "h-12 px-4 flex-row items-center justify-center rounded-full border",
 			text: "text-center text-base font-semibold",
 		},
 		variants: {
