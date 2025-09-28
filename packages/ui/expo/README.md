@@ -369,12 +369,19 @@ A lightweight text component with theme support and optimal performance.
 
 ```tsx
 interface TextProps {
-	variant?: "default" | "secondary" | "link"
+	variant?: "default" | "secondary" | "link" | "error"
 	className?: string
 	children: React.ReactNode
 	// ... all Text props (except style)
 }
 ```
+
+#### **Variants**
+
+- **default**: Primary text color (slate-800/200)
+- **secondary**: Secondary text color (slate-600/400)
+- **link**: Link text color (indigo-600/500) - use with onPress for clickable links
+- **error**: Error text color (red-600/500) - for validation messages and error states
 
 #### **Performance Features**
 
@@ -395,6 +402,7 @@ import { Text } from "@lalbag/ui/expo"
 <Text variant="link" onPress={() => openURL('https://example.com')}>
   Clickable link
 </Text>
+<Text variant="error">Validation error message</Text>
 
 // With custom styling
 <Text className="text-2xl font-bold mb-4">Page Title</Text>
@@ -765,6 +773,96 @@ Leverage the theme system for consistent styling:
   Full Width Button
 </Button>
 ```
+
+## DistrictPicker
+
+A cascading picker for Bangladesh districts and thanas with bilingual support.
+
+### Quick Start
+
+```tsx
+import { DistrictPicker } from "@lalbag/ui/expo"
+import { useState } from "react"
+
+function LocationForm() {
+	const [district, setDistrict] = useState<string>()
+	const [thana, setThana] = useState<string>()
+
+	return (
+		<DistrictPicker
+			selectedDistrict={district}
+			selectedThana={thana}
+			onDistrictChange={setDistrict}
+			onThanaChange={setThana}
+		/>
+	)
+}
+```
+
+### Props
+
+| Prop               | Type                     | Description                      |
+| ------------------ | ------------------------ | -------------------------------- |
+| `selectedDistrict` | `string?`                | Currently selected district      |
+| `selectedThana`    | `string?`                | Currently selected thana         |
+| `onDistrictChange` | `(name: string) => void` | District selection callback      |
+| `onThanaChange`    | `(name: string) => void` | Thana selection callback         |
+| `className`        | `string?`                | Additional CSS classes           |
+| `districtError`    | `string?`                | Error message for district field |
+| `thanaError`       | `string?`                | Error message for thana field    |
+
+### Form Integration
+
+```tsx
+function ShopSetupForm() {
+	const [formData, setFormData] = useState({
+		district: "",
+		thana: "",
+	})
+	const [fieldErrors, setFieldErrors] = useState({
+		district: "",
+		thana: "",
+	})
+
+	const handleDistrictChange = (district: string) => {
+		setFormData((prev) => ({
+			...prev,
+			district,
+			thana: "", // Reset thana when district changes
+		}))
+		// Clear thana error when district changes
+		if (fieldErrors.thana) {
+			setFieldErrors((prev) => ({ ...prev, thana: "" }))
+		}
+	}
+
+	return (
+		<DistrictPicker
+			selectedDistrict={formData.district}
+			selectedThana={formData.thana}
+			onDistrictChange={handleDistrictChange}
+			onThanaChange={(thana) => setFormData((prev) => ({ ...prev, thana }))}
+			districtError={fieldErrors.district}
+			thanaError={fieldErrors.thana}
+		/>
+	)
+}
+```
+
+### Error State Features
+
+- **Visual Feedback**: Red borders on invalid fields
+- **Inline Messages**: Error text appears below each field
+- **Smart Display**: Thana errors only show when district is selected
+- **Consistent Styling**: Uses Text component's `error` variant
+
+### Features
+
+- **Complete Coverage**: All 65 districts and 622+ thanas
+- **Bilingual**: Shows "Dhaka / ঢাকা" format
+- **Cascading**: Thana options update based on district
+- **Performance**: Optimized for large datasets
+- **Type Safe**: Full TypeScript support
 
 ## License
 

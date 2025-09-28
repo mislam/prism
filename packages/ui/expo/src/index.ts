@@ -1,5 +1,6 @@
 // Components
 export { Alert, Toast, showToast, hideToast } from "./components/alert"
+export { DistrictPicker } from "./components/district-picker"
 export { Button } from "./components/button"
 export { Icon } from "./components/icon"
 export { OtpInput, type OtpInputRef } from "./components/otp-input"

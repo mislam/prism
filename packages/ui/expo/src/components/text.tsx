@@ -12,6 +12,7 @@ export interface TextProps extends Omit<RNTextProps, "style"> {
 	 * - `default`: Primary text color (slate-800/200)
 	 * - `secondary`: Secondary text color (slate-600/400)
 	 * - `link`: Link text color (indigo-600/500) - use with onPress for clickable links
+	 * - `error`: Error text color (red-600/500)
 	 */
 	variant?: TextVariant
 	className?: string
