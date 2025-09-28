@@ -11,6 +11,7 @@ export const useAuthStore = create<AuthStore>()(
 			// Core authentication state (persists)
 			accessToken: null,
 			refreshToken: null,
+			isSeller: false,
 			isAuthenticated: false,
 			isAuthLoading: true, // auth loading state, different from isLoading
 
@@ -40,6 +41,7 @@ export const useAuthStore = create<AuthStore>()(
 				set({
 					accessToken: null,
 					refreshToken: null,
+					isSeller: false,
 					isAuthenticated: false,
 					phone: null,
 					otpSent: false,
@@ -57,6 +59,7 @@ export const useAuthStore = create<AuthStore>()(
 				accessToken: state.accessToken,
 				refreshToken: state.refreshToken,
 				isAuthenticated: state.isAuthenticated,
+				isSeller: state.isSeller,
 			}),
 			onRehydrateStorage: () => (state, error) => {
 				if (error) {

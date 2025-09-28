@@ -21,7 +21,7 @@ SplashScreen.setOptions({
 SplashScreen.preventAutoHideAsync()
 
 export default function RootLayout() {
-	const { isAuthenticated, isAuthLoading } = useAuthStore()
+	const { isAuthenticated, isAuthLoading, isSeller } = useAuthStore()
 	const pathname = usePathname()
 	const previousPathname = useRef(pathname)
 
@@ -58,7 +58,15 @@ export default function RootLayout() {
 
 				{/* App routes - only accessible when authenticated */}
 				<Stack.Protected guard={isAuthenticated}>
-					<Stack.Screen name="(tabs)" />
+					{/* Onboarding routes - when authenticated but not a seller */}
+					<Stack.Protected guard={isSeller === false}>
+						<Stack.Screen name="(onboarding)" />
+					</Stack.Protected>
+
+					{/* Main app routes - when authenticated and is a seller */}
+					<Stack.Protected guard={isSeller === true}>
+						<Stack.Screen name="(tabs)" />
+					</Stack.Protected>
 				</Stack.Protected>
 			</Stack>
 			<Toast />

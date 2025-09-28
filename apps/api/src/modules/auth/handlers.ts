@@ -17,7 +17,7 @@ import type { Context, Hono } from "hono"
 
 import { getDb } from "@/adapters/database"
 import { sendOTP } from "@/adapters/sms"
-import { auth, otps, tokens, users } from "@/db/schema"
+import { auth, otps, shops, tokens, users } from "@/db/schema"
 import { daysFromNow, minutesAgo, minutesFromNow, now } from "@/utils/date"
 import { getEnv } from "@/utils/env"
 import { res } from "@/utils/response"
@@ -209,7 +209,7 @@ const issueTokens = async (
 	c: Context,
 	authId: string,
 	deviceInfo?: DeviceInfo,
-): Promise<TokenResponse> => {
+): Promise<{ accessToken: string; refreshToken: string }> => {
 	const db = getDb(c)
 
 	// Issue access token + refresh token
@@ -286,7 +286,11 @@ const signup: Handler<typeof signupSchema> = async (c) => {
 	// Issue authentication tokens
 	const tokens = await issueTokens(c, newAuth.id, deviceInfo)
 
-	return res.created(c, tokens)
+	// New users are not sellers yet (isSeller: false)
+	return res.created(c, {
+		...tokens,
+		isSeller: false,
+	})
 }
 
 // Login: Login existing user with OTP verification
@@ -325,10 +329,17 @@ const login: Handler<typeof loginSchema> = async (c) => {
 		return res.profileIncomplete(c, "User profile incomplete. Please sign up again.")
 	}
 
+	// Check if user is a seller (has shop)
+	const [shop] = await db.select().from(shops).where(eq(shops.sellerId, existingUser.id)).limit(1)
+	const isSeller = !!shop
+
 	// Issue authentication tokens
 	const tokens = await issueTokens(c, existingAuth.id, deviceInfo)
 
-	return res.ok(c, tokens)
+	return res.ok(c, {
+		...tokens,
+		isSeller,
+	})
 }
 
 // Refresh Access Token - Uses refresh token to get new access token

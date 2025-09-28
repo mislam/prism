@@ -1,9 +1,8 @@
 import React, { useEffect, useRef, useState } from "react"
 
 import { sendOtp, useAuthStore } from "@lalbag/auth/expo"
-import { isValid, validationError } from "@lalbag/types"
+import { signupSchema, useForm } from "@lalbag/types"
 import {
-	Alert,
 	Button,
 	colors,
 	Icon,
@@ -24,23 +23,15 @@ import { router, useLocalSearchParams } from "expo-router"
 
 type SignupStep = "name" | "birthYear" | "gender"
 
-interface SignupData {
-	name: string
-	birthYear: number | null
-	gender: "male" | "female" | null
-}
-
 export default function SignupScreen() {
 	const { phone } = useLocalSearchParams<{ phone: string }>()
 	const [currentStep, setCurrentStep] = useState<SignupStep>("name")
-	const [signupData, setSignupData] = useState<SignupData>({
-		name: "",
-		birthYear: null,
-		gender: null,
-	})
 	const { isLoading, clearError } = useAuthStore()
 	const pickerRef = useRef<PickerRef>(null)
 	const insets = useSafeAreaInsets()
+
+	// Form for signup data
+	const form = useForm(signupSchema, { phone })
 
 	// Generate birth year options (1900 to current year - 13)
 	const birthYearOptions: PickerItem[] = (() => {
@@ -66,11 +57,11 @@ export default function SignupScreen() {
 	const isCurrentStepValid = () => {
 		switch (currentStep) {
 			case "name":
-				return isValid("userName", signupData.name)
+				return form.data.name.trim() !== ""
 			case "birthYear":
-				return signupData.birthYear !== null
+				return form.data.birthYear !== null
 			case "gender":
-				return signupData.gender !== null
+				return form.data.gender !== null
 			default:
 				return false
 		}
@@ -87,36 +78,21 @@ export default function SignupScreen() {
 		}
 	}, [currentStep])
 
-	const updateSignupData = (field: keyof SignupData, value: any) => {
-		setSignupData((prev) => ({ ...prev, [field]: value }))
-	}
-
 	const handleNext = () => {
 		if (currentStep === "name") {
-			if (!isValid("userName", signupData.name)) {
-				Alert.toast({
-					variant: "error",
-					message: validationError("userName", signupData.name),
-				})
-				return
+			// Validate name field first
+			if (!form.validate("name")) {
+				return // Don't proceed if validation fails
 			}
 			setCurrentStep("birthYear")
 		} else if (currentStep === "birthYear") {
-			if (!signupData.birthYear) {
-				Alert.toast({
-					variant: "error",
-					message: "Please select your birth year",
-				})
-				return
+			if (!form.data.birthYear) {
+				return // Don't proceed if no birth year selected
 			}
 			setCurrentStep("gender")
 		} else if (currentStep === "gender") {
-			if (!signupData.gender) {
-				Alert.toast({
-					variant: "error",
-					message: "Please select your gender",
-				})
-				return
+			if (!form.data.gender) {
+				return // Don't proceed if no gender selected
 			}
 			handleSendOtp()
 		}
@@ -133,11 +109,7 @@ export default function SignupScreen() {
 
 	const handleSendOtp = async () => {
 		if (!phone) {
-			Alert.toast({
-				variant: "error",
-				message: "Phone number not found",
-			})
-			return
+			return // Don't proceed if phone not found
 		}
 
 		try {
@@ -149,9 +121,9 @@ export default function SignupScreen() {
 				params: {
 					phone,
 					purpose: "signup",
-					name: signupData.name,
-					gender: signupData.gender!,
-					birthYear: signupData.birthYear!.toString(),
+					name: form.data.name,
+					gender: form.data.gender,
+					birthYear: form.data.birthYear.toString(),
 				},
 			})
 		} catch {
@@ -197,12 +169,19 @@ export default function SignupScreen() {
 						<TextInput
 							autoFocus
 							placeholder="Enter your full name in English"
-							value={signupData.name}
-							onChangeText={(text) => updateSignupData("name", capitalizeWords(text))}
+							value={form.data.name}
+							onChangeText={(text) => form.set("name", capitalizeWords(text))}
+							onBlur={() => form.validate("name")}
 							returnKeyType="next"
 							submitBehavior="submit"
 							onSubmitEditing={isCurrentStepValid() ? handleNext : undefined}
+							variant={form.errors.name ? "error" : undefined}
 						/>
+						{form.errors.name && (
+							<Text variant="error" className="mt-1 text-sm">
+								{form.errors.name}
+							</Text>
+						)}
 						<Text variant="secondary" className="mt-2 text-sm">
 							Please enter your full name in English letters only
 						</Text>
@@ -216,8 +195,8 @@ export default function SignupScreen() {
 						<Picker
 							ref={pickerRef}
 							items={birthYearOptions}
-							selectedValue={signupData.birthYear ?? undefined}
-							onValueChange={(value) => updateSignupData("birthYear", value)}
+							selectedValue={form.data.birthYear ?? undefined}
+							onValueChange={(value) => form.set("birthYear", value)}
 							placeholder="Select your birth year"
 							modalTitle="Select your birth year"
 							itemAlignment="center"
@@ -240,11 +219,11 @@ export default function SignupScreen() {
 								<View key={value} className="flex-1">
 									<TouchableOpacity
 										className={`w-full items-center justify-center rounded-lg border-2 py-4 ${
-											signupData.gender === value
+											form.data.gender === value
 												? "border-indigo-600 bg-indigo-200/50 dark:border-indigo-500 dark:bg-indigo-900/50"
 												: "border-slate-200 dark:border-slate-700"
 										}`}
-										onPress={() => updateSignupData("gender", value)}
+										onPress={() => form.set("gender", value)}
 										activeOpacity={1}
 									>
 										<Svg
@@ -252,15 +231,15 @@ export default function SignupScreen() {
 											width={28}
 											height={28}
 											lightColor={
-												signupData.gender === value ? colors.indigo[600] : colors.slate[500]
+												form.data.gender === value ? colors.indigo[600] : colors.slate[500]
 											}
 											darkColor={
-												signupData.gender === value ? colors.indigo[400] : colors.slate[400]
+												form.data.gender === value ? colors.indigo[400] : colors.slate[400]
 											}
 										/>
 										<Text
 											className={`mt-2 ${
-												signupData.gender === value
+												form.data.gender === value
 													? "text-indigo-800 dark:text-indigo-200"
 													: "text-slate-800 dark:text-slate-200"
 											}`}

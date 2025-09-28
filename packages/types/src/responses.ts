@@ -18,4 +18,5 @@ export interface OtpResponse {
 export interface TokenResponse {
 	accessToken: string
 	refreshToken: string
+	isSeller: boolean
 }

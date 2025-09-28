@@ -1,8 +1,8 @@
-import React, { useState } from "react"
+import React from "react"
 
 import { sendOtp, useAuthStore } from "@lalbag/auth/expo"
-import { isValid, validationError } from "@lalbag/types"
-import { Alert, Button, Svg, Text, TextInput } from "@lalbag/ui/expo"
+import { otpRequestSchema, useForm } from "@lalbag/types"
+import { Button, Svg, Text, TextInput } from "@lalbag/ui/expo"
 import { KeyboardAwareScrollView } from "react-native-keyboard-controller"
 import { useSafeAreaInsets } from "react-native-safe-area-context"
 
@@ -12,27 +12,26 @@ import { router } from "expo-router"
 import * as WebBrowser from "expo-web-browser"
 
 export default function LoginScreen() {
-	const [phone, setPhone] = useState("")
 	const { isLoading, clearError } = useAuthStore()
 	const insets = useSafeAreaInsets()
+
+	// Form for phone validation
+	const form = useForm(otpRequestSchema, { purpose: "login" })
 
 	// URLs for terms of service and privacy policy
 	const TERMS_URL = "https://www.lalbag.com/terms"
 	const PRIVACY_URL = "https://www.lalbag.com/privacy"
 
 	const handleSendOtp = async () => {
-		if (!isValid("phone", phone)) {
-			Alert.toast({
-				variant: "error",
-				message: validationError("phone", phone),
-			})
-			return
+		// Validate phone field first
+		if (!form.validate("phone")) {
+			return // Don't proceed if validation fails
 		}
 
 		try {
 			clearError()
 			const { userExists } = await sendOtp({
-				phone: phone.trim(),
+				phone: form.data.phone.trim(),
 				purpose: "login",
 			})
 
@@ -40,13 +39,13 @@ export default function LoginScreen() {
 				// User exists, go to OTP screen
 				router.push({
 					pathname: "/(auth)/otp",
-					params: { phone: phone.trim(), purpose: "login" },
+					params: { phone: form.data.phone.trim(), purpose: "login" },
 				})
 			} else {
 				// User doesn't exist, go to signup
 				router.push({
 					pathname: "/(auth)/signup",
-					params: { phone: phone.trim() },
+					params: { phone: form.data.phone.trim() },
 				})
 			}
 		} catch {
@@ -79,15 +78,22 @@ export default function LoginScreen() {
 
 					{/* Phone Number */}
 					<View>
-						<Text className="mb-1 text-sm font-semibold">Phone Number</Text>
+						<Text className="mb-1 font-medium">Phone Number</Text>
 						<TextInput
 							autoFocus
 							placeholder="01XXXXXXXXX"
-							value={phone}
-							onChangeText={setPhone}
+							value={form.data.phone}
+							onChangeText={(value) => form.set("phone", value)}
+							onBlur={() => form.validate("phone")}
 							keyboardType="number-pad"
 							maxLength={11}
+							variant={form.errors.phone ? "error" : undefined}
 						/>
+						{form.errors.phone && (
+							<Text variant="error" className="mt-1 text-sm">
+								{form.errors.phone}
+							</Text>
+						)}
 						<Text variant="secondary" className="mt-2 text-sm">
 							Enter your 11-digit Bangladeshi mobile number
 						</Text>
@@ -96,7 +102,7 @@ export default function LoginScreen() {
 
 				<View className="flex-1 justify-end gap-6">
 					{/* Continue Button */}
-					<Button disabled={isLoading || !isValid("phone", phone)} onPress={handleSendOtp}>
+					<Button onPress={handleSendOtp} disabled={isLoading || !form.data.phone.trim()}>
 						{isLoading ? "Please wait..." : "Continue"}
 					</Button>
 

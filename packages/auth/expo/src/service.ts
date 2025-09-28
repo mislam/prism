@@ -39,6 +39,7 @@ export const signUp = async (req: SignupRequest) => {
 			accessToken: data.accessToken,
 			refreshToken: data.refreshToken,
 			isAuthenticated: true,
+			isSeller: data.isSeller,
 		})
 		useAuthStore.getState().clearUI()
 	} catch (error) {
@@ -55,6 +56,7 @@ export const logIn = async (req: LoginRequest) => {
 			accessToken: data.accessToken,
 			refreshToken: data.refreshToken,
 			isAuthenticated: true,
+			isSeller: data.isSeller,
 		})
 		useAuthStore.getState().clearUI()
 	} catch (error) {

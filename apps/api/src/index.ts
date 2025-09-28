@@ -5,6 +5,7 @@ import { corsConfig } from "@/config/cors"
 import * as health from "@/handlers/health"
 import { errorHandler, json, notFoundHandler } from "@/middlewares"
 import * as auth from "@/modules/auth"
+import * as shop from "@/modules/shop"
 
 const app = new Hono()
 
@@ -21,5 +22,6 @@ app.notFound(notFoundHandler)
 // Register routes
 health.registerRoutes(app)
 auth.registerRoutes(app)
+shop.registerRoutes(app)
 
 export default app
