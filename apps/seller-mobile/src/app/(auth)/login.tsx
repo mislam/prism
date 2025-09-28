@@ -1,4 +1,4 @@
-import React from "react"
+import React, { useEffect, useRef } from "react"
 
 import { sendOtp, useAuthStore } from "@lalbag/auth/expo"
 import { otpRequestSchema, useForm } from "@lalbag/types"
@@ -14,9 +14,20 @@ import * as WebBrowser from "expo-web-browser"
 export default function LoginScreen() {
 	const { isLoading, clearError } = useAuthStore()
 	const insets = useSafeAreaInsets()
+	const phoneInputRef = useRef<any>(null)
 
 	// Form for phone validation
 	const form = useForm(otpRequestSchema, { purpose: "login" })
+
+	// Programmatically auto-focus phone TextInput after app loads.
+	// The autoFocus prop doesn't trigger keyboard on Android
+	// Using useEffect + setTimeout + manual focus() for cross-platform compatibility
+	useEffect(() => {
+		const timer = setTimeout(() => {
+			phoneInputRef.current?.focus()
+		}, 500)
+		return () => clearTimeout(timer)
+	}, [])
 
 	// URLs for terms of service and privacy policy
 	const TERMS_URL = "https://www.lalbag.com/terms"
@@ -80,7 +91,7 @@ export default function LoginScreen() {
 					<View>
 						<Text className="mb-1 font-medium">Phone Number</Text>
 						<TextInput
-							autoFocus
+							ref={phoneInputRef}
 							placeholder="01XXXXXXXXX"
 							value={form.data.phone}
 							onChangeText={(value) => form.set("phone", value)}
