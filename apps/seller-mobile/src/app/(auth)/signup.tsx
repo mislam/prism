@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from "react"
 
 import { sendOtp, useAuthStore } from "@lalbag/auth/expo"
-import { signupSchema, useForm } from "@lalbag/types"
+import { signupSchema } from "@lalbag/schemas"
 import {
 	Button,
 	colors,
@@ -13,6 +13,7 @@ import {
 	Text,
 	TextInput,
 } from "@lalbag/ui/expo"
+import { useForm } from "@lalbag/utils/expo"
 import { capitalizeWords } from "@lalbag/utils/shared"
 import { KeyboardAwareScrollView } from "react-native-keyboard-controller"
 import { useSafeAreaInsets } from "react-native-safe-area-context"
@@ -26,7 +27,7 @@ type SignupStep = "name" | "birthYear" | "gender"
 export default function SignupScreen() {
 	const { phone } = useLocalSearchParams<{ phone: string }>()
 	const [currentStep, setCurrentStep] = useState<SignupStep>("name")
-	const { isLoading, clearError } = useAuthStore()
+	const { isLoading } = useAuthStore()
 	const pickerRef = useRef<PickerRef>(null)
 	const insets = useSafeAreaInsets()
 
@@ -53,15 +54,15 @@ export default function SignupScreen() {
 	const steps: SignupStep[] = ["name", "birthYear", "gender"]
 	const currentStepIndex = steps.indexOf(currentStep)
 
-	// Step validation helper
+	// Step validation helper - check errors without triggering validation
 	const isCurrentStepValid = () => {
 		switch (currentStep) {
 			case "name":
-				return form.data.name.trim() !== ""
+				return !form.errors.name && form.data.name.trim()
 			case "birthYear":
-				return form.data.birthYear !== null
+				return !form.errors.birthYear && form.data.birthYear
 			case "gender":
-				return form.data.gender !== null
+				return !form.errors.gender && form.data.gender
 			default:
 				return false
 		}
@@ -80,20 +81,13 @@ export default function SignupScreen() {
 
 	const handleNext = () => {
 		if (currentStep === "name") {
-			// Validate name field first
-			if (!form.validate("name")) {
-				return // Don't proceed if validation fails
-			}
+			if (!form.validate("name")) return
 			setCurrentStep("birthYear")
 		} else if (currentStep === "birthYear") {
-			if (!form.data.birthYear) {
-				return // Don't proceed if no birth year selected
-			}
+			if (!form.validate("birthYear")) return
 			setCurrentStep("gender")
 		} else if (currentStep === "gender") {
-			if (!form.data.gender) {
-				return // Don't proceed if no gender selected
-			}
+			if (!form.validate("gender")) return
 			handleSendOtp()
 		}
 	}
@@ -108,12 +102,10 @@ export default function SignupScreen() {
 	}
 
 	const handleSendOtp = async () => {
-		if (!phone) {
-			return // Don't proceed if phone not found
-		}
+		// Don't proceed if phone not found
+		if (!phone) return
 
 		try {
-			clearError()
 			await sendOtp({ phone, purpose: "signup" })
 			// Navigate to OTP screen with signup purpose and data
 			router.push({
@@ -201,6 +193,11 @@ export default function SignupScreen() {
 							modalTitle="Select your birth year"
 							itemAlignment="center"
 						/>
+						{form.errors.birthYear && (
+							<Text variant="error" className="mt-1 text-sm">
+								{form.errors.birthYear}
+							</Text>
+						)}
 						<Text variant="secondary" className="mt-2 text-sm">
 							You must be at least 13 years old
 						</Text>
@@ -250,6 +247,11 @@ export default function SignupScreen() {
 								</View>
 							))}
 						</View>
+						{form.errors.gender && (
+							<Text variant="error" className="mt-1 text-sm">
+								{form.errors.gender}
+							</Text>
+						)}
 						<Text variant="secondary" className="mt-2 text-sm">
 							This helps us personalize your experience
 						</Text>

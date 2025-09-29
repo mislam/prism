@@ -1,8 +1,9 @@
 import React, { useState } from "react"
 
 import { api, useAuthStore } from "@lalbag/auth/expo"
-import { shopSchema, useForm } from "@lalbag/types"
+import { shopSchema } from "@lalbag/schemas"
 import { Alert, Button, DistrictPicker, Text, TextInput } from "@lalbag/ui/expo"
+import { useForm } from "@lalbag/utils/expo"
 import { KeyboardAwareScrollView } from "react-native-keyboard-controller"
 import { useSafeAreaInsets } from "react-native-safe-area-context"
 
@@ -22,7 +23,7 @@ export default function ShopSetupScreen() {
 		if (!form.validate()) {
 			Alert.toast({
 				variant: "error",
-				message: "Please check the form fields",
+				message: "Some information needs your attention. Please review and try again.",
 			})
 			return
 		}
@@ -95,7 +96,14 @@ export default function ShopSetupScreen() {
 							placeholder="Tell customers about your shop..."
 							value={form.data.description}
 							onChangeText={(value) => form.set("description", value)}
+							onBlur={() => form.validate("description")}
+							variant={form.errors.description ? "error" : undefined}
 						/>
+						{form.errors.description && (
+							<Text variant="error" className="mt-1 text-sm">
+								{form.errors.description}
+							</Text>
+						)}
 					</View>
 
 					<View>

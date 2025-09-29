@@ -15,6 +15,7 @@
 	},
 	"dependencies": {
 		"@lalbag/auth/expo": "workspace:*",
+		"@lalbag/schemas": "workspace:*",
 		"@lalbag/types": "workspace:*",
 		"@lalbag/ui/expo": "workspace:*",
 		"@lalbag/utils/expo": "workspace:*",

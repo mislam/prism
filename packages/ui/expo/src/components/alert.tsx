@@ -41,7 +41,7 @@ export const showToast = (props: {
 		variant: props.variant || "info",
 		title: props.title,
 		message: props.message,
-		showIcon: props.showIcon || false,
+		showIcon: props.showIcon !== false,
 		dismiss: props.dismiss || "auto",
 	}
 	setToastState?.(toastState)
@@ -74,7 +74,7 @@ const AlertComponent = memo(
 				mode = "inline",
 				title,
 				message,
-				showIcon = false,
+				showIcon = true,
 				dismiss = "auto",
 				className = "",
 				...props

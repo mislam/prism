@@ -1,8 +1,9 @@
 import React, { useEffect, useRef } from "react"
 
 import { sendOtp, useAuthStore } from "@lalbag/auth/expo"
-import { otpRequestSchema, useForm } from "@lalbag/types"
+import { otpRequestSchema } from "@lalbag/schemas"
 import { Button, Svg, Text, TextInput } from "@lalbag/ui/expo"
+import { useForm } from "@lalbag/utils/expo"
 import { KeyboardAwareScrollView } from "react-native-keyboard-controller"
 import { useSafeAreaInsets } from "react-native-safe-area-context"
 
@@ -12,7 +13,7 @@ import { router } from "expo-router"
 import * as WebBrowser from "expo-web-browser"
 
 export default function LoginScreen() {
-	const { isLoading, clearError } = useAuthStore()
+	const { isLoading } = useAuthStore()
 	const insets = useSafeAreaInsets()
 	const phoneInputRef = useRef<any>(null)
 
@@ -34,29 +35,23 @@ export default function LoginScreen() {
 	const PRIVACY_URL = "https://www.lalbag.com/privacy"
 
 	const handleSendOtp = async () => {
-		// Validate phone field first
-		if (!form.validate("phone")) {
-			return // Don't proceed if validation fails
-		}
+		// Abort if validation fails
+		if (!form.validate("phone")) return
 
 		try {
-			clearError()
-			const { userExists } = await sendOtp({
-				phone: form.data.phone.trim(),
-				purpose: "login",
-			})
+			const { userExists } = await sendOtp(form.data)
 
 			if (userExists) {
 				// User exists, go to OTP screen
 				router.push({
 					pathname: "/(auth)/otp",
-					params: { phone: form.data.phone.trim(), purpose: "login" },
+					params: { phone: form.data.phone, purpose: "login" },
 				})
 			} else {
 				// User doesn't exist, go to signup
 				router.push({
 					pathname: "/(auth)/signup",
-					params: { phone: form.data.phone.trim() },
+					params: { phone: form.data.phone },
 				})
 			}
 		} catch {
@@ -113,7 +108,10 @@ export default function LoginScreen() {
 
 				<View className="flex-1 justify-end gap-6">
 					{/* Continue Button */}
-					<Button onPress={handleSendOtp} disabled={isLoading || !form.data.phone.trim()}>
+					<Button
+						onPress={handleSendOtp}
+						disabled={isLoading || form.data.phone.trim().length !== 11}
+					>
 						{isLoading ? "Please wait..." : "Continue"}
 					</Button>
 

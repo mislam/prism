@@ -34,6 +34,7 @@ export const Icon = memo(
 	forwardRef<ComponentRef<typeof Ionicons>, IconProps>(
 		({ name, size = 24, variant = "default", color, lightColor, darkColor, ...props }, ref) => {
 			const colorScheme = useColorScheme()
+			const isDark = colorScheme === "dark"
 
 			// Memoized color resolution for optimal performance
 			const resolvedColor = useMemo(() => {
@@ -44,13 +45,13 @@ export const Icon = memo(
 
 				// Priority 2: Custom light/dark colors
 				if (lightColor && darkColor) {
-					return colorScheme === "dark" ? darkColor : lightColor
+					return isDark ? darkColor : lightColor
 				}
 
 				// Priority 3: Theme variant (fallback when no custom colors)
 				const themeColors = iconVariants[variant]
-				return colorScheme === "dark" ? themeColors.dark : themeColors.light
-			}, [color, lightColor, darkColor, variant, colorScheme])
+				return isDark ? themeColors.dark : themeColors.light
+			}, [color, lightColor, darkColor, variant, isDark])
 
 			return <Ionicons ref={ref} name={name} size={size} color={resolvedColor} {...props} />
 		},

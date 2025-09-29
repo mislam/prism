@@ -38,7 +38,7 @@ const theme = {
 		},
 	},
 	textInput: {
-		base: "h-12 px-3 text-base leading-tight rounded-lg border bg-white dark:bg-slate-900 placeholder:text-slate-400 dark:placeholder:text-slate-500",
+		base: "py-[13px] px-3 text-base leading-5 rounded-lg border bg-white dark:bg-slate-900 placeholder:text-slate-400 dark:placeholder:text-slate-500",
 		variants: {
 			default: "border-slate-400 dark:border-slate-500 text-slate-800 dark:text-slate-200",
 			error: "border-red-600 dark:border-red-500 text-red-600 dark:text-red-500",

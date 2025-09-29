@@ -62,7 +62,6 @@ export default function OtpScreen() {
 				})
 				Alert.toast({
 					variant: "success",
-					showIcon: true,
 					message: "Phone verified. Welcome aboard!",
 				})
 				router.replace("/")

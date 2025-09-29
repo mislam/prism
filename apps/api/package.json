@@ -15,6 +15,7 @@
 	},
 	"dependencies": {
 		"@hono/zod-validator": "^0.7.2",
+		"@lalbag/schemas": "workspace:*",
 		"@lalbag/types": "workspace:*",
 		"@neondatabase/serverless": "^1.0.1",
 		"@paralleldrive/cuid2": "^2.2.2",

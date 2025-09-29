@@ -1,8 +1,7 @@
+import { type LogoutRequest, type RefreshTokensRequest } from "@lalbag/schemas"
 import {
 	type ErrorResponse,
 	type JwtPayload,
-	type LogoutRequest,
-	type RefreshTokensRequest,
 	type TokenResponse,
 	UNKNOWN_ERROR,
 } from "@lalbag/types"
