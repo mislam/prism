@@ -1047,7 +1047,9 @@ export const DistrictPicker: React.FC<DistrictPickerProps> = memo(
 			<View className={`gap-6 ${className}`}>
 				{/* District Picker */}
 				<View>
-					<Text className="mb-1 font-medium">District (জেলা)</Text>
+					<Text variant="secondary" className="mb-1 text-sm font-medium">
+						District
+					</Text>
 					<Picker
 						items={districtItems}
 						selectedValue={selectedDistrict || ""}
@@ -1065,7 +1067,9 @@ export const DistrictPicker: React.FC<DistrictPickerProps> = memo(
 
 				{/* Thana Picker */}
 				<View>
-					<Text className="mb-1 font-medium">Thana (থানা)</Text>
+					<Text variant="secondary" className="mb-1 text-sm font-medium">
+						Thana / Upazila
+					</Text>
 					<Picker
 						items={thanaItems}
 						selectedValue={selectedThana || ""}

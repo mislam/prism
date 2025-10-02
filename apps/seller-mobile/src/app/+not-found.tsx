@@ -28,7 +28,7 @@ export default function NotFoundScreen() {
 		<View className="flex-1 justify-center gap-8 bg-white px-4 dark:bg-slate-900">
 			{/* Message */}
 			<View>
-				<Text className="mb-2 text-center text-3xl font-bold text-gray-900">Not Found</Text>
+				<Text className="mb-2 text-center text-3xl font-bold">Not Found</Text>
 				<Text className="text-center">
 					What you&apos;re looking for isn&apos;t here or has moved. Go back or explore the app to
 					find what you need.

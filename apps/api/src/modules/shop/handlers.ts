@@ -13,7 +13,6 @@ import { validate } from "@/utils/validation"
 
 // Create a new shop for the authenticated user
 const createShop: Handler<typeof shopSchema> = async (c) => {
-	console.log("validated", c.get("validated"))
 	const userId = c.get("user").id
 	const { name, description, district, thana, address, phone } = c.get("validated")
 	const db = getDb(c)
@@ -28,7 +27,7 @@ const createShop: Handler<typeof shopSchema> = async (c) => {
 	const [newShop] = await db
 		.insert(shops)
 		.values({
-			sellerId: userId,
+			sellerId: userId, // Link to user
 			name,
 			description: description || null,
 			district,

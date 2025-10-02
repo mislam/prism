@@ -5,7 +5,6 @@ import {
 	index,
 	integer,
 	jsonb,
-	numeric,
 	pgEnum,
 	pgTable,
 	text,
@@ -94,13 +93,13 @@ export const shops = pgTable(
 			.references(() => users.id, { onDelete: "cascade" })
 			.unique()
 			.notNull(),
-		name: text("name").notNull(), // Shop name, e.g., "Dhaka Crafts"
-		description: text("description"), // Short bio
-		district: text("district").notNull(), // Full text, e.g., "Dhaka"
-		thana: text("thana").notNull(), // Full text, e.g., "Gulshan"
-		address: text("address").notNull(), // Street, etc.
+		name: text("name").notNull(),
+		description: text("description"),
+		district: text("district").notNull(),
+		thana: text("thana").notNull(),
+		address: text("address").notNull(),
 		phone: text("phone").notNull(), // Contact for COD
-		logo: text("logo"), // Optional logo (upload later)
+		logo: text("logo"), // Optional logo
 		isActive: boolean("is_active").default(false).notNull(), // For moderation
 		createdAt: timestamp("created_at").defaultNow().notNull(),
 		updatedAt: timestamp("updated_at").defaultNow().notNull(),
@@ -123,8 +122,8 @@ export const products = pgTable(
 			.notNull(),
 		name: text("name").notNull(),
 		description: text("description").notNull(),
-		price: numeric("price", { precision: 10, scale: 2 }).notNull(), // BDT, e.g., "500.00"
-		category: text("category").notNull(), // Simple text or enum (e.g., "Clothing")
+		price: integer("price").notNull(),
+		category: text("category").notNull(),
 		images: text("images")
 			.array()
 			.default(sql`'{}'::text[]`)
@@ -133,12 +132,15 @@ export const products = pgTable(
 		isActive: boolean("is_active").default(false).notNull(),
 		createdAt: timestamp("created_at").defaultNow().notNull(),
 		updatedAt: timestamp("updated_at").defaultNow().notNull(),
+		deletedAt: timestamp("deleted_at"), // Soft delete timestamp (null = not deleted)
 	},
 	(table) => [
 		// Index for shop lookups
 		index("products_shop_id_idx").on(table.shopId),
 		// Index for searching by name
 		index("products_name_idx").on(table.name),
+		// Index for soft delete filtering
+		index("products_deleted_at_idx").on(table.deletedAt),
 	],
 )
 

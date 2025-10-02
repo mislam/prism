@@ -1,4 +1,5 @@
 import { colors, Svg } from "@lalbag/ui/expo"
+import { PlatformPressable } from "@react-navigation/elements"
 
 import { useColorScheme } from "react-native"
 
@@ -20,6 +21,7 @@ export default function TabsLayout() {
 					shadowOpacity: 0, // remove shadow on iOS
 					paddingTop: 4,
 				},
+				tabBarButton: ({ ...props }) => <PlatformPressable {...props} pressColor="transparent" />, // Hides ripple on Android
 				tabBarActiveTintColor: isDark ? colors.slate[200] : colors.slate[800],
 				tabBarInactiveTintColor: isDark ? colors.slate[200] : colors.slate[800],
 				tabBarIconStyle: {

@@ -3,9 +3,9 @@ import React, { useEffect, useRef, useState } from "react"
 import { sendOtp, useAuthStore } from "@lalbag/auth/expo"
 import { signupSchema } from "@lalbag/schemas"
 import {
+	BackButton,
 	Button,
 	colors,
-	Icon,
 	Picker,
 	type PickerItem,
 	type PickerRef,
@@ -175,7 +175,7 @@ export default function SignupScreen() {
 							</Text>
 						)}
 						<Text variant="secondary" className="mt-2 text-sm">
-							Please enter your full name in English letters only
+							Please enter your full name in English or বাংলা
 						</Text>
 					</View>
 				)
@@ -274,20 +274,7 @@ export default function SignupScreen() {
 				className="flex-1 px-4"
 				style={{ paddingTop: insets.top || 20, paddingBottom: insets.bottom || 20 }}
 			>
-				{/* Back button */}
-				<TouchableOpacity
-					onPress={handleBack}
-					className="-ml-1.5 mb-4 h-12 flex-row items-center self-start"
-					activeOpacity={0.8}
-				>
-					<Icon
-						name="chevron-back"
-						size={24}
-						lightColor={colors.slate[800]}
-						darkColor={colors.slate[200]}
-					/>
-					<Text className="ml-1 text-slate-800 dark:text-slate-200">Back</Text>
-				</TouchableOpacity>
+				<BackButton onPress={handleBack} className="mb-4 self-start" />
 
 				<View className="mb-8">
 					<Text className="mb-2 text-3xl font-semibold">Create your account</Text>

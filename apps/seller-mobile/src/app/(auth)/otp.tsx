@@ -1,11 +1,11 @@
 import React, { useEffect, useRef, useState } from "react"
 
 import { logIn, sendOtp, signUp, useAuthStore } from "@lalbag/auth/expo"
-import { Alert, Button, colors, Icon, OtpInput, Text } from "@lalbag/ui/expo"
+import { Alert, BackButton, Button, OtpInput, Text } from "@lalbag/ui/expo"
 import { KeyboardAwareScrollView } from "react-native-keyboard-controller"
 import { useSafeAreaInsets } from "react-native-safe-area-context"
 
-import { TouchableOpacity, View } from "react-native"
+import { View } from "react-native"
 
 import { router, useLocalSearchParams } from "expo-router"
 
@@ -116,20 +116,7 @@ export default function OtpScreen() {
 				className="flex-1 px-4"
 				style={{ paddingTop: insets.top || 20, paddingBottom: insets.bottom || 20 }}
 			>
-				{/* Back button */}
-				<TouchableOpacity
-					onPress={handleBack}
-					className="-ml-1.5 mb-4 h-12 flex-row items-center self-start"
-					activeOpacity={0.8}
-				>
-					<Icon
-						name="chevron-back"
-						size={24}
-						lightColor={colors.slate[800]}
-						darkColor={colors.slate[200]}
-					/>
-					<Text className="ml-1 text-slate-800 dark:text-slate-200">Back</Text>
-				</TouchableOpacity>
+				<BackButton onPress={handleBack} className="mb-4 self-start" />
 
 				<View className="mb-8">
 					<Text className="mb-2 text-3xl font-semibold">Verify your phone</Text>

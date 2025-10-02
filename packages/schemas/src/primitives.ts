@@ -17,9 +17,14 @@ export const otp = z
 export const userName = z
 	.string()
 	.nonempty("Name is required")
-	.max(30, "Name is too long")
-	.regex(/^[a-zA-Z\s]+$/, "Name contains invalid characters")
+	.min(2, "Name is too short")
+	.max(50, "Name is too long (max 50 characters)")
+	.regex(/^[\p{L}\p{M}\s]+$/u, "Name contains invalid characters")
 	.transform((val) => val.trim())
+	.refine(
+		(val) => val.split(/\s+/).length >= 2,
+		`Please enter your full name with at least two words.\nExample: "Fahim Ahmed" or "ফাহিম আহমেদ"`,
+	)
 
 export const gender = z.enum(["male", "female"], "Gender is required")
 
@@ -52,32 +57,37 @@ export const otpRequestPurpose = z.enum(["login", "signup"])
 export const district = z
 	.string()
 	.nonempty("District is required")
+	.min(2, "District name is too short")
 	.max(30, "District name is too long")
 	.transform((val) => val.trim())
 
 export const thana = z
 	.string()
 	.nonempty("Thana is required")
+	.min(2, "Thana name is too short")
 	.max(30, "Thana name is too long")
 	.transform((val) => val.trim())
 
 export const address = z
 	.string()
 	.nonempty("Address is required")
-	.max(200, "Address is too long")
+	.min(10, "Address is too short")
+	.max(200, "Address is too long (max 200 characters)")
 	.transform((val) => val.trim())
 
 // Shop-specific primitives
 export const shopName = z
 	.string()
 	.nonempty("Name is required")
-	.max(50, "Shop name is too long")
+	.min(3, "Name is too short")
+	.max(60, "Name is too long (max 60 characters)")
 	.transform((val) => val.trim())
 
 export const shopDescription = z
 	.string()
 	.nonempty("Description is required")
-	.max(200, "Description is too long")
+	.min(20, "Description is too short")
+	.max(500, "Description is too long (max 500 characters)")
 	.transform((val) => val.trim())
 
 // Export types for use in other files

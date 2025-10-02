@@ -4,6 +4,7 @@ import { api, useAuthStore } from "@lalbag/auth/expo"
 import { shopSchema } from "@lalbag/schemas"
 import { Alert, Button, DistrictPicker, Text, TextInput } from "@lalbag/ui/expo"
 import { useForm } from "@lalbag/utils/expo"
+import { capitalizeWords } from "@lalbag/utils/shared"
 import { KeyboardAwareScrollView } from "react-native-keyboard-controller"
 import { useSafeAreaInsets } from "react-native-safe-area-context"
 
@@ -55,114 +56,126 @@ export default function ShopSetupScreen() {
 	}
 
 	return (
-		<KeyboardAwareScrollView
-			contentContainerStyle={{ flexGrow: 1 }}
-			keyboardShouldPersistTaps="handled"
-			className="bg-white dark:bg-slate-900"
-		>
+		<View className="flex-1 bg-white dark:bg-slate-900">
+			{/* Fixed Header */}
 			<View
-				className="flex-1 px-4"
-				style={{ paddingTop: insets.top || 20, paddingBottom: insets.bottom || 20 }}
+				className="border-b border-slate-100 p-4 dark:border-slate-800"
+				style={{ paddingTop: insets.top || 20 }}
 			>
-				{/* Title */}
-				<View className="mb-8 mt-4 items-center">
-					<Text className="mb-2 text-2xl font-bold">Shop information</Text>
-					<Text variant="secondary">
-						Provide basic information about your shop to start selling on Lalbag Marketplace.
+				<View className="items-center">
+					<Text className="text-xl font-semibold">Shop information</Text>
+					<Text variant="secondary" className="mt-1 text-sm">
+						Provide basic information about your business
 					</Text>
 				</View>
-
-				<View className="gap-6">
-					<View>
-						<Text className="mb-1 font-medium">Shop name</Text>
-						<TextInput
-							autoFocus
-							placeholder="e.g., Dhaka Crafts"
-							value={form.data.name}
-							onChangeText={(value) => form.set("name", value)}
-							onBlur={() => form.validate("name")}
-							variant={form.errors.name ? "error" : undefined}
-						/>
-						{form.errors.name && (
-							<Text variant="error" className="mt-1 text-sm">
-								{form.errors.name}
-							</Text>
-						)}
-					</View>
-
-					<View>
-						<Text className="mb-1 font-medium">Description (optional)</Text>
-						<TextInput
-							placeholder="Tell customers about your shop..."
-							value={form.data.description}
-							onChangeText={(value) => form.set("description", value)}
-							onBlur={() => form.validate("description")}
-							variant={form.errors.description ? "error" : undefined}
-						/>
-						{form.errors.description && (
-							<Text variant="error" className="mt-1 text-sm">
-								{form.errors.description}
-							</Text>
-						)}
-					</View>
-
-					<View>
-						<DistrictPicker
-							selectedDistrict={form.data.district}
-							selectedThana={form.data.thana}
-							onDistrictChange={(value) => {
-								form.set("district", value)
-							}}
-							onThanaChange={(value) => {
-								form.set("thana", value)
-							}}
-							districtError={form.errors.district}
-							thanaError={form.errors.thana}
-						/>
-					</View>
-
-					<View>
-						<Text className="mb-1 font-medium">Address</Text>
-						<TextInput
-							placeholder="Street address, building, etc."
-							value={form.data.address}
-							onChangeText={(value) => form.set("address", value)}
-							onBlur={() => form.validate("address")}
-							variant={form.errors.address ? "error" : undefined}
-						/>
-						{form.errors.address && (
-							<Text variant="error" className="mt-1 text-sm">
-								{form.errors.address}
-							</Text>
-						)}
-					</View>
-
-					<View>
-						<Text className="mb-1 font-medium">Contact Phone</Text>
-						<TextInput
-							placeholder="e.g., 01712345678"
-							value={form.data.phone}
-							onChangeText={(value) => form.set("phone", value)}
-							onBlur={() => form.validate("phone")}
-							keyboardType="number-pad"
-							maxLength={11}
-							variant={form.errors.phone ? "error" : undefined}
-						/>
-						{form.errors.phone && (
-							<Text variant="error" className="mt-1 text-sm">
-								{form.errors.phone}
-							</Text>
-						)}
-					</View>
-				</View>
-
-				{/* Submit Button */}
-				<View className="mt-8 flex-1 justify-end">
-					<Button onPress={handleSubmit} disabled={isLoading}>
-						{isLoading ? "Please wait..." : "Start Selling"}
-					</Button>
-				</View>
 			</View>
-		</KeyboardAwareScrollView>
+
+			{/* Scrollable Content */}
+			<KeyboardAwareScrollView
+				contentContainerStyle={{ flexGrow: 1 }}
+				keyboardShouldPersistTaps="handled"
+			>
+				<View className="flex-1 p-4" style={{ paddingBottom: insets.bottom || 20 }}>
+					<View className="flex-1 gap-6">
+						<View>
+							<Text variant="secondary" className="mb-1 text-sm font-medium">
+								Shop name in English or বাংলা
+							</Text>
+							<TextInput
+								autoFocus
+								placeholder="e.g., মায়াবী ফ্যাশন"
+								value={form.data.name}
+								onChangeText={(text) => form.set("name", capitalizeWords(text))}
+								onBlur={() => form.validate("name")}
+								variant={form.errors.name ? "error" : undefined}
+							/>
+							{form.errors.name && (
+								<Text variant="error" className="mt-1 text-sm">
+									{form.errors.name}
+								</Text>
+							)}
+						</View>
+
+						<View>
+							<Text variant="secondary" className="mb-1 text-sm font-medium">
+								Description (optional)
+							</Text>
+							<TextInput
+								placeholder="Tell customers about your shop..."
+								value={form.data.description}
+								onChangeText={(value) => form.set("description", value)}
+								onBlur={() => form.validate("description")}
+								variant={form.errors.description ? "error" : undefined}
+							/>
+							{form.errors.description && (
+								<Text variant="error" className="mt-1 text-sm">
+									{form.errors.description}
+								</Text>
+							)}
+						</View>
+
+						<View>
+							<DistrictPicker
+								selectedDistrict={form.data.district}
+								selectedThana={form.data.thana}
+								onDistrictChange={(value) => {
+									form.set("district", value)
+								}}
+								onThanaChange={(value) => {
+									form.set("thana", value)
+								}}
+								districtError={form.errors.district}
+								thanaError={form.errors.thana}
+							/>
+						</View>
+
+						<View>
+							<Text variant="secondary" className="mb-1 text-sm font-medium">
+								Address
+							</Text>
+							<TextInput
+								placeholder="Street address, building, etc."
+								value={form.data.address}
+								onChangeText={(value) => form.set("address", value)}
+								onBlur={() => form.validate("address")}
+								variant={form.errors.address ? "error" : undefined}
+							/>
+							{form.errors.address && (
+								<Text variant="error" className="mt-1 text-sm">
+									{form.errors.address}
+								</Text>
+							)}
+						</View>
+
+						<View>
+							<Text variant="secondary" className="mb-1 text-sm font-medium">
+								Contact Phone
+							</Text>
+							<TextInput
+								placeholder="e.g., 01712345678"
+								value={form.data.phone}
+								onChangeText={(value) => form.set("phone", value)}
+								onBlur={() => form.validate("phone")}
+								keyboardType="number-pad"
+								maxLength={11}
+								variant={form.errors.phone ? "error" : undefined}
+							/>
+							{form.errors.phone && (
+								<Text variant="error" className="mt-1 text-sm">
+									{form.errors.phone}
+								</Text>
+							)}
+						</View>
+					</View>
+
+					{/* Submit Button */}
+					<View className="my-8 flex-1 justify-end">
+						<Button onPress={handleSubmit} disabled={isLoading}>
+							{isLoading ? "Please wait..." : "Start Selling"}
+						</Button>
+					</View>
+				</View>
+			</KeyboardAwareScrollView>
+		</View>
 	)
 }
