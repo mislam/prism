@@ -118,6 +118,11 @@ const theme = {
 			itemSelected: "bg-indigo-200/50 dark:bg-indigo-900/50",
 		},
 	},
+	toggle: {
+		on: "bg-indigo-500",
+		off: "bg-slate-300 dark:bg-slate-600",
+		disabled: "bg-slate-300 dark:bg-slate-700",
+	},
 }
 
 export const textBase = theme.text.base
@@ -150,3 +155,5 @@ export const pickerBase = theme.picker.base
 export const pickerVariants = theme.picker.variants
 export const pickerModal = theme.picker.modal
 export type PickerVariant = keyof typeof pickerVariants
+
+export const toggleStyles = theme.toggle

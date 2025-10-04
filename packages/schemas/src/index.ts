@@ -1,16 +1,7 @@
-// Domain-specific schemas
-export * from "./auth"
-export * from "./shop"
+// Base validation schemas and types (used across all domains)
+export * from "./primitives"
 
-// Re-export commonly used types for convenience
-export type { DeviceInfo, Gender, OtpRequestPurpose } from "./primitives"
-
-export type {
-	OtpRequest,
-	SignupRequest,
-	LoginRequest,
-	RefreshTokensRequest,
-	LogoutRequest,
-} from "./auth"
-
-export type { ShopRequest } from "./shop"
+// Domain-specific schemas and types
+export * from "./auth" // Authentication & user management
+export * from "./shop" // Shop/seller management
+export * from "./product" // Product catalog management

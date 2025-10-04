@@ -1,3 +1,4 @@
+import { PRODUCT_STATUSES } from "@lalbag/schemas"
 import { createId } from "@paralleldrive/cuid2"
 import { sql } from "drizzle-orm"
 import {
@@ -15,6 +16,7 @@ import type { InferInsertModel, InferSelectModel } from "drizzle-orm"
 
 // Enums
 export const genderEnum = pgEnum("gender", ["male", "female"])
+export const productStatusEnum = pgEnum("product_status", PRODUCT_STATUSES)
 
 // Authentication Table (Core auth data)
 export const auth = pgTable("auth", {
@@ -129,7 +131,7 @@ export const products = pgTable(
 			.default(sql`'{}'::text[]`)
 			.notNull(), // Array of images (default: empty array)
 		stock: integer("stock").default(0).notNull(), // Stock quantity
-		isActive: boolean("is_active").default(false).notNull(),
+		status: productStatusEnum("status").default("draft").notNull(), // Product moderation status
 		createdAt: timestamp("created_at").defaultNow().notNull(),
 		updatedAt: timestamp("updated_at").defaultNow().notNull(),
 		deletedAt: timestamp("deleted_at"), // Soft delete timestamp (null = not deleted)
@@ -139,6 +141,8 @@ export const products = pgTable(
 		index("products_shop_id_idx").on(table.shopId),
 		// Index for searching by name
 		index("products_name_idx").on(table.name),
+		// Index for status filtering (moderation queries)
+		index("products_status_idx").on(table.status),
 		// Index for soft delete filtering
 		index("products_deleted_at_idx").on(table.deletedAt),
 	],

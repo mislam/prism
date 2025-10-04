@@ -1,14 +1,24 @@
 import React from "react"
 
-import { Text } from "@lalbag/ui/expo"
+import { logOut } from "@lalbag/auth/expo"
+import { Button, Text } from "@lalbag/ui/expo"
 
 import { View } from "react-native"
 
 export default function SettingsScreen() {
+	const handleLogout = async () => {
+		await logOut()
+	}
+
 	return (
 		<View className="flex-1 items-center justify-center bg-white px-4 dark:bg-slate-900">
-			<Text className="mb-4 text-2xl font-bold text-gray-900">Settings</Text>
-			<Text className="text-center text-gray-600">Manage your shop settings here</Text>
+			<View className="mb-6 items-center">
+				<Text className="mb-4 text-2xl font-bold text-gray-900">Settings</Text>
+				<Text className="text-gray-600">Manage your shop settings here</Text>
+			</View>
+			<Button variant="danger" onPress={handleLogout}>
+				Log out
+			</Button>
 		</View>
 	)
 }

@@ -1,43 +1,12 @@
-import React, { useEffect, useState } from "react"
-
-import { api, logOut } from "@lalbag/auth/expo"
-import { Button, Text } from "@lalbag/ui/expo"
+import { Text } from "@lalbag/ui/expo"
 
 import { View } from "react-native"
 
 export default function HomeScreen() {
-	const [healthStatus, setHealthStatus] = useState<string>("Loading...")
-
-	useEffect(() => {
-		checkHealth()
-	}, [])
-
-	const checkHealth = async () => {
-		try {
-			const response = await api.get("/health")
-			setHealthStatus(`✅ ${response.data.status}`)
-		} catch (error: any) {
-			setHealthStatus(`❌ ${error.response?.error}`)
-		}
-	}
-
-	const handleLogout = async () => {
-		await logOut()
-	}
-
 	return (
 		<View className="flex-1 items-center justify-center bg-white px-4 dark:bg-slate-900">
-			<Text className="mb-4 text-2xl font-bold text-gray-900">Welcome to Lalbag</Text>
-			<Text className="mb-8 text-center">You are successfully authenticated!</Text>
-
-			<View className="mb-6 items-center">
-				<Text className="mb-2 text-sm font-medium text-gray-700">API Health Status:</Text>
-				<Text className="text-sm">{healthStatus}</Text>
-			</View>
-
-			<Button variant="danger" onPress={handleLogout}>
-				Logout
-			</Button>
+			<Text className="mb-4 text-2xl font-bold text-gray-900">Home</Text>
+			<Text className="text-center text-gray-600">Dashboard will be here inshaAllah!</Text>
 		</View>
 	)
 }

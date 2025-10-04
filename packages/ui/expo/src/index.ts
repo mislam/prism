@@ -9,6 +9,7 @@ export { Picker, type PickerRef, type PickerItem } from "./components/picker"
 export { Svg, registerSvgAssets, getRegisteredSvgNames, type SvgName } from "./components/svg"
 export { Text } from "./components/text"
 export { TextInput } from "./components/text-input"
+export { Toggle } from "./components/toggle"
 
 // Styles and Theme
 export * from "./theme"

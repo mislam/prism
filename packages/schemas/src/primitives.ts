@@ -90,6 +90,53 @@ export const shopDescription = z
 	.max(500, "Description is too long (max 500 characters)")
 	.transform((val) => val.trim())
 
+// Product-specific primitives
+export const productName = z
+	.string()
+	.nonempty("Name is required")
+	.min(5, "Name is too short")
+	.max(120, "Name is too long (max 120 characters)")
+	.transform((val) => val.trim())
+
+export const productDescription = z
+	.string()
+	.nonempty("Product description is required")
+	.min(30, "Description is too short")
+	.max(1000, "Description is too long (max 1000 characters)")
+	.transform((val) => val.trim())
+
+export const price = z
+	.number("Price is required")
+	.int("Price must be a whole number (Taka only)")
+	.min(1, "Price must be at least 1 taka")
+	.max(1000000, "Price cannot exceed 10,00,000 taka")
+
+export const stock = z
+	.number("Stock is required")
+	.int("Stock must be a whole number")
+	.min(0, "Stock cannot be negative")
+	.max(100000, "Stock cannot exceed 1,00,000")
+
+export const category = z
+	.string()
+	.nonempty("Category is required")
+	.min(2, "Category is too short")
+	.max(40, "Category is too long (max 40 characters)")
+	.transform((val) => val.trim())
+
+export const imageUrl = z.url("Invalid image URL").max(500, "Image URL is too long")
+
+// Product status values - single source of truth (used in db schema)
+export const PRODUCT_STATUSES = [
+	"draft",
+	"pending_review",
+	"active",
+	"rejected",
+	"inactive",
+] as const
+
+export const productStatus = z.enum(PRODUCT_STATUSES, "Invalid product status")
+
 // Export types for use in other files
 export type DeviceInfo = z.infer<typeof deviceInfo>
 export type Gender = z.infer<typeof gender>

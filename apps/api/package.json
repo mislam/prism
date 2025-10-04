@@ -17,6 +17,7 @@
 		"@hono/zod-validator": "^0.7.2",
 		"@lalbag/schemas": "workspace:*",
 		"@lalbag/types": "workspace:*",
+		"@lalbag/utils/shared": "workspace:*",
 		"@neondatabase/serverless": "^1.0.1",
 		"@paralleldrive/cuid2": "^2.2.2",
 		"drizzle-orm": "^0.44.4",
