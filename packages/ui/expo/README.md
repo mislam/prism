@@ -399,7 +399,7 @@ import { Text } from "@lalbag/ui/expo"
 
 // With variants
 <Text variant="secondary">Helper text</Text>
-<Text variant="link" onPress={() => openURL('https://example.com')}>
+<Text variant="primary" onPress={() => openURL('https://example.com')}>
   Clickable link
 </Text>
 <Text variant="error">Validation error message</Text>

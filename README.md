@@ -90,7 +90,7 @@ We use Cloudflare Tunnel to expose our local development environments over a pub
    cloudflared tunnel route dns redbag-dev www.redbag.dev
    cloudflared tunnel route dns redbag-dev seller.redbag.dev
    cloudflared tunnel route dns redbag-dev api.redbag.dev
-   cloudflared tunnel route dns redbag-dev cdn.redbag.dev
+   cloudflared tunnel route dns redbag-dev media-cdn.redbag.dev
    ```
 
 6. **Configure Tunnel Routes**
@@ -108,7 +108,7 @@ We use Cloudflare Tunnel to expose our local development environments over a pub
        service: http://localhost:5174
      - hostname: api.redbag.dev # <- Hono API (Wrangler)
        service: http://localhost:8787
-     - hostname: cdn.redbag.dev # <- MinIO API
+     - hostname: media-cdn.redbag.dev # <- MinIO API
        service: http://localhost:9000
      - service: http_status:404 # <- Fallback
    ```

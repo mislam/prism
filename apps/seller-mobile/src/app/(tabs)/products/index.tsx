@@ -1,12 +1,19 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react"
 
 import { api } from "@lalbag/auth/expo"
-import { Alert, Button, Text, TextInput } from "@lalbag/ui/expo"
+import { Alert, Button, colors, Icon, Text, TextInput } from "@lalbag/ui/expo"
 import { formatNumber } from "@lalbag/utils/shared"
 import { debounce } from "lodash"
 import { useSafeAreaInsets } from "react-native-safe-area-context"
 
-import { ActivityIndicator, FlatList, Image, Pressable, RefreshControl, View } from "react-native"
+import {
+	ActivityIndicator,
+	FlatList,
+	Image,
+	RefreshControl,
+	TouchableOpacity,
+	View,
+} from "react-native"
 
 import { router } from "expo-router"
 
@@ -155,9 +162,10 @@ export default function ProductsScreen() {
 	}, [])
 
 	const renderProduct = ({ item }: { item: Product }) => (
-		<Pressable
+		<TouchableOpacity
 			className="mt-px border-b border-slate-100 p-4 dark:border-slate-800"
 			onPress={() => router.push(`/(tabs)/products/${item.id}`)}
+			activeOpacity={1}
 		>
 			<View className="flex-row">
 				{/* Product Image */}
@@ -213,7 +221,7 @@ export default function ProductsScreen() {
 					</View>
 				</View>
 			</View>
-		</Pressable>
+		</TouchableOpacity>
 	)
 
 	const renderEmpty = () => (
@@ -275,12 +283,28 @@ export default function ProductsScreen() {
 		<View className="flex-1 bg-white dark:bg-slate-900">
 			{/* Fixed Header */}
 			<View
-				className="border-b border-slate-100 p-4 dark:border-slate-800"
-				style={{ paddingTop: insets.top || 20 }}
+				className="border-b border-slate-100 px-4 pb-3 dark:border-slate-800"
+				style={{ paddingTop: insets.top + 8 }}
 			>
-				<View className="flex-row items-center justify-between">
-					<Text className="text-xl font-semibold">Products</Text>
-					<Button onPress={() => router.push("/(tabs)/products/add")}>Add Product</Button>
+				<View className="flex-row items-center justify-center">
+					{/* Title */}
+					<Text className="text-lg font-semibold">Products</Text>
+					{/* Add Button */}
+					<TouchableOpacity
+						onPress={() => router.push("/(tabs)/products/add")}
+						className="absolute right-0 h-12 flex-row items-center justify-end pr-0.5"
+						activeOpacity={0.8}
+					>
+						<Icon
+							name="add"
+							size={24}
+							lightColor={colors.indigo[600]}
+							darkColor={colors.indigo[400]}
+						/>
+						<Text variant="primary" className="font-medium">
+							Add
+						</Text>
+					</TouchableOpacity>
 				</View>
 
 				{/* Search Bar */}

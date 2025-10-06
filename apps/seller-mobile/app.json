@@ -39,6 +39,13 @@
 					"imageWidth": 200,
 					"resizeMode": "contain"
 				}
+			],
+			[
+				"expo-image-picker",
+				{
+					"photosPermission": "This app needs access to your photo library to add product images for your listings. This helps customers see your products clearly.",
+					"cameraPermission": "This app needs access to your camera to take photos of your products for your listings. This helps you showcase your items to customers."
+				}
 			]
 		]
 	}

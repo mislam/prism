@@ -6,8 +6,7 @@ import { useColorScheme } from "react-native"
 import { Tabs } from "expo-router"
 
 export default function TabsLayout() {
-	const colorScheme = useColorScheme()
-	const isDark = colorScheme === "dark"
+	const isDark = useColorScheme() === "dark"
 
 	return (
 		<Tabs

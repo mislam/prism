@@ -37,14 +37,18 @@ export const showToast = (props: {
 	showIcon?: boolean
 	dismiss?: "manual" | "auto" | string | number
 }) => {
-	toastState = {
-		variant: props.variant || "info",
-		title: props.title,
-		message: props.message,
-		showIcon: props.showIcon !== false,
-		dismiss: props.dismiss || "auto",
-	}
-	setToastState?.(toastState)
+	// We use setTimeout as a workaround to avoid the toast not being shown in some cases
+	// (e.g. when the toast is shown after a navigation)
+	setTimeout(() => {
+		toastState = {
+			variant: props.variant || "info",
+			title: props.title,
+			message: props.message,
+			showIcon: props.showIcon !== false,
+			dismiss: props.dismiss || "auto",
+		}
+		setToastState?.(toastState)
+	})
 }
 
 export const hideToast = (force = false) => {

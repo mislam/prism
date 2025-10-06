@@ -119,7 +119,7 @@ export default function LoginScreen() {
 					<Text variant="secondary" className="text-center text-xs">
 						By continuing, you agree to our{" "}
 						<Text
-							variant="link"
+							variant="primary"
 							className="text-xs"
 							onPress={() => WebBrowser.openBrowserAsync(TERMS_URL)}
 						>
@@ -127,7 +127,7 @@ export default function LoginScreen() {
 						</Text>{" "}
 						and acknowledge that you have read our{" "}
 						<Text
-							variant="link"
+							variant="primary"
 							className="text-xs"
 							onPress={() => WebBrowser.openBrowserAsync(PRIVACY_URL)}
 						>

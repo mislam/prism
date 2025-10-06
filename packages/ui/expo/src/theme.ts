@@ -9,8 +9,8 @@ const theme = {
 		base: "text-base",
 		variants: {
 			default: "text-slate-800 dark:text-slate-200",
+			primary: "text-indigo-600 dark:text-indigo-500",
 			secondary: "text-slate-600 dark:text-slate-400",
-			link: "text-indigo-600 dark:text-indigo-500",
 			error: "text-red-600 dark:text-red-500",
 		},
 	},

@@ -20,14 +20,14 @@ export default function AddProductScreen() {
 		<View className="flex-1 bg-white dark:bg-slate-900">
 			{/* Fixed Header */}
 			<View
-				className="border-b border-slate-100 p-4 dark:border-slate-800"
-				style={{ paddingTop: insets.top || 20 }}
+				className="border-b border-slate-100 px-4 pb-3 dark:border-slate-800"
+				style={{ paddingTop: insets.top + 8 }}
 			>
-				{/* Header Row with Back Button and Title */}
 				<View className="flex-row items-center justify-center">
-					<BackButton onPress={handleBack} className="absolute left-0" />
 					{/* Title */}
-					<Text className="text-xl font-semibold">Add Product</Text>
+					<Text className="text-lg font-semibold">Add Product</Text>
+					{/* Back Button */}
+					<BackButton onPress={handleBack} className="absolute left-0" />
 				</View>
 			</View>
 

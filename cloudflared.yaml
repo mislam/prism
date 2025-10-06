@@ -8,6 +8,6 @@ ingress:
     service: http://localhost:5174
   - hostname: api.redbag.dev
     service: http://localhost:8787
-  - hostname: cdn.redbag.dev
+  - hostname: media-cdn.redbag.dev
     service: http://localhost:9000
   - service: http_status:404

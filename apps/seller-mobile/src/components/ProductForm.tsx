@@ -3,13 +3,14 @@ import React, { useCallback, useEffect, useState } from "react"
 import { api } from "@lalbag/auth/expo"
 import { createProductSchema } from "@lalbag/schemas"
 import { Alert, Button, Picker, Text, TextInput, Toggle } from "@lalbag/ui/expo"
-import { useForm } from "@lalbag/utils/expo"
+import { useForm, useImageUpload } from "@lalbag/utils/expo"
 import { KeyboardAwareScrollView } from "react-native-keyboard-controller"
-import { useSafeAreaInsets } from "react-native-safe-area-context"
 
-import { Alert as RNAlert, View } from "react-native"
+import { ActivityIndicator, View } from "react-native"
 
 import { router } from "expo-router"
+
+import { ImageGrid } from "./ImageGrid"
 
 // Shared categories
 export const CATEGORIES = [
@@ -44,7 +45,6 @@ interface ProductFormProps {
 }
 
 export default function ProductForm({ mode, productId }: ProductFormProps) {
-	const insets = useSafeAreaInsets()
 	const [product, setProduct] = useState<Product | null>(null)
 	const [loading, setLoading] = useState(mode === "edit")
 	const [isSaving, setIsSaving] = useState(false)
@@ -57,6 +57,39 @@ export default function ProductForm({ mode, productId }: ProductFormProps) {
 		category: "",
 		stock: 0,
 		images: [],
+	})
+
+	// Memoized callbacks for image upload hook
+	const handleImagesChange = useCallback(
+		(images: string[]) => {
+			form.set("images", images)
+		},
+		[form],
+	)
+
+	// Memoized callback for image error handling
+	const handleImageError = useCallback((message: string) => {
+		Alert.toast({ variant: "error", message })
+	}, [])
+
+	// Image upload hook
+	const {
+		images,
+		pickImage,
+		removeImage,
+		maxImages,
+		isPicking,
+		isUploading,
+		uploadAndGetUrls,
+		hasUnsavedChanges,
+		isImageUploading,
+		isImageUploaded,
+	} = useImageUpload({
+		images: form.data.images || [],
+		onImagesChange: handleImagesChange,
+		maxImages: 5,
+		onError: handleImageError,
+		api: api,
 	})
 
 	// Load product data for edit mode
@@ -85,9 +118,9 @@ export default function ProductForm({ mode, productId }: ProductFormProps) {
 		}
 	}, [mode, productId, loadProduct])
 
-	// Populate form when product data is loaded
+	// Populate form when product data is initially loaded in edit mode
 	useEffect(() => {
-		if (product && mode === "edit") {
+		if (product?.id && mode === "edit") {
 			// Set each field individually
 			form.set("name", product.name)
 			form.set("description", product.description)
@@ -97,7 +130,7 @@ export default function ProductForm({ mode, productId }: ProductFormProps) {
 			form.set("images", product.images || [])
 		}
 		// eslint-disable-next-line react-hooks/exhaustive-deps
-	}, [product, mode]) // Intentionally excluding 'form' to prevent infinite re-renders
+	}, [product?.id, mode]) // 'form' is excluded from dependencies to prevent infinite re-renders
 
 	const handleSubmit = async () => {
 		// Validate form
@@ -111,156 +144,59 @@ export default function ProductForm({ mode, productId }: ProductFormProps) {
 
 		setIsSaving(true)
 		try {
+			// Upload pending images and get all URLs (existing + newly uploaded)
+			const uploadedUrls = await uploadAndGetUrls()
+
 			if (mode === "create") {
-				// Create product
-				await api.post("~/products", form.data)
+				// Create product with only uploaded URLs
+				const productData = {
+					...form.data,
+					images: uploadedUrls,
+				}
+				await api.post("~/products", productData)
 				Alert.toast({
 					variant: "success",
-					message: "Product saved as draft!",
+					message: "Product created successfully",
 				})
 				router.replace("/(tabs)/products")
 			} else {
-				// Update product
-				const updateData: any = { ...form.data }
+				// Update product with only uploaded URLs
+				const updateData: any = {
+					...form.data,
+					images: uploadedUrls,
+				}
 				// Include status if product exists
 				if (product?.status) {
 					updateData.status = product.status
 				}
 
+				// Update product
 				await api.put(`~/products/${productId}`, updateData)
+
 				Alert.toast({
 					variant: "success",
-					message: "Changes saved!",
+					message: "Product updated successfully",
 				})
+
+				// Navigate to products screen
 				router.replace("/(tabs)/products")
 			}
 		} catch (error: any) {
 			Alert.toast({
 				variant: "error",
-				message: error.response?.data?.error || "Failed to save changes",
+				message: error?.response?.data?.error || "Failed to save product",
 			})
 		} finally {
 			setIsSaving(false)
 		}
 	}
 
-	const handleDelete = async () => {
-		if (!productId || !product) return
-
-		// Show confirmation dialog
-		RNAlert.alert(
-			"Delete Product",
-			`Are you sure you want to delete this product? This action cannot be undone.`,
-			[
-				{
-					text: "Cancel",
-					style: "cancel",
-				},
-				{
-					text: "Delete",
-					style: "destructive",
-					onPress: async () => {
-						try {
-							await api.delete(`~/products/${productId}`)
-							router.replace("/(tabs)/products")
-						} catch (error: any) {
-							Alert.toast({
-								variant: "error",
-								message: error.response?.data?.error || "Failed to delete product",
-							})
-						}
-					},
-				},
-			],
-		)
-	}
-
-	const handleSubmitForReview = async () => {
-		// Validate form first
-		if (!form.validate()) {
-			Alert.toast({
-				variant: "error",
-				message: "Please fix the errors and try again.",
-			})
-			return
-		}
-
-		// Show confirmation dialog
-		RNAlert.alert("Submit for Review", `Are you sure you want to submit this product for review?`, [
-			{
-				text: "Cancel",
-				style: "cancel",
-			},
-			{
-				text: "Submit",
-				onPress: async () => {
-					try {
-						if (mode === "create") {
-							// Create product and submit for review
-							const response = await api.post("~/products", form.data)
-							const newProduct = response.data.product
-							await api.post(`~/products/${newProduct.id}/submit-review`)
-
-							Alert.toast({
-								variant: "success",
-								message: "Product created and submitted for review!",
-							})
-							router.replace("/(tabs)/products")
-						} else {
-							// Edit mode - save changes and submit for review
-							if (!productId || !product) return
-
-							const updateData: any = { ...form.data }
-							updateData.status = product.status
-
-							await api.put(`~/products/${productId}`, updateData)
-							await api.post(`~/products/${productId}/submit-review`)
-
-							Alert.toast({
-								variant: "success",
-								message: "Product submitted for review successfully!",
-							})
-							router.replace("/(tabs)/products")
-						}
-					} catch (error: any) {
-						Alert.toast({
-							variant: "error",
-							message: error.response?.data?.error || "Failed to submit product for review",
-						})
-					}
-				},
-			},
-		])
-	}
-
-	// Simplified - no complex status rules
-	const isDisabled = isSaving
-
-	// Simplified submit for review button
-	const renderSubmitForReviewButton = () => {
-		// Always show for create mode, or for edit mode with draft products
-		if (mode === "create" || (mode === "edit" && product?.status === "draft")) {
-			return (
-				<Button onPress={handleSubmitForReview} disabled={isDisabled} className="w-full">
-					Submit for Review
-				</Button>
-			)
-		}
-
-		return null
-	}
-
-	// Simplified - no complex change tracking
-
 	// Loading state
 	if (loading) {
 		return (
 			<View className="flex-1 bg-white dark:bg-slate-900">
-				<View
-					className="flex-1 items-center justify-center px-4"
-					style={{ paddingTop: insets.top || 20, paddingBottom: insets.bottom || 20 }}
-				>
-					<Text>Loading product...</Text>
+				<View className="flex-1 items-center justify-center">
+					<ActivityIndicator size="large" />
 				</View>
 			</View>
 		)
@@ -272,8 +208,6 @@ export default function ProductForm({ mode, productId }: ProductFormProps) {
 			keyboardShouldPersistTaps="handled"
 		>
 			<View className="flex-1 p-4">
-				{/* Simplified - no complex status warnings */}
-
 				{/* Form Fields */}
 				<View className="gap-6">
 					{/* Product Name */}
@@ -285,7 +219,7 @@ export default function ProductForm({ mode, productId }: ProductFormProps) {
 							onChangeText={(value) => form.set("name", value)}
 							onBlur={() => form.validate("name")}
 							variant={form.errors.name ? "error" : undefined}
-							editable={!isDisabled}
+							editable={!isSaving}
 						/>
 						{form.errors.name && (
 							<Text variant="error" className="mt-1 text-sm">
@@ -306,7 +240,7 @@ export default function ProductForm({ mode, productId }: ProductFormProps) {
 							multiline
 							numberOfLines={4}
 							className="h-24"
-							editable={!isDisabled}
+							editable={!isSaving}
 						/>
 						{form.errors.description && (
 							<Text variant="error" className="mt-1 text-sm">
@@ -328,7 +262,7 @@ export default function ProductForm({ mode, productId }: ProductFormProps) {
 							onBlur={() => form.validate("price")}
 							keyboardType="number-pad"
 							variant={form.errors.price ? "error" : undefined}
-							editable={!isDisabled}
+							editable={!isSaving}
 						/>
 						{form.errors.price && (
 							<Text variant="error" className="mt-1 text-sm">
@@ -350,7 +284,7 @@ export default function ProductForm({ mode, productId }: ProductFormProps) {
 							onBlur={() => form.validate("stock")}
 							keyboardType="number-pad"
 							variant={form.errors.stock ? "error" : undefined}
-							editable={!isDisabled}
+							editable={!isSaving}
 						/>
 						{form.errors.stock && (
 							<Text variant="error" className="mt-1 text-sm">
@@ -369,12 +303,49 @@ export default function ProductForm({ mode, productId }: ProductFormProps) {
 							}}
 							items={CATEGORIES}
 							variant={form.errors.category ? "error" : undefined}
-							disabled={isDisabled}
+							disabled={isSaving}
 						/>
 						{form.errors.category && (
 							<Text variant="error" className="mt-1 text-sm">
 								{form.errors.category}
 							</Text>
+						)}
+					</View>
+
+					{/* Product Images */}
+					<View>
+						<Text className="mb-2 font-medium">
+							Product Images ({images.length}/{maxImages})
+						</Text>
+
+						{/* Image Grid */}
+						<ImageGrid
+							images={images}
+							onImagesChange={(images) => form.set("images", images)}
+							maxImages={maxImages}
+							onPickImage={pickImage}
+							onRemoveImage={removeImage}
+							isPicking={isPicking}
+							isSaving={isSaving}
+							isImageUploading={isImageUploading}
+							isImageUploaded={isImageUploaded}
+						/>
+
+						<Text variant="secondary" className="mt-4 text-sm">
+							{images.length === 0
+								? `Add up to ${maxImages} images to showcase your product`
+								: images.length < maxImages
+									? `Add ${maxImages - images.length} more images to showcase your product`
+									: ""}
+						</Text>
+
+						{/* Change Indicator */}
+						{hasUnsavedChanges() && (
+							<Alert
+								variant="info"
+								message="Images have been modified. Remember to save your changes."
+								className="mt-4"
+							/>
 						)}
 					</View>
 
@@ -391,7 +362,7 @@ export default function ProductForm({ mode, productId }: ProductFormProps) {
 											setProduct({ ...product, status: newStatus })
 										}
 									}}
-									disabled={isDisabled}
+									disabled={isSaving}
 									size="lg"
 								/>
 							</View>
@@ -404,33 +375,13 @@ export default function ProductForm({ mode, productId }: ProductFormProps) {
 					)}
 				</View>
 
-				{/* Simplified Action Buttons */}
+				{/* Action Buttons */}
 				<View className="my-8 flex-1 justify-end">
 					<View className="gap-4">
 						{/* Save Button */}
-						<Button
-							onPress={handleSubmit}
-							disabled={isDisabled}
-							variant="outline"
-							className="w-full"
-						>
+						<Button onPress={handleSubmit} disabled={isSaving || isUploading} className="w-full">
 							{isSaving ? "Saving..." : mode === "create" ? "Save as Draft" : "Save Changes"}
 						</Button>
-
-						{/* Submit for Review Button */}
-						{renderSubmitForReviewButton()}
-
-						{/* Delete Button (Edit mode only) */}
-						{mode === "edit" && product && (
-							<Button
-								onPress={handleDelete}
-								disabled={isDisabled}
-								variant="danger"
-								className="mt-8 w-full"
-							>
-								Delete Product
-							</Button>
-						)}
 					</View>
 				</View>
 			</View>

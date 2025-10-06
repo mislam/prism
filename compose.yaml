@@ -49,6 +49,7 @@ services:
       - default
 
   # MinIO CLI to initialize buckets and set permissions
+  # Bucket name is set to "lalbag-media" and given public access
   minio-mc:
     image: minio/mc
     depends_on:
@@ -57,9 +58,8 @@ services:
       /bin/sh -c "
       sleep 5;
       mc alias set local http://minio:9000 minio minio123;
-      mc ls local/uploads || mc mb local/uploads;
-      mc ls local/images || mc mb local/images;
-      mc anonymous set public local/images;
+      mc ls local/lalbag-media || mc mb local/lalbag-media;
+      mc anonymous set public local/lalbag-media;
       "
     networks:
       - default

@@ -33,8 +33,7 @@ export interface IconProps {
 export const Icon = memo(
 	forwardRef<ComponentRef<typeof Ionicons>, IconProps>(
 		({ name, size = 24, variant = "default", color, lightColor, darkColor, ...props }, ref) => {
-			const colorScheme = useColorScheme()
-			const isDark = colorScheme === "dark"
+			const isDark = useColorScheme() === "dark"
 
 			// Memoized color resolution for optimal performance
 			const resolvedColor = useMemo(() => {

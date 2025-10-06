@@ -121,28 +121,6 @@ const updateProduct: Handler<typeof updateProductSchema> = async (c) => {
 	return res.ok(c, { product: updatedProduct })
 }
 
-// Submit product for review
-const submitForReview = async (c: Context) => {
-	const product = c.get("product")! // Guaranteed by requireProductOwnership middleware
-	const shop = c.get("shop")! // Guaranteed by requireProductOwnership middleware
-	const db = getDb(c)
-
-	// Update product status to pending_review
-	const [updatedProduct] = await db
-		.update(products)
-		.set({
-			status: "pending_review",
-			updatedAt: new Date(),
-		})
-		.where(and(eq(products.id, product.id), eq(products.shopId, shop.id)))
-		.returning()
-
-	return res.ok(c, {
-		product: updatedProduct,
-		message: "Product submitted for review successfully",
-	})
-}
-
 // Delete a product
 const deleteProduct = async (c: Context) => {
 	const product = c.get("product")! // Guaranteed by requireProductOwnership middleware
@@ -212,7 +190,6 @@ export const registerRoutes = (app: Hono) =>
 			validate(updateProductSchema),
 			updateProduct,
 		)
-		.post("/products/:id/submit-review", requireAuth, requireProductOwnership, submitForReview)
 		.delete("/products/:id", requireAuth, requireProductOwnership, deleteProduct)
 		// Image upload: requireAuth + requireShop for consistency
 		.post(

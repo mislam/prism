@@ -86,8 +86,7 @@ export const Svg = memo(
 			},
 			_ref,
 		) => {
-			const colorScheme = useColorScheme()
-			const isDark = colorScheme === "dark"
+			const isDark = useColorScheme() === "dark"
 
 			// Memoized color resolution for optimal performance
 			const resolvedColor = useMemo(() => {

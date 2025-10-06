@@ -5,3 +5,4 @@ export * from "./primitives"
 export * from "./auth" // Authentication & user management
 export * from "./shop" // Shop/seller management
 export * from "./product" // Product catalog management
+export * from "./upload" // File upload management

@@ -7,7 +7,6 @@ import { TouchableOpacity, type TouchableOpacityProps } from "react-native"
 import { colors } from "../colors"
 
 import { Icon } from "./icon"
-import { Text } from "./text"
 
 export interface BackButtonProps extends Omit<TouchableOpacityProps, "style"> {
 	/**
@@ -22,10 +21,10 @@ export interface BackButtonProps extends Omit<TouchableOpacityProps, "style"> {
 
 export const BackButton = memo(
 	forwardRef<ComponentRef<typeof TouchableOpacity>, BackButtonProps>(
-		({ text = "Back", className = "", activeOpacity = 0.8, ...props }, ref) => {
+		({ className = "", activeOpacity = 0.8, ...props }, ref) => {
 			// All classes resolved at build time with memoization
 			const containerClasses = useMemo(
-				() => cn("h-12 flex-row items-center -ml-1.5", className),
+				() => cn("h-12 w-12 flex-row items-center -ml-1.5", className),
 				[className],
 			)
 
@@ -42,7 +41,6 @@ export const BackButton = memo(
 						lightColor={colors.slate[800]}
 						darkColor={colors.slate[200]}
 					/>
-					<Text className="ml-1 text-base text-slate-800 dark:text-slate-200">{text}</Text>
 				</TouchableOpacity>
 			)
 		},
