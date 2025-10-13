@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from "react"
 
 import { api } from "@lalbag/auth/expo"
 import { Alert, Button, colors, Icon, Text, TextInput } from "@lalbag/ui/expo"
+import { getDisplayImageUrl } from "@lalbag/utils/expo"
 import { formatNumber } from "@lalbag/utils/shared"
 import { debounce } from "lodash"
 import { useSafeAreaInsets } from "react-native-safe-area-context"
@@ -24,7 +25,7 @@ interface Product {
 	price: number
 	category: string
 	stock: number
-	images: string[]
+	imageIds: string[]
 	status: "draft" | "pending_review" | "active" | "rejected" | "inactive"
 	createdAt: string
 	updatedAt: string
@@ -170,9 +171,9 @@ export default function ProductsScreen() {
 			<View className="flex-row">
 				{/* Product Image */}
 				<View className="mr-4 h-20 w-20 rounded-lg bg-gray-100 dark:bg-slate-800">
-					{item.images.length > 0 ? (
+					{item.imageIds.length > 0 ? (
 						<Image
-							source={{ uri: item.images[0] }}
+							source={{ uri: getDisplayImageUrl(item.imageIds[0], "large") }}
 							className="h-full w-full rounded-lg"
 							resizeMode="cover"
 						/>

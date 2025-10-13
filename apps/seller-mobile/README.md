@@ -374,7 +374,7 @@ const api = axios.create({
 
 ```typescript
 // Environment variables are embedded at build time
-const apiUrl = process.env.EXPO_PUBLIC_API_BASE_URL
+const apiUrl = process.env.EXPO_PUBLIC_API_URL
 ```
 
 ### 2. Build Process
@@ -424,7 +424,7 @@ import { useAuthStore, api } from "@lalbag/auth/expo"
 
 - Ensure Hono API is running (`pnpm dev:api`)
 - Check network connectivity between device and development machine
-- Verify `EXPO_PUBLIC_API_BASE_URL` environment variable
+- Verify `EXPO_PUBLIC_API_URL` environment variable
 
 **Dev Client Issues:**
 

@@ -12,7 +12,7 @@ The API client is configured with environment-based URLs and mobile-optimized se
 
 ```typescript
 const api = axios.create({
-	baseURL: process.env.EXPO_PUBLIC_API_BASE_URL,
+	baseURL: process.env.EXPO_PUBLIC_API_URL,
 	headers: { "Content-Type": "application/json" },
 	timeout: 5000, // 5 seconds for mobile networks and serverless cold starts
 })
@@ -20,7 +20,7 @@ const api = axios.create({
 
 **Key Features:**
 
-- **Environment-based URL**: Uses `EXPO_PUBLIC_API_BASE_URL` environment variable
+- **Environment-based URL**: Uses `EXPO_PUBLIC_API_URL` environment variable
 - **JSON Content Type**: All requests use JSON format
 - **Timeout Handling**: 5-second timeout for mobile network and serverless cold starts
 - **Type Safety**: Full TypeScript integration with shared types
@@ -33,7 +33,7 @@ const api = axios.create({
 declare global {
 	namespace NodeJS {
 		interface ProcessEnv {
-			EXPO_PUBLIC_API_BASE_URL: string
+			EXPO_PUBLIC_API_URL: string
 		}
 	}
 }
@@ -44,7 +44,7 @@ declare global {
 ```typescript
 // Development: https://api.redbag.dev
 // Production: https://api.lalbag.com
-const baseURL = process.env.EXPO_PUBLIC_API_BASE_URL
+const baseURL = process.env.EXPO_PUBLIC_API_URL
 ```
 
 ## Request Interceptors

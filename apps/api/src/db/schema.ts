@@ -126,10 +126,10 @@ export const products = pgTable(
 		description: text("description").notNull(),
 		price: integer("price").notNull(),
 		category: text("category").notNull(),
-		images: text("images")
+		imageIds: text("image_ids")
 			.array()
 			.default(sql`'{}'::text[]`)
-			.notNull(), // Array of images (default: empty array)
+			.notNull(), // Array of image IDs (default: empty array)
 		stock: integer("stock").default(0).notNull(), // Stock quantity
 		status: productStatusEnum("status").default("draft").notNull(), // Product moderation status
 		createdAt: timestamp("created_at").defaultNow().notNull(),

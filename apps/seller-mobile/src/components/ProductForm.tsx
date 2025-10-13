@@ -33,7 +33,7 @@ interface Product {
 	price: number
 	category: string
 	stock: number
-	images: string[]
+	imageIds: string[]
 	status: "draft" | "pending_review" | "active" | "rejected" | "inactive"
 	createdAt: string
 	updatedAt: string
@@ -56,13 +56,25 @@ export default function ProductForm({ mode, productId }: ProductFormProps) {
 		price: 0,
 		category: "",
 		stock: 0,
-		images: [],
+		imageIds: [],
 	})
 
 	// Memoized callbacks for image upload hook
 	const handleImagesChange = useCallback(
 		(images: string[]) => {
-			form.set("images", images)
+			console.log("handleImagesChange called with:", images)
+			console.log("Current form.data.imageIds before update:", form.data.imageIds)
+
+			// Force immediate update
+			form.set("imageIds", images)
+
+			// Log immediately after setting
+			console.log("Form data immediately after set:", form.data)
+
+			// Also log after a small delay to see if it updates
+			setTimeout(() => {
+				console.log("Form data after handleImagesChange (delayed):", form.data)
+			}, 10)
 		},
 		[form],
 	)
@@ -75,21 +87,26 @@ export default function ProductForm({ mode, productId }: ProductFormProps) {
 	// Image upload hook
 	const {
 		images,
+		displayUrls,
 		pickImage,
 		removeImage,
 		maxImages,
 		isPicking,
 		isUploading,
-		uploadAndGetUrls,
+		uploadAndGetImageIds,
 		hasUnsavedChanges,
 		isImageUploading,
 		isImageUploaded,
 	} = useImageUpload({
-		images: form.data.images || [],
+		images: form.data.imageIds || [],
 		onImagesChange: handleImagesChange,
 		maxImages: 5,
 		onError: handleImageError,
 		api: api,
+		enableResizing: true,
+		requiredSizes: ["thumbnail", "medium", "large"],
+		maxFileSize: 5,
+		displaySize: "large",
 	})
 
 	// Load product data for edit mode
@@ -127,31 +144,49 @@ export default function ProductForm({ mode, productId }: ProductFormProps) {
 			form.set("price", product.price)
 			form.set("category", product.category)
 			form.set("stock", product.stock)
-			form.set("images", product.images || [])
+			form.set("imageIds", product.imageIds || [])
 		}
 		// eslint-disable-next-line react-hooks/exhaustive-deps
 	}, [product?.id, mode]) // 'form' is excluded from dependencies to prevent infinite re-renders
 
 	const handleSubmit = async () => {
-		// Validate form
-		if (!form.validate()) {
-			Alert.toast({
-				variant: "error",
-				message: "Please fix the errors and try again.",
-			})
-			return
-		}
-
+		// First, upload pending images and get all imageIds (existing + newly uploaded)
 		setIsSaving(true)
 		try {
-			// Upload pending images and get all URLs (existing + newly uploaded)
-			const uploadedUrls = await uploadAndGetUrls()
+			const uploadedImageIds = await uploadAndGetImageIds()
+
+			console.log("Form data before upload:", form.data)
+			console.log("Uploaded imageIds:", uploadedImageIds)
+
+			// Wait for React state to update after onImagesChange
+			await new Promise((resolve) => setTimeout(resolve, 100))
+
+			// Now validate form with proper imageIds
+			console.log("Form data after upload:", form.data)
+			console.log("Form errors:", form.errors)
+
+			// Use uploadedImageIds for validation since we know they're correct
+			const formDataWithCorrectImages = {
+				...form.data,
+				imageIds: uploadedImageIds,
+			}
+
+			// Validate the form data with correct image IDs
+			const validationResult = createProductSchema.safeParse(formDataWithCorrectImages)
+			if (!validationResult.success) {
+				console.log("Validation failed with errors:", validationResult.error.issues)
+				Alert.toast({
+					variant: "error",
+					message: "Please fix the errors and try again.",
+				})
+				return
+			}
 
 			if (mode === "create") {
-				// Create product with only uploaded URLs
+				// Create product with uploaded imageIds
 				const productData = {
 					...form.data,
-					images: uploadedUrls,
+					imageIds: uploadedImageIds,
 				}
 				await api.post("~/products", productData)
 				Alert.toast({
@@ -160,10 +195,10 @@ export default function ProductForm({ mode, productId }: ProductFormProps) {
 				})
 				router.replace("/(tabs)/products")
 			} else {
-				// Update product with only uploaded URLs
+				// Update product with uploaded imageIds
 				const updateData: any = {
 					...form.data,
-					images: uploadedUrls,
+					imageIds: uploadedImageIds,
 				}
 				// Include status if product exists
 				if (product?.status) {
@@ -321,7 +356,7 @@ export default function ProductForm({ mode, productId }: ProductFormProps) {
 						{/* Image Grid */}
 						<ImageGrid
 							images={images}
-							onImagesChange={(images) => form.set("images", images)}
+							onImagesChange={(images) => form.set("imageIds", images)}
 							maxImages={maxImages}
 							onPickImage={pickImage}
 							onRemoveImage={removeImage}
@@ -329,6 +364,7 @@ export default function ProductForm({ mode, productId }: ProductFormProps) {
 							isSaving={isSaving}
 							isImageUploading={isImageUploading}
 							isImageUploaded={isImageUploaded}
+							displaySize="large"
 						/>
 
 						<Text variant="secondary" className="mt-4 text-sm">

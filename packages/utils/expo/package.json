@@ -16,5 +16,8 @@
 	},
 	"devDependencies": {
 		"typescript": "^5.9.2"
+	},
+	"peerDependencies": {
+		"expo-image-manipulator": "~13.1.7"
 	}
 }

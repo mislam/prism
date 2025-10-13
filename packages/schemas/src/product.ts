@@ -2,7 +2,6 @@ import { z } from "zod"
 
 import {
 	category,
-	imageUrl,
 	price,
 	productDescription,
 	productName,
@@ -17,7 +16,10 @@ export const createProductSchema = z.object({
 	price: price,
 	category: category,
 	stock: stock,
-	images: z.array(imageUrl).max(10, "Maximum 10 images allowed").default([]),
+	imageIds: z
+		.array(z.string().min(1, "Image ID is required").max(100, "Image ID is too long"))
+		.max(10, "Maximum 10 images allowed")
+		.default([]),
 })
 
 // Product Update Schema (all fields optional)
@@ -27,7 +29,10 @@ export const updateProductSchema = z.object({
 	price: price.optional(),
 	category: category.optional(),
 	stock: stock.optional(),
-	images: z.array(imageUrl).max(10, "Maximum 10 images allowed").optional(),
+	imageIds: z
+		.array(z.string().min(1, "Image ID is required").max(100, "Image ID is too long"))
+		.max(10, "Maximum 10 images allowed")
+		.optional(),
 	status: productStatus.optional(),
 })
 
@@ -43,7 +48,7 @@ export const productQuerySchema = z.object({
 // Image Upload Schema
 export const imageUploadSchema = z.object({
 	productId: z.string().nonempty("Product ID is required"),
-	imageUrl: imageUrl,
+	imageId: z.string().min(1, "Image ID is required").max(100, "Image ID is too long"),
 })
 
 // Export types for use in other files

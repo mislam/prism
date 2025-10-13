@@ -3,14 +3,15 @@
  * Simple reorder using tap to select and tap to place
  */
 
-import { useState } from "react"
+import { useEffect, useState } from "react"
 
 import { colors, Icon, Text } from "@lalbag/ui/expo"
+import { getDisplayImageUrl, isPreviewImage } from "@lalbag/utils/expo"
 
 import { ActivityIndicator, Image, LayoutAnimation, TouchableOpacity, View } from "react-native"
 
 interface ImageGridProps {
-	images: string[]
+	images: string[] // Array of imageIds or file:// URLs
 	onImagesChange: (images: string[]) => void
 	maxImages: number
 	onPickImage: () => void
@@ -19,6 +20,7 @@ interface ImageGridProps {
 	isSaving?: boolean
 	isImageUploading?: (imageUrl: string) => boolean
 	isImageUploaded?: (imageUrl: string) => boolean
+	displaySize?: "thumbnail" | "medium" | "large" | "original"
 }
 
 export const ImageGrid = ({
@@ -31,6 +33,7 @@ export const ImageGrid = ({
 	isSaving,
 	isImageUploading,
 	isImageUploaded,
+	displaySize = "large",
 }: ImageGridProps) => {
 	const [selectedIndex, setSelectedIndex] = useState<number | null>(null)
 
@@ -54,62 +57,71 @@ export const ImageGrid = ({
 
 	return (
 		<View className="flex-row flex-wrap gap-4">
-			{images.map((imageUri, index) => (
-				<View key={imageUri} className="relative">
-					<TouchableOpacity
-						activeOpacity={selectedIndex === index ? 1 : 0.5}
-						onPress={() => {
-							// If we're in select mode, handle the placement
-							if (selectedIndex !== null && selectedIndex !== index) {
-								handlePlaceImage(selectedIndex, index)
-							} else if (selectedIndex === index) {
-								// If tapping the same selected image, deselect it
-								setSelectedIndex(null)
-							} else {
-								// If not in select mode, start select mode
-								handleSelectImage(index)
-							}
-						}}
-					>
-						<Image source={{ uri: imageUri }} className="h-20 w-20 rounded-lg" resizeMode="cover" />
+			{images.map((imageId, index) => {
+				// Get display URL for this image
+				const displayUrl = getDisplayImageUrl(imageId, displaySize)
 
-						{/* Upload status overlays */}
-						{isImageUploading?.(imageUri) && (
-							<View className="absolute inset-0 items-center justify-center rounded-lg bg-black/50">
-								<ActivityIndicator size="large" color="white" />
-							</View>
-						)}
-
-						{isImageUploaded?.(imageUri) && (
-							<View className="absolute -right-2 -top-2 h-6 w-6 items-center justify-center rounded-full bg-green-600 dark:bg-green-500">
-								<Icon name="checkmark" size={16} color="white" />
-							</View>
-						)}
-
-						{selectedIndex === index && (
-							<View className="absolute inset-0 items-center justify-center rounded-lg bg-black/50 p-1">
-								<Text className="text-center text-xs font-semibold text-white">
-									Tap on an image
-								</Text>
-							</View>
-						)}
-					</TouchableOpacity>
-					{selectedIndex === index &&
-						!isSaving &&
-						!isImageUploading?.(imageUri) &&
-						!isImageUploaded?.(imageUri) && (
-							<TouchableOpacity
-								onPress={() => {
-									onRemoveImage(index)
+				return (
+					<View key={imageId} className="relative">
+						<TouchableOpacity
+							activeOpacity={selectedIndex === index ? 1 : 0.5}
+							onPress={() => {
+								// If we're in select mode, handle the placement
+								if (selectedIndex !== null && selectedIndex !== index) {
+									handlePlaceImage(selectedIndex, index)
+								} else if (selectedIndex === index) {
+									// If tapping the same selected image, deselect it
 									setSelectedIndex(null)
-								}}
-								className="absolute -right-2 -top-2 h-6 w-6 items-center justify-center rounded-full bg-red-600 dark:bg-red-500"
-							>
-								<Icon name="close" size={16} color="white" />
-							</TouchableOpacity>
-						)}
-				</View>
-			))}
+								} else {
+									// If not in select mode, start select mode
+									handleSelectImage(index)
+								}
+							}}
+						>
+							<Image
+								source={{ uri: displayUrl }}
+								className="h-20 w-20 rounded-lg"
+								resizeMode="cover"
+							/>
+
+							{/* Upload status overlays */}
+							{isImageUploading?.(imageId) && (
+								<View className="absolute inset-0 items-center justify-center rounded-lg bg-black/50">
+									<ActivityIndicator size="large" color="white" />
+								</View>
+							)}
+
+							{isImageUploaded?.(imageId) && (
+								<View className="absolute -right-2 -top-2 h-6 w-6 items-center justify-center rounded-full bg-green-600 dark:bg-green-500">
+									<Icon name="checkmark" size={16} color="white" />
+								</View>
+							)}
+
+							{selectedIndex === index && (
+								<View className="absolute inset-0 items-center justify-center rounded-lg bg-black/50 p-1">
+									<Text className="text-center text-xs font-semibold text-white">
+										Tap on an image
+									</Text>
+								</View>
+							)}
+						</TouchableOpacity>
+						{selectedIndex === index &&
+							!isSaving &&
+							!isImageUploading?.(imageId) &&
+							!isImageUploaded?.(imageId) && (
+								<TouchableOpacity
+									onPress={() => {
+										onRemoveImage(index)
+										setSelectedIndex(null)
+									}}
+									className="absolute -right-2 -top-2 h-6 w-6 items-center justify-center rounded-full bg-red-600 dark:bg-red-500"
+								>
+									<Icon name="close" size={16} color="white" />
+								</TouchableOpacity>
+							)}
+					</View>
+				)
+			})}
 
 			{/* Add Image Button */}
 			{images.length < maxImages && (

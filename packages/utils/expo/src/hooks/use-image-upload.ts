@@ -1,6 +1,14 @@
 import { useCallback, useEffect, useMemo, useState } from "react"
 
+import * as ImageManipulator from "expo-image-manipulator"
 import * as ImagePicker from "expo-image-picker"
+
+import {
+	getDisplayImageUrl,
+	type ImageSize,
+	isPreviewImage,
+	isUploadedImage,
+} from "../utils/image-url"
 
 // Import auth store dynamically to avoid module loading issues
 const getAuthStore = () => {
@@ -18,8 +26,16 @@ export interface ImageItem {
 	status: "preview" | "uploaded"
 }
 
+// Image size configurations
+export const IMAGE_SIZES = {
+	thumbnail: { width: 150, height: 150, quality: 0.8 },
+	medium: { width: 400, height: 400, quality: 0.85 },
+	large: { width: 1200, height: 1200, quality: 0.9 },
+	original: { width: 0, height: 0, quality: 0.95 },
+} as const
+
 export interface UseImageUploadOptions {
-	images: string[]
+	images: string[] // Array of imageIds or file:// URLs
 	onImagesChange: (images: string[]) => void
 	maxImages?: number
 	onError?: (message: string) => void
@@ -27,8 +43,13 @@ export interface UseImageUploadOptions {
 		post: (
 			url: string,
 			data: unknown,
-		) => Promise<{ data: { publicUrl: string; fields: { key: string; contentType: string } } }>
+		) => Promise<{ data: { imageId: string; fields: { key: string; contentType: string } } }>
 	}
+	// New options for resizing
+	enableResizing?: boolean
+	requiredSizes?: ImageSize[]
+	maxFileSize?: number // in MB
+	displaySize?: ImageSize // Size to use for display
 }
 
 export const useImageUpload = ({
@@ -37,6 +58,10 @@ export const useImageUpload = ({
 	maxImages = 5,
 	onError,
 	api,
+	enableResizing = true,
+	requiredSizes = ["thumbnail", "medium", "large"],
+	maxFileSize = 5, // 5MB default
+	displaySize = "large",
 }: UseImageUploadOptions) => {
 	const [isPicking, setIsPicking] = useState(false)
 	const [isUploading, setIsUploading] = useState(false)
@@ -49,15 +74,15 @@ export const useImageUpload = ({
 		() =>
 			images.map((url) => ({
 				url,
-				status: url.startsWith("file://") ? "preview" : "uploaded",
+				status: isPreviewImage(url) ? "preview" : "uploaded",
 			})),
 		[images],
 	)
 
-	// Helper to get only saved URLs (for saving to database)
-	const getSavedUrls = () => {
+	// Helper to get only saved imageIds (for saving to database)
+	const getSavedImageIds = () => {
 		// Read directly from images prop to ensure we get the latest data
-		return images.filter((url) => !url.startsWith("file://"))
+		return images.filter((url) => isUploadedImage(url))
 	}
 
 	// Helper to check if there are pending images to upload
@@ -90,20 +115,111 @@ export const useImageUpload = ({
 		return false
 	}
 
-	// Upload a single image
-	const uploadImage = useCallback(
-		async (imageUrl: string) => {
-			if (!imageUrl.startsWith("file://")) {
-				// Already uploaded
-				return imageUrl
+	// Process image into multiple sizes
+	const processImage = useCallback(
+		async (
+			imageUri: string,
+		): Promise<
+			{ uri: string; size: ImageSize; width: number; height: number; fileSize: number }[]
+		> => {
+			if (!enableResizing) {
+				return [
+					{
+						uri: imageUri,
+						size: "original",
+						width: 0,
+						height: 0,
+						fileSize: 0,
+					},
+				]
 			}
 
-			// Mark as uploading
-			setUploadingImages((prev) => new Set(prev).add(imageUrl))
+			const processedImages: {
+				uri: string
+				size: ImageSize
+				width: number
+				height: number
+				fileSize: number
+			}[] = []
 
 			try {
-				// Get file info
-				const fileName = imageUrl.split("/").pop() || "image.jpg"
+				// Check file size
+				const response = await fetch(imageUri)
+				const blob = await response.blob()
+				const fileSizeMB = blob.size / (1024 * 1024)
+
+				if (fileSizeMB > maxFileSize) {
+					throw new Error(`Image too large. Maximum size is ${maxFileSize}MB`)
+				}
+
+				// Process each required size
+				for (const sizeKey of requiredSizes) {
+					const sizeConfig = IMAGE_SIZES[sizeKey]
+
+					// Skip original size as it doesn't have width/height
+					if (sizeKey === "original") {
+						processedImages.push({
+							uri: imageUri,
+							size: sizeKey,
+							width: 0,
+							height: 0,
+							fileSize: 0,
+						})
+						continue
+					}
+
+					const result = await ImageManipulator.manipulateAsync(
+						imageUri,
+						[
+							{
+								resize: {
+									width: sizeConfig.width,
+									height: sizeConfig.height,
+								},
+							},
+						],
+						{
+							compress: sizeConfig.quality,
+							format: ImageManipulator.SaveFormat.JPEG,
+						},
+					)
+
+					// Get processed image info
+					const processedResponse = await fetch(result.uri)
+					const processedBlob = await processedResponse.blob()
+
+					processedImages.push({
+						uri: result.uri,
+						size: sizeKey,
+						width: result.width,
+						height: result.height,
+						fileSize: processedBlob.size,
+					})
+				}
+
+				return processedImages
+			} catch (error) {
+				console.error("Image processing failed:", error)
+				throw error
+			}
+		},
+		[enableResizing, requiredSizes, maxFileSize],
+	)
+
+	// Upload a single processed image
+	const uploadProcessedImage = useCallback(
+		async (processedImage: { uri: string; size: ImageSize }, baseImageId: string) => {
+			try {
+				// Map size to suffix
+				const sizeSuffix = {
+					thumbnail: "t",
+					medium: "m",
+					large: "l",
+					original: "",
+				}[processedImage.size]
+
+				// Get file info with consistent naming
+				const fileName = sizeSuffix ? `${baseImageId}_${sizeSuffix}.jpg` : `${baseImageId}.jpg`
 				const contentType = "image/jpeg"
 
 				// Get presigned URL
@@ -112,14 +228,14 @@ export const useImageUpload = ({
 					fileName,
 				})
 
-				const { publicUrl, fields } = presignedResponse.data
+				const { fields } = presignedResponse.data
 
 				// Convert file to blob
-				const fileResponse = await fetch(imageUrl)
+				const fileResponse = await fetch(processedImage.uri)
 				const fileBlob = await fileResponse.blob()
 
 				// Upload to direct endpoint
-				const baseUrl = process.env.EXPO_PUBLIC_API_BASE_URL
+				const baseUrl = process.env.EXPO_PUBLIC_API_URL
 				const uploadUrl = `${baseUrl}/upload/direct?key=${encodeURIComponent(fields.key)}&contentType=${encodeURIComponent(fields.contentType)}`
 
 				// Get auth token
@@ -140,6 +256,46 @@ export const useImageUpload = ({
 					throw new Error(`Upload failed: ${uploadResponse.status}`)
 				}
 
+				// Return the base image ID (all sizes use the same base ID)
+				return baseImageId
+			} catch (error) {
+				console.error(`Upload failed for ${processedImage.size}:`, error)
+				throw error
+			}
+		},
+		[api],
+	)
+
+	// Upload a single image (all sizes)
+	const uploadImage = useCallback(
+		async (imageUrl: string) => {
+			if (!isPreviewImage(imageUrl)) {
+				// Already uploaded
+				return imageUrl
+			}
+
+			console.log("Starting upload for:", imageUrl)
+
+			// Mark as uploading
+			setUploadingImages((prev) => new Set(prev).add(imageUrl))
+
+			try {
+				// Generate a single base image ID for all sizes (CUID format)
+				const baseImageId = Math.random().toString(36).substr(2, 9)
+				console.log("Generated base imageId:", baseImageId)
+
+				// Process image into multiple sizes
+				const processedImages = await processImage(imageUrl)
+				console.log("Processed images:", processedImages.length)
+
+				// Upload each size using the same base image ID
+				const uploadPromises = processedImages.map((processedImage) =>
+					uploadProcessedImage(processedImage, baseImageId),
+				)
+
+				await Promise.all(uploadPromises)
+				console.log("All uploads completed for base imageId:", baseImageId)
+
 				// Mark as uploaded
 				setUploadedImages((prev) => new Set(prev).add(imageUrl))
 				setUploadingImages((prev) => {
@@ -148,8 +304,10 @@ export const useImageUpload = ({
 					return newSet
 				})
 
-				return publicUrl
+				// Return the base image ID
+				return baseImageId
 			} catch (error) {
+				console.error("Upload failed for:", imageUrl, error)
 				// Remove from uploading on error
 				setUploadingImages((prev) => {
 					const newSet = new Set(prev)
@@ -160,12 +318,13 @@ export const useImageUpload = ({
 				throw error
 			}
 		},
-		[api, onError],
+		[processImage, uploadProcessedImage, onError],
 	)
 
 	// Upload all pending images
 	const uploadPending = useCallback(async () => {
 		const pendingImages = imageItems.filter((item) => item.status === "preview")
+		console.log("Pending images to upload:", pendingImages.length)
 
 		if (pendingImages.length === 0) {
 			return []
@@ -175,23 +334,27 @@ export const useImageUpload = ({
 
 		try {
 			// Upload each pending image sequentially
-			const uploadResults: Array<{ oldUrl: string; newUrl: string }> = []
+			const uploadResults: Array<{ oldUrl: string; newImageId: string }> = []
 			for (const item of pendingImages) {
-				const uploadedUrl = await uploadImage(item.url)
-				uploadResults.push({ oldUrl: item.url, newUrl: uploadedUrl })
+				console.log("Uploading image:", item.url)
+				const uploadedImageId = await uploadImage(item.url)
+				console.log("Uploaded imageId:", uploadedImageId)
+				uploadResults.push({ oldUrl: item.url, newImageId: uploadedImageId })
 			}
 
-			// Update images array with uploaded URLs
+			// Update images array with uploaded imageIds
 			const newImages = images.map((url) => {
 				const result = uploadResults.find((r) => r.oldUrl === url)
-				return result ? result.newUrl : url
+				return result ? result.newImageId : url
 			})
 
+			console.log("Updated images array:", newImages)
 			onImagesChange(newImages)
 
-			// Return the uploaded URLs directly
-			return uploadResults.map((r) => r.newUrl)
+			// Return the uploaded imageIds directly
+			return uploadResults.map((r) => r.newImageId)
 		} catch (error) {
+			console.error("Upload pending failed:", error)
 			onError?.("Failed to upload images")
 			throw error
 		} finally {
@@ -199,33 +362,39 @@ export const useImageUpload = ({
 		}
 	}, [imageItems, images, onImagesChange, uploadImage, onError])
 
-	// Upload pending images and return all URLs (existing + newly uploaded)
-	const uploadAndGetUrls = useCallback(async () => {
+	// Upload pending images and return all imageIds (existing + newly uploaded)
+	const uploadAndGetImageIds = useCallback(async () => {
 		if (hasPendingImages()) {
-			// Upload new images and get their URLs
-			const newUploadedUrls = await uploadPending()
+			// Upload new images and get their imageIds
+			const newUploadedImageIds = await uploadPending()
 
-			// Create a mapping of old URLs to new URLs
+			// Create a mapping of old URLs to new imageIds
 			const urlMapping = new Map<string, string>()
 			const pendingImages = imageItems.filter((item) => item.status === "preview")
 
-			// Map each pending image to its uploaded URL
+			// Map each pending image to its uploaded imageId
 			pendingImages.forEach((item, index) => {
-				urlMapping.set(item.url, newUploadedUrls[index])
+				urlMapping.set(item.url, newUploadedImageIds[index])
 			})
 
-			// Replace file:// URLs with uploaded URLs while preserving the exact order
-			return images.map((url) => {
-				if (url.startsWith("file://")) {
+			// Replace file:// URLs with uploaded imageIds while preserving the exact order
+			const updatedImages = images.map((url) => {
+				if (isPreviewImage(url)) {
 					return urlMapping.get(url) || url
 				}
 				return url
 			})
+
+			// Update the form with the new imageIds
+			onImagesChange(updatedImages)
+
+			// Return only the uploaded imageIds (no file:// URLs)
+			return updatedImages.filter((url) => isUploadedImage(url))
 		} else {
-			// If no pending uploads, get existing saved URLs
-			return getSavedUrls()
+			// If no pending uploads, get existing saved imageIds
+			return getSavedImageIds()
 		}
-	}, [uploadPending, images, imageItems])
+	}, [uploadPending, images, imageItems, onImagesChange])
 
 	// Track initial images for change detection
 	useEffect(() => {
@@ -294,19 +463,30 @@ export const useImageUpload = ({
 		[uploadedImages],
 	)
 
+	// Get display URLs for images
+	const getDisplayUrls = useCallback(() => {
+		return images.map((imageId) => getDisplayImageUrl(imageId, displaySize))
+	}, [images, displaySize])
+
 	return {
-		images,
+		images, // Array of imageIds or file:// URLs
+		displayUrls: getDisplayUrls(), // Array of display URLs
 		isPicking,
 		isUploading,
 		pickImage,
 		removeImage,
 		maxImages,
 		// Upload management helpers
-		uploadAndGetUrls,
+		uploadAndGetImageIds,
 		// Change detection
 		hasUnsavedChanges,
 		// Upload status helpers
 		isImageUploading,
 		isImageUploaded,
+		// New helpers
+		IMAGE_SIZES,
+		enableResizing,
+		// Utility functions
+		getDisplayImageUrl,
 	}
 }

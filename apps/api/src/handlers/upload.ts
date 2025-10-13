@@ -144,12 +144,10 @@ async function generatePresignedUrl(c: Context) {
 	const { contentType, fileName } = c.get("validated")
 
 	// Get and validate R2 configuration
-	const { R2_BUCKET_NAME, R2_PUBLIC_URL, R2_ENDPOINT } = getR2Config(c)
+	const { R2_BUCKET_NAME } = getR2Config(c)
 
-	// Generate unique key for the file using CUID2
-	const uniqueId = createId()
-	const fileExtension = fileName.split(".").pop() || "jpg"
-	const key = `${uniqueId}.${fileExtension}`
+	// Use the provided fileName as the key (client controls the naming)
+	const key = fileName
 
 	// The client will send the file as raw body with query parameters
 
@@ -159,14 +157,12 @@ async function generatePresignedUrl(c: Context) {
 		contentType,
 	}
 
-	// Construct public URL for the uploaded file
-	// For R2, use R2_PUBLIC_URL without bucket (R2 includes bucket in domain)
-	// For MinIO, use R2_PUBLIC_URL with bucket
-	const isR2 = R2_ENDPOINT.includes("cloudflarestorage.com")
-	const publicUrl = `${R2_PUBLIC_URL}/${isR2 ? "" : R2_BUCKET_NAME + "/"}${key}`
+	// Extract imageId from the key (remove file extension)
+	const imageId = key.split(".")[0]
 
+	// Return imageId and fields
 	return res.ok(c, {
-		publicUrl,
+		imageId,
 		fields,
 	})
 }
@@ -178,8 +174,7 @@ async function directUpload(c: Context) {
 	const { key, contentType } = c.get("validated")
 
 	// Get and validate R2 configuration
-	const { R2_ENDPOINT, R2_BUCKET_NAME, R2_PUBLIC_URL, R2_ACCESS_KEY_ID, R2_SECRET_ACCESS_KEY } =
-		getR2Config(c)
+	const { R2_ENDPOINT, R2_BUCKET_NAME, R2_ACCESS_KEY_ID, R2_SECRET_ACCESS_KEY } = getR2Config(c)
 
 	// Stream request body directly to R2/MinIO (bypasses FormData parsing issues)
 	const requestBody = await c.req.arrayBuffer()
@@ -221,11 +216,9 @@ async function directUpload(c: Context) {
 		throw new Error(`Upload failed: ${uploadResponse.status} - ${errorText}`)
 	}
 
-	// Return public URL for the uploaded file
-	// For R2, use R2_PUBLIC_URL without bucket (R2 includes bucket in domain)
-	// For MinIO, use R2_PUBLIC_URL with bucket
-	const publicUrl = `${R2_PUBLIC_URL}/${isR2 ? "" : R2_BUCKET_NAME + "/"}${key}`
-	return res.ok(c, { publicUrl })
+	// Extract imageId from key (remove file extension)
+	const imageId = key.split(".")[0]
+	return res.ok(c, { imageId })
 }
 
 export const registerRoutes = (app: Hono) =>

@@ -299,13 +299,13 @@ The package requires the following environment variable:
 
 ```typescript
 // .env
-EXPO_PUBLIC_API_BASE_URL=https://api.lalbag.com
+EXPO_PUBLIC_API_URL=https://api.lalbag.com
 ```
 
 For development, you can use:
 
 ```typescript
-EXPO_PUBLIC_API_BASE_URL=https://api.redbag.dev
+EXPO_PUBLIC_API_URL=https://api.redbag.dev
 ```
 
 ## Dependencies

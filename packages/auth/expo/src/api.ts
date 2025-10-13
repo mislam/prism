@@ -105,7 +105,7 @@ const needsTokenRefresh = (accessToken: string) => {
 
 // Create a new Axios instance
 const api = axios.create({
-	baseURL: process.env.EXPO_PUBLIC_API_BASE_URL,
+	baseURL: process.env.EXPO_PUBLIC_API_URL,
 	headers: {
 		"Content-Type": "application/json",
 	},
