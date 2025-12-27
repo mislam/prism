@@ -1,7 +1,7 @@
 import { forwardRef, memo, useCallback, useEffect, useMemo, useState } from "react"
 
-import { cn } from "@lalbag/utils/expo"
-import { calculateReadingTime, parseDuration } from "@lalbag/utils/shared"
+import { cn } from "@myapp/utils/expo"
+import { calculateReadingTime, parseDuration } from "@myapp/utils/shared"
 import Animated, {
 	useAnimatedStyle,
 	useSharedValue,

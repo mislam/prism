@@ -1,5 +1,5 @@
-import { type ErrorResponse, UNKNOWN_ERROR } from "@lalbag/types"
-import { logger } from "@lalbag/utils/expo"
+import { type ErrorResponse, UNKNOWN_ERROR } from "@myapp/types"
+import { logger } from "@myapp/utils/expo"
 
 import { useAuthStore } from "./store"
 

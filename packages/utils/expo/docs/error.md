@@ -2,7 +2,7 @@
 
 ## Overview
 
-This guide provides comprehensive error handling patterns for Expo/React Native applications using the Lalbag packages. The system provides consistent error responses, user-friendly error messages, and robust error recovery mechanisms that integrate seamlessly with the [Lalbag Hono API error handling](../../../apps/api/docs/error.md).
+This guide provides comprehensive error handling patterns for Expo/React Native applications using the myapp packages. The system provides consistent error responses, user-friendly error messages, and robust error recovery mechanisms that integrate seamlessly with the [myapp Hono API error handling](../../../apps/api/docs/error.md).
 
 ## Error Response Format
 
@@ -57,10 +57,10 @@ All error responses follow a consistent structure that matches the backend API:
 
 ### Error Handling Utilities
 
-The `@lalbag/auth/expo` package provides centralized error handling through the `setErrorState` utility:
+The `@myapp/auth/expo` package provides centralized error handling through the `setErrorState` utility:
 
 ```typescript
-import { setErrorState } from "@lalbag/auth/expo"
+import { setErrorState } from "@myapp/auth/expo"
 
 // Error handling in auth operations
 try {
@@ -83,10 +83,10 @@ For detailed API error handling implementation, see the [API Integration Guide](
 
 ### Logging System
 
-The `@lalbag/utils/expo` package provides a structured logging system with automatic error formatting:
+The `@myapp/utils/expo` package provides a structured logging system with automatic error formatting:
 
 ```typescript
-import { logger } from "@lalbag/utils/expo"
+import { logger } from "@myapp/utils/expo"
 
 class Logger {
 	debug(message: string, details?: Record<string, any>) {
@@ -115,7 +115,7 @@ class Logger {
 **OTP Validation Errors:**
 
 ```typescript
-import { logIn } from "@lalbag/auth/expo"
+import { logIn } from "@myapp/auth/expo"
 
 try {
 	await logIn({ phone, code })
@@ -129,7 +129,7 @@ try {
 **Token Refresh Errors:**
 
 ```typescript
-import { refreshTokens, logOut } from "@lalbag/auth/expo"
+import { refreshTokens, logOut } from "@myapp/auth/expo"
 
 try {
 	await refreshTokens()
@@ -267,7 +267,7 @@ if (!phoneRegex.test(phone.trim())) {
 
 ## Integration with Backend
 
-The error handling system fully integrates with the [Lalbag Hono API error handling](../../../apps/api/docs/error.md):
+The error handling system fully integrates with the [myapp Hono API error handling](../../../apps/api/docs/error.md):
 
 - **Consistent Error Format**: Matches backend error response structure
 - **Shared Error Codes**: Uses same error codes as backend
@@ -276,9 +276,9 @@ The error handling system fully integrates with the [Lalbag Hono API error handl
 
 ## Package Integration
 
-This error handling guide works with the following Lalbag packages:
+This error handling guide works with the following myapp packages:
 
-- **`@lalbag/auth/expo`**: Authentication error handling and token management
-- **`@lalbag/utils/expo`**: Logging utilities and error formatting
-- **`@lalbag/types`**: Shared error response types
-- **`@lalbag/ui/expo`**: Error display components
+- **`@myapp/auth/expo`**: Authentication error handling and token management
+- **`@myapp/utils/expo`**: Logging utilities and error formatting
+- **`@myapp/types`**: Shared error response types
+- **`@myapp/ui/expo`**: Error display components

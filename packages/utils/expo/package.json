@@ -1,5 +1,5 @@
 {
-	"name": "@lalbag/utils/expo",
+	"name": "@myapp/utils/expo",
 	"version": "0.1.0",
 	"private": true,
 	"main": "src/index.ts",
@@ -9,8 +9,8 @@
 		"lint:fix": "eslint src --fix"
 	},
 	"dependencies": {
-		"@lalbag/types": "workspace:*",
-		"@lalbag/utils/shared": "workspace:*",
+		"@myapp/types": "workspace:*",
+		"@myapp/utils/shared": "workspace:*",
 		"clsx": "^2.1.1",
 		"tailwind-merge": "^3.3.1"
 	},

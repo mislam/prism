@@ -1,0 +1,52 @@
+{
+	"expo": {
+		"name": "My App",
+		"slug": "myapp",
+		"version": "0.1.0",
+		"orientation": "portrait",
+		"icon": "./assets/expo/icon.png",
+		"backgroundColor": "#030712",
+		"scheme": "myapp",
+		"userInterfaceStyle": "automatic",
+		"newArchEnabled": true,
+		"splash": {
+			"image": "./assets/expo/splash-icon.png",
+			"resizeMode": "contain",
+			"backgroundColor": "#030712"
+		},
+		"ios": {
+			"supportsTablet": true,
+			"bundleIdentifier": "com.viralapps.myapp"
+		},
+		"android": {
+			"adaptiveIcon": {
+				"foregroundImage": "./assets/expo/adaptive-icon.png",
+				"backgroundColor": "#030712"
+			},
+			"edgeToEdgeEnabled": true,
+			"package": "com.viralapps.myapp"
+		},
+		"plugins": [
+			"expo-system-ui",
+			"expo-router",
+			"expo-secure-store",
+			"expo-web-browser",
+			[
+				"expo-splash-screen",
+				{
+					"backgroundColor": "#030712",
+					"image": "./assets/expo/splash-icon.png",
+					"imageWidth": 200,
+					"resizeMode": "contain"
+				}
+			],
+			[
+				"expo-image-picker",
+				{
+					"photosPermission": "This app needs access to your photo library to add product images for your listings. This helps customers see your products clearly.",
+					"cameraPermission": "This app needs access to your camera to take photos of your products for your listings. This helps you showcase your items to customers."
+				}
+			]
+		]
+	}
+}

@@ -1,4 +1,4 @@
-# @lalbag/ui/expo
+# @myapp/ui/expo
 
 A reusable UI component library for React Native Expo apps, featuring theme-aware components with advanced memoization and optimization strategies.
 
@@ -13,7 +13,7 @@ A reusable UI component library for React Native Expo apps, featuring theme-awar
 ## Installation
 
 ```bash
-pnpm add @lalbag/ui/expo
+pnpm add @myapp/ui/expo
 ```
 
 ## Quick Start
@@ -24,7 +24,7 @@ Each app needs to register its own SVG assets:
 
 ```tsx
 // src/config/svg.ts
-import { registerSvgAssets } from "@lalbag/ui/expo"
+import { registerSvgAssets } from "@myapp/ui/expo"
 
 // Import SVG assets
 import female from "../../assets/icons/female.svg"
@@ -45,7 +45,7 @@ registerSvgAssets({
 // src/app/_layout.tsx
 import "@/config/app.css"
 import "@/config/svg" // Register SVG assets
-import { Alert, Toast } from "@lalbag/ui/expo"
+import { Alert, Toast } from "@myapp/ui/expo"
 
 export default function RootLayout() {
 	return <Stack>{/* Your app screens */}</Stack>
@@ -56,7 +56,7 @@ export default function RootLayout() {
 
 ```tsx
 // src/app/(auth)/login.tsx
-import { Alert, Button, Svg, Text, TextInput } from "@lalbag/ui/expo"
+import { Alert, Button, Svg, Text, TextInput } from "@myapp/ui/expo"
 import { View } from "react-native"
 
 export default function LoginScreen() {
@@ -76,7 +76,7 @@ export default function LoginScreen() {
 A flexible SVG component that works with app-specific assets.
 
 ```tsx
-import { Svg } from "@lalbag/ui/expo"
+import { Svg } from "@myapp/ui/expo"
 
 // Basic usage
 <Svg name="logo" width={100} height={50} />
@@ -111,7 +111,7 @@ import {
   Picker,
   OtpInput,
   colors
-} from "@lalbag/ui/expo"
+} from "@myapp/ui/expo"
 
 // Use components with theme support
 <Button variant="default" onPress={() => {}}>
@@ -133,11 +133,11 @@ import {
 
 This library is designed to work across multiple Expo apps in a monorepo:
 
-### App 1: Seller Mobile
+### App 1
 
 ```tsx
-// apps/seller-mobile/src/config/svg.ts
-import { registerSvgAssets } from "@lalbag/ui/expo"
+// apps/mobile-app1/src/config/svg.ts
+import { registerSvgAssets } from "@myapp/ui/expo"
 
 // Import SVG assets
 import female from "../../assets/icons/female.svg"
@@ -152,11 +152,11 @@ registerSvgAssets({
 })
 ```
 
-### App 2: Customer Mobile
+### App 2
 
 ```tsx
-// apps/customer-mobile/src/config/svg.ts
-import { registerSvgAssets } from "@lalbag/ui/expo"
+// apps/mobile-app2/src/config/svg.ts
+import { registerSvgAssets } from "@myapp/ui/expo"
 
 // Import SVG assets
 import cart from "../../assets/icons/cart.svg"
@@ -201,7 +201,7 @@ Get all registered SVG names (useful for debugging).
 **Example:**
 
 ```tsx
-import { getRegisteredSvgNames } from "@lalbag/ui/expo"
+import { getRegisteredSvgNames } from "@myapp/ui/expo"
 
 // Get all registered SVG names
 const registeredSvgs = getRegisteredSvgNames()
@@ -345,7 +345,7 @@ interface ButtonProps {
 #### **Usage**
 
 ```tsx
-import { Button } from "@lalbag/ui/expo"
+import { Button } from "@myapp/ui/expo"
 
 // Basic usage
 <Button onPress={handlePress}>Click me</Button>
@@ -392,7 +392,7 @@ interface TextProps {
 #### **Usage**
 
 ```tsx
-import { Text } from "@lalbag/ui/expo"
+import { Text } from "@myapp/ui/expo"
 
 // Basic usage
 <Text>Enter your phone number</Text>
@@ -432,7 +432,7 @@ interface TextInputProps {
 #### **Usage**
 
 ```tsx
-import { TextInput } from "@lalbag/ui/expo"
+import { TextInput } from "@myapp/ui/expo"
 
 // Basic usage
 <TextInput placeholder="Enter your email" className="mb-4" />
@@ -488,7 +488,7 @@ interface OtpInputRef {
 #### **Usage**
 
 ```tsx
-import { OtpInput, type OtpInputRef, Text, Button } from "@lalbag/ui/expo"
+import { OtpInput, type OtpInputRef, Text, Button } from "@myapp/ui/expo"
 import { useRef, useState } from "react"
 import { View } from "react-native"
 
@@ -556,7 +556,7 @@ interface IconProps {
 #### **Usage**
 
 ```tsx
-import { Icon } from "@lalbag/ui/expo"
+import { Icon } from "@myapp/ui/expo"
 
 // Basic usage (automatic theming)
 <Icon name="person" />
@@ -609,7 +609,7 @@ interface AlertProps {
 #### **Usage**
 
 ```tsx
-import { Alert, Toast } from "@lalbag/ui/expo"
+import { Alert, Toast } from "@myapp/ui/expo"
 
 // Inline Alert (static, persistent)
 <Alert
@@ -684,7 +684,7 @@ interface PickerRef {
 #### **Usage**
 
 ```tsx
-import { Picker, type PickerRef, type PickerItem, Button } from "@lalbag/ui/expo"
+import { Picker, type PickerRef, type PickerItem, Button } from "@myapp/ui/expo"
 import { useRef, useState } from "react"
 import { View } from "react-native"
 
@@ -781,7 +781,7 @@ A cascading picker for Bangladesh districts and thanas with bilingual support.
 ### Quick Start
 
 ```tsx
-import { DistrictPicker } from "@lalbag/ui/expo"
+import { DistrictPicker } from "@myapp/ui/expo"
 import { useState } from "react"
 
 function LocationForm() {
@@ -866,4 +866,4 @@ function ShopSetupForm() {
 
 ## License
 
-Private - Lalbag Monorepo
+Private - myapp Monorepo

@@ -1,6 +1,6 @@
-import { type LoginRequest, type OtpRequest, type SignupRequest } from "@lalbag/schemas"
-import { type OtpResponse, type TokenResponse } from "@lalbag/types"
-import { getDeviceInfo } from "@lalbag/utils/expo"
+import { type LoginRequest, type OtpRequest, type SignupRequest } from "@myapp/schemas"
+import { type OtpResponse, type TokenResponse } from "@myapp/types"
+import { getDeviceInfo } from "@myapp/utils/expo"
 
 import { api, logOut, refreshTokens } from "./api"
 import { useAuthStore } from "./store"

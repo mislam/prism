@@ -1,5 +1,5 @@
 {
-	"_comment": "Shared TypeScript configuration for Lalbag monorepo packages. Extend this file in package tsconfig.json files.",
+	"_comment": "Shared TypeScript configuration for myapp monorepo packages. Extend this file in package tsconfig.json files.",
 	"compilerOptions": {
 		"target": "esnext",
 		"lib": ["es2022", "dom"],

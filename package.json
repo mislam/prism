@@ -1,12 +1,12 @@
 {
-	"name": "lalbag",
+	"name": "myapp",
 	"version": "0.1.0",
 	"private": true,
 	"scripts": {
 		"dev:up": "./scripts/dev-up.sh",
 		"dev:down": "docker compose down",
-		"dev:api": "pnpm --filter @lalbag/api dev",
-		"dev:seller-mobile": "pnpm --filter @lalbag/seller-mobile dev",
+		"dev:api": "pnpm --filter @myapp/api dev",
+		"dev:mobile": "pnpm --filter @myapp/mobile dev",
 		"dev:tunnel": "cloudflared tunnel --config cloudflared.yaml run",
 		"db:push": "drizzle-kit push",
 		"db:reset": "./scripts/db-reset.sh",

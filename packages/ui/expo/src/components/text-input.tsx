@@ -1,6 +1,6 @@
 import { forwardRef, memo, useMemo } from "react"
 
-import { cn } from "@lalbag/utils/expo"
+import { cn } from "@myapp/utils/expo"
 
 import { TextInput as RNTextInput, type TextInputProps as RNTextInputProps } from "react-native"
 

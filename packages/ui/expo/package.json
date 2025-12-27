@@ -1,5 +1,5 @@
 {
-	"name": "@lalbag/ui/expo",
+	"name": "@myapp/ui/expo",
 	"version": "0.1.0",
 	"private": true,
 	"main": "src/index.ts",
@@ -9,8 +9,8 @@
 		"lint:fix": "eslint src --fix"
 	},
 	"dependencies": {
-		"@lalbag/utils/expo": "workspace:*",
-		"@lalbag/utils/shared": "workspace:*",
+		"@myapp/utils/expo": "workspace:*",
+		"@myapp/utils/shared": "workspace:*",
 		"nativewind": "^4.1.23"
 	},
 	"devDependencies": {

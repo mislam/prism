@@ -1,4 +1,4 @@
-import { PRODUCT_STATUSES } from "@lalbag/schemas"
+import { PRODUCT_STATUSES } from "@myapp/schemas"
 import { createId } from "@paralleldrive/cuid2"
 import { sql } from "drizzle-orm"
 import {

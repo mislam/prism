@@ -4,7 +4,7 @@ import {
 	otpRequestSchema,
 	refreshTokensSchema,
 	signupSchema,
-} from "@lalbag/schemas"
+} from "@myapp/schemas"
 import { eq } from "drizzle-orm"
 import { sign } from "hono/jwt"
 
@@ -12,8 +12,8 @@ import { AUTH_CONFIG } from "./config"
 
 import type { OtpVerificationResult } from "./types"
 import type { Handler } from "@/utils/validation"
-import type { DeviceInfo } from "@lalbag/schemas"
-import type { OtpResponse, TokenResponse } from "@lalbag/types"
+import type { DeviceInfo } from "@myapp/schemas"
+import type { OtpResponse, TokenResponse } from "@myapp/types"
 import type { Context, Hono } from "hono"
 
 import { getDb } from "@/adapters/database"

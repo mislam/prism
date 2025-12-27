@@ -2,22 +2,22 @@
 
 ## Overview
 
-The `@lalbag/auth/expo` package provides a comprehensive OTP-based authentication system for Expo/React Native applications. It fully integrates with the [Lalbag Hono API](../../../apps/api) and provides secure, user-friendly authentication with automatic token refresh and robust error handling.
+The `@myapp/auth/expo` package provides a comprehensive OTP-based authentication system for Expo/React Native applications. It fully integrates with the [myapp Hono API](../../../apps/api) and provides secure, user-friendly authentication with automatic token refresh and robust error handling.
 
 ## Installation
 
 ```bash
 # Add to your app's package.json
-pnpm add @lalbag/auth/expo
+pnpm add @myapp/auth/expo
 
 # Or if using npm
-npm install @lalbag/auth/expo
+npm install @myapp/auth/expo
 ```
 
 ## Quick Start
 
 ```typescript
-import { useAuthStore, sendOtp, logIn, signUp, logOut, api } from "@lalbag/auth/expo"
+import { useAuthStore, sendOtp, logIn, signUp, logOut, api } from "@myapp/auth/expo"
 
 // Use the auth store
 const { isAuthenticated, isLoading, error } = useAuthStore()
@@ -174,7 +174,7 @@ The package automatically collects and sends device information for security tra
 ## Package Structure
 
 ```
-@lalbag/auth/expo/
+@myapp/auth/expo/
 ├── src/
 │   ├── index.ts    # Main exports
 │   ├── api.ts      # Axios client + token management
@@ -285,9 +285,9 @@ The package includes development tools for debugging authentication:
 
 ## Integration with Backend
 
-The package fully complies with the [Lalbag Hono API authentication system](../../../apps/api/docs/auth.md):
+The package fully complies with the [myapp Hono API authentication system](../../../apps/api/docs/auth.md):
 
-- **Shared Types**: Uses `@lalbag/types` package for type safety
+- **Shared Types**: Uses `@myapp/types` package for type safety
 - **Consistent Error Handling**: Matches backend error response format
 - **Device Information**: Sends comprehensive device data
 - **Token Management**: Implements same token refresh strategy
@@ -299,21 +299,21 @@ The package requires the following environment variable:
 
 ```typescript
 // .env
-EXPO_PUBLIC_API_URL=https://api.lalbag.com
+EXPO_PUBLIC_API_URL=https://api.myapp.com
 ```
 
 For development, you can use:
 
 ```typescript
-EXPO_PUBLIC_API_URL=https://api.redbag.dev
+EXPO_PUBLIC_API_URL=https://api.myapp.dev
 ```
 
 ## Dependencies
 
 The package depends on:
 
-- `@lalbag/types` - Shared type definitions
-- `@lalbag/utils/expo` - Expo utilities
+- `@myapp/types` - Shared type definitions
+- `@myapp/utils/expo` - Expo utilities
 - `axios` - HTTP client
 - `jwt-decode` - JWT token decoding
 - `zustand` - State management
@@ -324,5 +324,5 @@ The package depends on:
 The package is fully typed and exports all necessary types:
 
 ```typescript
-import type { AuthStore, AuthState, UIState } from "@lalbag/auth/expo"
+import type { AuthStore, AuthState, UIState } from "@myapp/auth/expo"
 ```

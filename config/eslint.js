@@ -1,5 +1,5 @@
 /**
- * Shared ESLint configuration for Lalbag monorepo
+ * Shared ESLint configuration for myapp monorepo
  * Works for both packages and Expo apps
  * Uses flat config format for ESLint 9+
  */

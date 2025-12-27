@@ -3,7 +3,7 @@ import {
 	imageUploadSchema,
 	productQuerySchema,
 	updateProductSchema,
-} from "@lalbag/schemas"
+} from "@myapp/schemas"
 import { and, desc, eq, ilike, or, sql } from "drizzle-orm"
 
 import { requireAuth } from "../modules/auth/middleware"

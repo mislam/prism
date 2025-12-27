@@ -9,5 +9,5 @@ bun.lockb
 .wrangler/
 .expo/
 /apps/api/dist/
-/apps/seller-mobile/ios/
-/apps/seller-mobile/android/
+/apps/mobile/ios/
+/apps/mobile/android/

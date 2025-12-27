@@ -10,7 +10,7 @@ interface BulkSmsResponse {
 }
 
 export const sendOTP = async (c: Context, phone: string, otp: string) => {
-	const message = `Your Lalbag OTP is ${otp}`
+	const message = `Your myapp OTP is ${otp}`
 
 	// Development: log OTP instead of sending
 	if (isDev(c)) {

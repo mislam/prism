@@ -252,7 +252,7 @@ const DISTRICTS: District[] = [
 			["Khilgaon", "খিলগাঁও"],
 			["Khilkhet", "খিলক্ষেত"],
 			["Kotwali", "কোতয়ালী"],
-			["Lalbagh", "লালবাগ"],
+			["myapph", "লালবাগ"],
 			["Mirpur", "মিরপুর"],
 			["Mohammadpur", "মোহাম্মদপুর"],
 			["Motijheel", "মতিঝিল"],

@@ -2,7 +2,7 @@
 
 ## Overview
 
-The `@lalbag/auth/expo` package includes a sophisticated API client built on Axios that provides automatic authentication, token management, error handling, and device information injection. The client fully integrates with the [Lalbag Hono API](../../../apps/api) and implements all the security and error handling patterns.
+The `@myapp/auth/expo` package includes a sophisticated API client built on Axios that provides automatic authentication, token management, error handling, and device information injection. The client fully integrates with the [myapp Hono API](../../../apps/api) and implements all the security and error handling patterns.
 
 ## API Client Configuration
 
@@ -42,8 +42,8 @@ declare global {
 **Usage:**
 
 ```typescript
-// Development: https://api.redbag.dev
-// Production: https://api.lalbag.com
+// Development: https://api.myapp.dev
+// Production: https://api.myapp.com
 const baseURL = process.env.EXPO_PUBLIC_API_URL
 ```
 
@@ -323,7 +323,7 @@ import {
 	type LoginRequest,
 	type TokenResponse,
 	type ErrorResponse,
-} from "@lalbag/types"
+} from "@myapp/types"
 ```
 
 **Type-Safe API Calls:**
@@ -415,9 +415,9 @@ logger.debug(`${errorCode}: ${errorMessage}`)
 
 ## Integration with Backend
 
-The API client fully integrates with the [Lalbag Hono API](../../../apps/api):
+The API client fully integrates with the [myapp Hono API](../../../apps/api):
 
-- **Shared Types**: Uses `@lalbag/types` for type safety
+- **Shared Types**: Uses `@myapp/types` for type safety
 - **Consistent Error Handling**: Matches backend error format
 - **Authentication Flow**: Implements same auth patterns
 - **Device Information**: Sends comprehensive device data

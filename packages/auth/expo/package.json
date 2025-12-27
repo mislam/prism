@@ -1,5 +1,5 @@
 {
-	"name": "@lalbag/auth/expo",
+	"name": "@myapp/auth/expo",
 	"version": "0.1.0",
 	"private": true,
 	"main": "src/index.ts",
@@ -10,8 +10,9 @@
 		"lint:fix": "eslint src --fix"
 	},
 	"dependencies": {
-		"@lalbag/types": "workspace:*",
-		"@lalbag/utils/expo": "workspace:*",
+		"@myapp/schemas": "workspace:*",
+		"@myapp/types": "workspace:*",
+		"@myapp/utils/expo": "workspace:*",
 		"axios": "^1.11.0",
 		"jwt-decode": "^4.0.0",
 		"zustand": "^5.0.7"

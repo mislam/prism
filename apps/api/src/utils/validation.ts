@@ -16,11 +16,11 @@ export type Handler<T extends z.ZodType> = (
  * @returns Hono middleware for JSON validation
  */
 export const validate = <T extends z.ZodType>(schema: T) =>
-	zValidator("json", schema, (result, c: Context<{ Variables: { validated: z.infer<T> } }>) => {
+	zValidator("json", schema, (result, c) => {
 		if (!result.success) {
 			return res.validationError(c, result.error.issues)
 		}
-		c.set("validated", result.data)
+		;(c as Context<{ Variables: { validated: z.infer<T> } }>).set("validated", result.data)
 	})
 
 /**
@@ -29,9 +29,9 @@ export const validate = <T extends z.ZodType>(schema: T) =>
  * @returns Hono middleware for query parameter validation
  */
 export const validateQuery = <T extends z.ZodType>(schema: T) =>
-	zValidator("query", schema, (result, c: Context<{ Variables: { validated: z.infer<T> } }>) => {
+	zValidator("query", schema, (result, c) => {
 		if (!result.success) {
 			return res.validationError(c, result.error.issues)
 		}
-		c.set("validated", result.data)
+		;(c as Context<{ Variables: { validated: z.infer<T> } }>).set("validated", result.data)
 	})

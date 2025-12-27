@@ -3,7 +3,7 @@
 		{ "path": ".." },
 		{ "path": "../packages" },
 		{ "path": "../apps/api" },
-		{ "path": "../apps/seller-mobile" },
+		{ "path": "../apps/mobile" },
 	],
 	"settings": {
 		"editor.defaultFormatter": "esbenp.prettier-vscode",
@@ -16,7 +16,7 @@
 			"source.fixAll.eslint": "always",
 		},
 		"eslint.validate": ["javascript", "javascriptreact", "typescript", "typescriptreact"],
-		"eslint.workingDirectories": ["apps/api", "apps/seller-mobile"],
+		"eslint.workingDirectories": ["apps/api", "apps/mobile"],
 		"files.associations": {
 			"*.css": "tailwindcss",
 		},

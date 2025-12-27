@@ -1,4 +1,4 @@
-import { shopSchema } from "@lalbag/schemas"
+import { shopSchema } from "@myapp/schemas"
 import { eq } from "drizzle-orm"
 
 import { requireAuth } from "../auth/middleware"

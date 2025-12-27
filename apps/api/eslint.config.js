@@ -47,6 +47,7 @@ const typeCheckedRules = {
 	"@typescript-eslint/no-misused-spread": "off",
 	"@typescript-eslint/related-getter-setter-pairs": "off",
 	"@typescript-eslint/prefer-literal-enum-member": "off",
+	"@typescript-eslint/no-useless-default-assignment": "off",
 
 	// Stylistic rules that might conflict with Prettier
 	"@typescript-eslint/consistent-indexed-object-style": "off",

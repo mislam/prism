@@ -2,7 +2,7 @@
 set -e
 
 # Configuration
-PROJECT_NAME="lalbag"
+PROJECT_NAME="myapp"
 SERVICES="postgres neon-proxy minio minio-mc"
 
 # Colors

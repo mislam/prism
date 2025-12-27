@@ -2,7 +2,7 @@
 set -e
 
 # Configuration
-PROJECT_NAME="lalbag"
+PROJECT_NAME="myapp"
 
 # Colors
 GREEN='\033[32m'

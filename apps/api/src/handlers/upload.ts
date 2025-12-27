@@ -1,4 +1,4 @@
-import { directUploadQuerySchema, presignedUrlSchema } from "@lalbag/schemas"
+import { directUploadQuerySchema, presignedUrlSchema } from "@myapp/schemas"
 import { createId } from "@paralleldrive/cuid2"
 
 import { requireAuth } from "../modules/auth/middleware"

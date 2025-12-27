@@ -12,7 +12,7 @@
 		"baseUrl": ".",
 		"paths": {
 			"@/*": ["./src/*"],
-			"@lalbag/types": ["../../packages/types"]
+			"@myapp/types": ["../../packages/types"]
 		}
 	}
 }

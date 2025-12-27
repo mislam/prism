@@ -1,9 +1,9 @@
-# Lalbag (monorepo)
+# Expo + Hono starter powered by Turborepo
 
-A modern TypeScript-first marketplace built with a scalable monorepo architecture, containing:
+A modern, TypeScript-first monorepo starter with a scalable architecture, including:
 
 - **`apps/api`**: Hono API for Cloudflare Workers
-- **`apps/seller-mobile`**: React Native mobile app with Expo
+- **`apps/mobile`**: React Native mobile app with Expo
 - **`packages/types`**: Shared type definitions and validation schemas
 - **Infrastructure**: Docker Compose for local development
 
@@ -35,7 +35,7 @@ pnpm install
 cp apps/api/.dev.vars.example apps/api/.dev.vars
 
 # Generate JWT secret
-pnpm --filter @lalbag/api gen:jwt-secret
+pnpm --filter @myapp/api gen:jwt-secret
 ```
 
 ### Development
@@ -46,7 +46,7 @@ pnpm dev:up
 
 # Start individual services:
 pnpm dev:api            # Start Hono API development server
-pnpm dev:seller-mobile  # Start Expo development server
+pnpm dev:mobile  # Start Expo development server
 
 # Stop infrastructure
 pnpm dev:down
@@ -61,7 +61,7 @@ We use Cloudflare Tunnel to expose our local development environments over a pub
 
 #### Setup Tunnels
 
-1. Create a DNS `A record` for the domain `redbag.dev`:
+1. Create a DNS `A record` for the domain `myapp.dev`:
 
    | Type | Name | Value     | Proxy | TTL  |
    | ---- | ---- | --------- | ----- | ---- |
@@ -79,7 +79,7 @@ We use Cloudflare Tunnel to expose our local development environments over a pub
 4. **Create the Tunnel**
 
    ```sh
-   cloudflared tunnel create --cred-file ~/.cloudflared/redbag-dev.json redbag-dev
+   cloudflared tunnel create --cred-file ~/.cloudflared/myapp-dev.json myapp-dev
    ```
 
 5. **Create Tunnel Routes**
@@ -87,10 +87,9 @@ We use Cloudflare Tunnel to expose our local development environments over a pub
    Create four DNS CNAME records to the tunnel:
 
    ```bash
-   cloudflared tunnel route dns redbag-dev www.redbag.dev
-   cloudflared tunnel route dns redbag-dev seller.redbag.dev
-   cloudflared tunnel route dns redbag-dev api.redbag.dev
-   cloudflared tunnel route dns redbag-dev media-cdn.redbag.dev
+   cloudflared tunnel route dns myapp-dev www.myapp.dev
+   cloudflared tunnel route dns myapp-dev api.myapp.dev
+   cloudflared tunnel route dns myapp-dev media-cdn.myapp.dev
    ```
 
 6. **Configure Tunnel Routes**
@@ -98,33 +97,30 @@ We use Cloudflare Tunnel to expose our local development environments over a pub
    Take a look into `cloudflared.yaml`:
 
    ```yaml
-   tunnel: redbag-dev
-   credentials-file: ~/.cloudflared/redbag-dev.json
+   tunnel: myapp-dev
+   credentials-file: ~/.cloudflared/myapp-dev.json
 
    ingress:
-     - hostname: www.redbag.dev # <- Consumer app (SvelteKit)
+     - hostname: www.myapp.dev # <- Consumer app (SvelteKit)
        service: http://localhost:5173
-     - hostname: seller.redbag.dev # <- Seller app (SvelteKit)
-       service: http://localhost:5174
-     - hostname: api.redbag.dev # <- Hono API (Wrangler)
+     - hostname: api.myapp.dev # <- Hono API (Wrangler)
        service: http://localhost:8787
-     - hostname: media-cdn.redbag.dev # <- MinIO API
+     - hostname: media-cdn.myapp.dev # <- MinIO API
        service: http://localhost:9000
      - service: http_status:404 # <- Fallback
    ```
 
-7. **Redirect redbag.dev → www.redbag.dev**
-   - Open to Cloudflare dashboard for `redbag.dev`
+7. **Redirect myapp.dev → www.myapp.dev**
+   - Open to Cloudflare dashboard for `myapp.dev`
    - Go to `Rules` and create a new `Redirect Rule`.
-   - Name it `Redirect redbag.dev → www.redbag.dev`.
-   - Select `Wildcard pattern` with request URL `https://redbag.dev/*` and target URL `https://www.redbag.dev/${1}` with 301 status code.
+   - Name it `Redirect myapp.dev → www.myapp.dev`.
+   - Select `Wildcard pattern` with request URL `https://myapp.dev/*` and target URL `https://www.myapp.dev/${1}` with 301 status code.
 
 8. **Bypass Cache**
    - Go to `Rules` and create a new `Cache Rule`.
    - Name it `Bypass cache for dev websites`.
    - Use custom filter expression when:
-     - `Hostname` `equals` to `www.redbag.dev` OR
-     - `Hostname` `equals` to `seller.redbag.dev`
+     - `Hostname` `equals` to `www.myapp.dev`
    - Then `Bypass cache`. Also set `Browser TTL` to `Bypass cache`.
 
 9. **Run Tunnel:**
@@ -138,7 +134,7 @@ We use Cloudflare Tunnel to expose our local development environments over a pub
 Keep the tunnel running on a dedicated terminal. And for development, use tmux to split our terminal and run both API and Expo servers simultaneously:
 
 - **Top pane**: Run `pnpm dev:api` for the Hono API server
-- **Bottom pane**: Run `pnpm dev:seller-mobile` for the Expo development server
+- **Bottom pane**: Run `pnpm dev:mobile` for the Expo development server
 
 ### Database Operations
 
@@ -185,10 +181,10 @@ The hooks run the following pipeline:
 ## 📁 Project Structure
 
 ```
-lalbag/                   # Monorepo
+monorepo/                 # Monorepo root
 ├── apps/
 │   ├── api/              # Hono API for Cloudflare Workers
-│   └── seller-mobile/    # React Native mobile app with Expo
+│   └── mobile/    # React Native mobile app with Expo
 ├── packages/
 │   └── types/            # Shared type definitions and validation schemas
 ├── scripts/              # Development scripts

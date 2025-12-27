@@ -1,6 +1,6 @@
 import { forwardRef, memo, useImperativeHandle, useRef, useState } from "react"
 
-import { cn, logger } from "@lalbag/utils/expo"
+import { cn, logger } from "@myapp/utils/expo"
 
 import {
 	TextInput as RNTextInput,
