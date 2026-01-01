@@ -146,7 +146,7 @@ api.interceptors.response.use(
 export const sendOtp = async (req: OtpRequest) => {
 	useAuthStore.setState({ isLoading: true, error: null })
 	try {
-		const { data } = await api.post<OtpResponse>("/auth/otp", req)
+		const { data } = await api.post<OtpResponse>("/auth/phone/otp", req)
 		useAuthStore.setState({ isLoading: false, phone: req.phone, otpSent: true })
 		return { userExists: data.userExists }
 	} catch (error) {
@@ -159,7 +159,7 @@ export const sendOtp = async (req: OtpRequest) => {
 
 ```typescript
 const { userExists } = await sendOtp({
-	phone: "01712345678",
+	phone: "9876543210",
 	purpose: "login",
 })
 ```
@@ -169,11 +169,11 @@ const { userExists } = await sendOtp({
 **Service Functions:**
 
 ```typescript
-export const signUp = async (req: SignupRequest) => {
+export const signUpWithPhone = async (req: PhoneSignupRequest) => {
 	useAuthStore.setState({ isLoading: true, error: null })
 	try {
 		injectDeviceInfo(req)
-		const { data } = await api.post<TokenResponse>("/auth/signup", req)
+		const { data } = await api.post<TokenResponse>("/auth/phone/signup", req)
 		useAuthStore.setState({
 			accessToken: data.accessToken,
 			refreshToken: data.refreshToken,
@@ -210,7 +210,7 @@ export function getDeviceInfo() {
 **Automatic Injection:**
 
 ```typescript
-const injectDeviceInfo = (req: SignupRequest | LoginRequest) => {
+const injectDeviceInfo = (req: PhoneSignupRequest | PhoneSignInRequest) => {
 	req.deviceInfo = getDeviceInfo()
 }
 ```
@@ -279,8 +279,8 @@ const response = await api.get("/health")
 
 ```typescript
 // Automatically handles authentication
-const products = await api.get("~/products")
-const order = await api.post("~/orders", orderData)
+const profile = await api.get("~/user/profile")
+const updatedProfile = await api.put("~/user/profile", { name: "John Doe" })
 ```
 
 ### 3. Error Handling
@@ -289,7 +289,7 @@ const order = await api.post("~/orders", orderData)
 
 ```typescript
 try {
-	const response = await api.get("~/products")
+	const response = await api.get("~/user/profile")
 	// Handle success
 } catch (error) {
 	// Error is already handled by interceptors
@@ -319,8 +319,8 @@ const { isLoading, error } = useAuthStore()
 import {
 	type OtpRequest,
 	type OtpResponse,
-	type SignupRequest,
-	type LoginRequest,
+	type PhoneSignupRequest,
+	type PhoneSignInRequest,
 	type TokenResponse,
 	type ErrorResponse,
 } from "@myapp/types"
@@ -330,8 +330,8 @@ import {
 
 ```typescript
 // Full type safety with shared types
-const { data } = await api.post<TokenResponse>("/auth/login", loginData)
-const { data } = await api.get<Product[]>("~/products")
+const { data } = await api.post<TokenResponse>("/auth/phone/login", loginData)
+const { data } = await api.get<UserProfile>("~/user/profile")
 ```
 
 ## Security Features

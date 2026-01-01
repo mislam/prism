@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from "react"
 
-import { logIn, sendOtp, signUp, useAuthStore } from "@myapp/auth/expo"
+import { sendOtp, signInWithPhone, signUpWithPhone, useAuthStore } from "@myapp/auth/expo"
 import { Alert, BackButton, Button, OtpInput, Text } from "@myapp/ui/expo"
 import { KeyboardAwareScrollView } from "react-native-keyboard-controller"
 import { useSafeAreaInsets } from "react-native-safe-area-context"
@@ -53,7 +53,7 @@ export default function OtpScreen() {
 					return false
 				}
 
-				await signUp({
+				await signUpWithPhone({
 					phone,
 					code,
 					name,
@@ -68,7 +68,7 @@ export default function OtpScreen() {
 				return true
 			} else {
 				// For login, proceed with login
-				await logIn({ phone, code })
+				await signInWithPhone({ phone, code })
 				router.replace("/")
 				return true
 			}

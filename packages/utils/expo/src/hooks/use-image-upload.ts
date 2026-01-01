@@ -3,6 +3,7 @@ import { useCallback, useEffect, useMemo, useState } from "react"
 import * as ImageManipulator from "expo-image-manipulator"
 import * as ImagePicker from "expo-image-picker"
 
+import { logger } from "../logger"
 import {
 	getDisplayImageUrl,
 	type ImageSize,
@@ -274,7 +275,7 @@ export const useImageUpload = ({
 				return imageUrl
 			}
 
-			console.log("Starting upload for:", imageUrl)
+			logger.debug(`Starting upload for: ${imageUrl}`)
 
 			// Mark as uploading
 			setUploadingImages((prev) => new Set(prev).add(imageUrl))
@@ -282,11 +283,11 @@ export const useImageUpload = ({
 			try {
 				// Generate a single base image ID for all sizes (CUID format)
 				const baseImageId = Math.random().toString(36).substr(2, 9)
-				console.log("Generated base imageId:", baseImageId)
+				logger.debug(`Generated base imageId: ${baseImageId}`)
 
 				// Process image into multiple sizes
 				const processedImages = await processImage(imageUrl)
-				console.log("Processed images:", processedImages.length)
+				logger.debug(`Processed images: ${processedImages.length}`)
 
 				// Upload each size using the same base image ID
 				const uploadPromises = processedImages.map((processedImage) =>
@@ -294,7 +295,7 @@ export const useImageUpload = ({
 				)
 
 				await Promise.all(uploadPromises)
-				console.log("All uploads completed for base imageId:", baseImageId)
+				logger.debug(`All uploads completed for base imageId: ${baseImageId}`)
 
 				// Mark as uploaded
 				setUploadedImages((prev) => new Set(prev).add(imageUrl))
@@ -324,7 +325,7 @@ export const useImageUpload = ({
 	// Upload all pending images
 	const uploadPending = useCallback(async () => {
 		const pendingImages = imageItems.filter((item) => item.status === "preview")
-		console.log("Pending images to upload:", pendingImages.length)
+		logger.debug(`Pending images to upload: ${pendingImages.length}`)
 
 		if (pendingImages.length === 0) {
 			return []
@@ -336,9 +337,9 @@ export const useImageUpload = ({
 			// Upload each pending image sequentially
 			const uploadResults: Array<{ oldUrl: string; newImageId: string }> = []
 			for (const item of pendingImages) {
-				console.log("Uploading image:", item.url)
+				logger.debug(`Uploading image: ${item.url}`)
 				const uploadedImageId = await uploadImage(item.url)
-				console.log("Uploaded imageId:", uploadedImageId)
+				logger.debug(`Uploaded imageId: ${uploadedImageId}`)
 				uploadResults.push({ oldUrl: item.url, newImageId: uploadedImageId })
 			}
 
@@ -348,7 +349,7 @@ export const useImageUpload = ({
 				return result ? result.newImageId : url
 			})
 
-			console.log("Updated images array:", newImages)
+			logger.debug(`Updated images array: ${newImages}`)
 			onImagesChange(newImages)
 
 			// Return the uploaded imageIds directly

@@ -4,7 +4,6 @@ interface AuthState {
 	refreshToken: string | null
 	isAuthenticated: boolean
 	isAuthLoading: boolean // Loading auth state from secure storage
-	isSeller: boolean // true = seller, false = buyer/needs onboarding
 }
 
 // UI state (doesn't persist)

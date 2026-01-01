@@ -3,10 +3,10 @@
  * Simple reorder using tap to select and tap to place
  */
 
-import { useEffect, useState } from "react"
+import { useState } from "react"
 
 import { colors, Icon, Text } from "@myapp/ui/expo"
-import { getDisplayImageUrl, isPreviewImage } from "@myapp/utils/expo"
+import { getDisplayImageUrl } from "@myapp/utils/expo"
 
 import { ActivityIndicator, Image, LayoutAnimation, TouchableOpacity, View } from "react-native"
 

@@ -311,9 +311,9 @@ export default function DemoScreen() {
 									<Text className="text-xs">32x32</Text>
 								</View>
 								<View className="items-center">
-									<Svg name="logo" width={96} height={32} />
+									<Svg name="logo" width={64} height={64} />
 									<Text className="mt-2 text-xs">logo</Text>
-									<Text className="text-xs">96x32</Text>
+									<Text className="text-xs">64x64</Text>
 								</View>
 							</View>
 						</View>
@@ -334,7 +334,7 @@ export default function DemoScreen() {
 									<Text className="mt-2 text-sm font-medium">pink-500</Text>
 								</View>
 								<View className="items-center">
-									<Svg name="logo" width={96} height={32} color={colors.yellow[500]} />
+									<Svg name="logo" width={64} height={64} color={colors.yellow[500]} />
 									<Text className="mt-2 text-sm font-medium">yellow-500</Text>
 								</View>
 							</View>

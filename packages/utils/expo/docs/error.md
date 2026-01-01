@@ -2,7 +2,7 @@
 
 ## Overview
 
-This guide provides comprehensive error handling patterns for Expo/React Native applications using the myapp packages. The system provides consistent error responses, user-friendly error messages, and robust error recovery mechanisms that integrate seamlessly with the [myapp Hono API error handling](../../../apps/api/docs/error.md).
+This guide provides error handling patterns for Expo/React Native applications using the myapp packages. The system provides consistent error responses, user-friendly error messages, and robust error recovery mechanisms that integrate seamlessly with the [myapp Hono API error handling](../../../apps/api/docs/error.md).
 
 ## Error Response Format
 
@@ -20,30 +20,26 @@ All error responses follow a consistent structure that matches the backend API:
 
 ### 1. Authentication Errors (401)
 
-| Code                    | Description              | App Behavior                 |
-| ----------------------- | ------------------------ | ---------------------------- |
-| `MISSING_TOKEN`         | Access token required    | Redirect to login            |
-| `INVALID_TOKEN`         | Invalid access token     | Redirect to login            |
-| `EXPIRED_TOKEN`         | Access token expired     | Automatic refresh and retry  |
-| `INVALID_REFRESH_TOKEN` | Invalid refresh token    | Logout and redirect to login |
-| `OTP_INVALID`           | Invalid OTP code         | Show error message           |
-| `EXPIRED_OTP`           | OTP has expired          | Show error message           |
-| `OTP_MAX_ATTEMPTS`      | Too many failed attempts | Show error message           |
+| Code                    | Description           | App Behavior                 |
+| ----------------------- | --------------------- | ---------------------------- |
+| `MISSING_TOKEN`         | Access token required | Redirect to login            |
+| `INVALID_TOKEN`         | Invalid access token  | Redirect to login            |
+| `EXPIRED_TOKEN`         | Access token expired  | Automatic refresh and retry  |
+| `INVALID_REFRESH_TOKEN` | Invalid refresh token | Logout and redirect to login |
 
 ### 2. Rate Limiting Errors (429)
 
-| Code               | Description           | App Behavior                 |
-| ------------------ | --------------------- | ---------------------------- |
-| `RATE_LIMITED`     | Too many requests     | Show error with retry option |
-| `OTP_RATE_LIMITED` | Too many OTP requests | Show countdown timer         |
+| Code           | Description       | App Behavior                 |
+| -------------- | ----------------- | ---------------------------- |
+| `RATE_LIMITED` | Too many requests | Show error with retry option |
 
-### 3. User Management Errors (404/409)
+### 3. Client Errors (400/404/409)
 
-| Code                 | Description             | App Behavior            |
-| -------------------- | ----------------------- | ----------------------- |
-| `USER_NOT_FOUND`     | User not found          | Navigate to signup flow |
-| `USER_EXISTS`        | User already exists     | Navigate to login flow  |
-| `PROFILE_INCOMPLETE` | User profile incomplete | Show error message      |
+| Code               | Description        | App Behavior           |
+| ------------------ | ------------------ | ---------------------- |
+| `NOT_FOUND`        | Resource not found | Show error message     |
+| `CONFLICT`         | Resource conflict  | Show error message     |
+| `VALIDATION_ERROR` | Invalid input      | Show validation errors |
 
 ### 4. Network Errors
 
@@ -53,232 +49,137 @@ All error responses follow a consistent structure that matches the backend API:
 | `TIMEOUT_ERROR` | Request timeout      | Show retry option          |
 | `UNKNOWN_ERROR` | Unexpected error     | Show generic error message |
 
-## Implementation Details
+## Implementation Patterns
 
-### Error Handling Utilities
+### Form Validation with useForm
 
-The `@myapp/auth/expo` package provides centralized error handling through the `setErrorState` utility:
+Use the `useForm` hook with Zod schemas for client-side validation:
 
 ```typescript
-import { setErrorState } from "@myapp/auth/expo"
+import { useForm } from "@myapp/utils/expo"
+import { z } from "zod"
 
-// Error handling in auth operations
-try {
-	await logIn({ phone, code })
-} catch (error) {
-	throw setErrorState(error)
+const schema = z.object({
+  name: z.string().min(1, "Name is required"),
+  email: z.string().email("Invalid email address"),
+})
+
+function MyForm() {
+  const form = useForm(schema)
+
+  const handleSubmit = () => {
+    if (!form.validate()) {
+      return // Validation errors are automatically set
+    }
+
+    // Submit form data
+    submitData(form.data)
+  }
+
+  return (
+    <View>
+      <TextInput
+        value={form.data.name}
+        onChangeText={(value) => form.set("name", value)}
+        onBlur={() => form.validate("name")}
+        variant={form.errors.name ? "error" : undefined}
+      />
+      {form.errors.name && (
+        <Text variant="error">{form.errors.name}</Text>
+      )}
+    </View>
+  )
 }
 ```
 
 ### API Error Handling
 
-For detailed API error handling implementation, see the [API Integration Guide](../../auth/expo/docs/api.md#response-interceptors).
+Handle API errors using toast notifications:
 
-**Key Features:**
+```typescript
+import { Alert } from "@myapp/ui/expo"
 
-- **Network Error Detection**: Handles connectivity and timeout issues
-- **401 Error Handling**: Automatic token refresh and retry
-- **Structured Error Responses**: Consistent error format across the app
-- **Graceful Degradation**: Proper fallback mechanisms
+async function fetchData() {
+	try {
+		const response = await api.get("/data")
+		// Handle success
+	} catch (error: any) {
+		// Handle specific error codes
+		if (error.code === "CONFLICT") {
+			Alert.toast({
+				variant: "error",
+				title: "Conflict",
+				message: error.error || "This resource already exists.",
+			})
+			return
+		}
 
-### Logging System
+		// Generic error
+		Alert.toast({
+			variant: "error",
+			message: error.error || error.message || "An error occurred. Please try again.",
+		})
+	}
+}
+```
 
-The `@myapp/utils/expo` package provides a structured logging system with automatic error formatting:
+### Logging Errors
+
+Use the logger for structured error logging:
 
 ```typescript
 import { logger } from "@myapp/utils/expo"
 
-class Logger {
-	debug(message: string, details?: Record<string, any>) {
-		if (__DEV__) {
-			console.debug(message, formatDetails(details))
-		}
-	}
-
-	warn(message: string, details?: Record<string, any>) {
-		if (__DEV__) {
-			console.warn(` ${message}`, formatDetails(details))
-		}
-	}
-
-	error(message: string, details?: Record<string, any>) {
-		console.error(message, formatDetails(details))
-		// Error logging for debugging
-	}
-}
-```
-
-## Error Handling Patterns
-
-### 1. Authentication Flow Errors
-
-**OTP Validation Errors:**
-
-```typescript
-import { logIn } from "@myapp/auth/expo"
-
 try {
-	await logIn({ phone, code })
-	router.replace("/")
-} catch {
-	// Error is already handled in the store
-	// UI will display error message automatically
-}
-```
-
-**Token Refresh Errors:**
-
-```typescript
-import { refreshTokens, logOut } from "@myapp/auth/expo"
-
-try {
-	await refreshTokens()
-	// Continue with original request
+	await performOperation()
 } catch (error) {
-	// Automatic logout on refresh failure
-	setTimeout(logOut, 1)
+	logger.error("Operation failed", { error, context: "user-action" })
+	// Show user-friendly error
+	Alert.toast({ variant: "error", message: "Operation failed. Please try again." })
 }
 ```
-
-### 2. Network Error Recovery
-
-**Automatic Retry Logic:**
-
-- Token refresh automatically retries failed requests
-- Network errors show retry options to users
-- Timeout errors provide clear feedback
-
-**Offline Handling:**
-
-- Clear offline indicators
-- Graceful degradation of features
-- Automatic retry when connection restored
-
-### 3. User Input Validation
-
-**Client-Side Validation:**
-
-```typescript
-// Phone number validation
-const phoneRegex = /^01[3-9]\d{8}$/
-if (!phoneRegex.test(phone.trim())) {
-	Alert.alert("Error", "Please enter a valid Bangladesh phone number")
-	return
-}
-```
-
-**Server-Side Error Display:**
-
-```typescript
-{error && (
-	<View className="mb-4 rounded-lg border border-red-200 bg-red-50 p-3">
-		<Text className="text-sm text-red-600">{error}</Text>
-	</View>
-)}
-```
-
-## Error Recovery Strategies
-
-### 1. Automatic Recovery
-
-**Token Refresh:**
-
-- Proactive refresh before token expiration
-- Automatic retry of failed requests after refresh
-- Seamless user experience
-
-**Network Recovery:**
-
-- Automatic retry on network restoration
-- Background sync when possible
-- Clear status indicators
-
-### 2. User-Initiated Recovery
-
-**Manual Retry:**
-
-- Retry buttons for failed operations
-- Clear error messages with actionable steps
-- Progressive disclosure of error details
-
-**Alternative Flows:**
-
-- Fallback to offline mode when possible
-- Alternative authentication methods
-- Clear navigation paths for error recovery
 
 ## Best Practices
 
 ### 1. Error Message Design
 
-**User-Friendly Messages:**
-
-- Clear, actionable error descriptions
-- Avoid technical jargon
-- Provide specific next steps
-
-**Consistent Terminology:**
-
-- Use same terms across all error messages
-- Match backend error terminology
-- Maintain consistent error message format
+- **User-Friendly**: Use clear, actionable error descriptions
+- **Avoid Technical Jargon**: Don't expose internal implementation details
+- **Provide Context**: Give users specific next steps when possible
+- **Consistent Format**: Use the same error message structure across the app
 
 ### 2. Error Logging
 
-**Development Logging:**
-
-- Log all errors in development mode
-- Include context and stack traces
-- Use structured logging format
-
-**Production Logging:**
-
-- Log security-relevant errors
-- Avoid logging sensitive information
-- Monitor error patterns
+- **Development**: Log all errors with full context and stack traces
+- **Production**: Log security-relevant errors, avoid sensitive information
+- **Structured Logging**: Use the logger utility for consistent formatting
 
 ### 3. Error Prevention
 
-**Input Validation:**
-
-- Validate all user inputs
-- Provide real-time feedback
-- Prevent invalid data submission
-
-**Network Handling:**
-
-- Implement proper timeout handling
-- Use exponential backoff for retries
-- Handle offline scenarios gracefully
+- **Input Validation**: Use Zod schemas with `useForm` for client-side validation
+- **Network Handling**: Implement proper timeout handling and retry logic
+- **Graceful Degradation**: Handle offline scenarios and provide fallbacks
 
 ### 4. Security Considerations
 
-**Error Information Disclosure:**
-
-- Don't expose internal implementation details
-- Sanitize error messages for production
-- Log security issues appropriately
-
-**Authentication Errors:**
-
-- Don't reveal user existence in error messages
-- Handle rate limiting gracefully
-- Implement proper logout on security errors
+- **Don't Expose Details**: Sanitize error messages for production
+- **Rate Limiting**: Handle rate limiting gracefully with user feedback
+- **Authentication**: Don't reveal user existence in error messages
 
 ## Integration with Backend
 
-The error handling system fully integrates with the [myapp Hono API error handling](../../../apps/api/docs/error.md):
+The error handling system integrates with the [myapp Hono API error handling](../../../apps/api/docs/error.md):
 
 - **Consistent Error Format**: Matches backend error response structure
 - **Shared Error Codes**: Uses same error codes as backend
-- **Coordinated Error Handling**: Handles backend errors appropriately
-- **Unified Error Experience**: Provides consistent error experience across platforms
+- **Coordinated Handling**: Handles backend errors appropriately
+- **Unified Experience**: Provides consistent error experience across platforms
 
 ## Package Integration
 
 This error handling guide works with the following myapp packages:
 
-- **`@myapp/auth/expo`**: Authentication error handling and token management
-- **`@myapp/utils/expo`**: Logging utilities and error formatting
+- **`@myapp/utils/expo`**: Form validation (`useForm`), logging utilities
 - **`@myapp/types`**: Shared error response types
-- **`@myapp/ui/expo`**: Error display components
+- **`@myapp/ui/expo`**: Error display components (`Alert.toast`)
+- **`@myapp/auth/expo`**: Authentication error handling (if using auth features)

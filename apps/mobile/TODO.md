@@ -162,7 +162,7 @@
 
 ### Advanced Authentication
 
-- [ ] Add social login (Google, Facebook)
+- [x] Add social login (Google, Apple)
 - [ ] Implement two-factor authentication
 - [ ] Add password-based authentication
 - [ ] Implement account recovery

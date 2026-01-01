@@ -140,11 +140,11 @@ function MyComponent() {
 **Service Functions:**
 
 ```typescript
-import { sendOtp, logIn } from "@myapp/auth/expo"
+import { sendOtp, signInWithPhone } from "@myapp/auth/expo"
 
 async function handleLogin() {
 	try {
-		await sendOtp({ phone: "01712345678", purpose: "login" })
+		await sendOtp({ phone: "9876543210", purpose: "login" })
 		// Handle success
 	} catch (error) {
 		// Error handled by store
@@ -257,7 +257,7 @@ import { type OtpRequest, type TokenResponse } from "@myapp/types"
 
 // Use shared types for API calls
 const request: OtpRequest = {
-	phone: "01712345678",
+	phone: "9876543210",
 	purpose: "login",
 }
 ```
@@ -395,16 +395,45 @@ eas build --platform ios
 eas build --platform android
 ```
 
+## Authentication Configuration
+
+Configure which authentication methods are enabled in your mobile app.
+
+### Quick Start
+
+Edit `apps/mobile/src/config/auth.ts`:
+
+```typescript
+export const AUTH_CONFIG: AuthConfig = {
+	phone: true, // Phone/OTP authentication
+	google: true, // Google Sign-In
+	apple: true, // Apple Sign-In
+}
+```
+
+### OAuth Provider Setup
+
+For detailed OAuth setup instructions (Google/Apple), see the [OAuth Setup Guide](../../packages/auth/expo/docs/oauth.md) in the auth package documentation.
+
+**Quick Reference - Environment Variables:**
+
+- **Google**:
+  - `EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID` (iOS OAuth client ID)
+  - `EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID` (Web OAuth client ID for Android)
+- **Apple**: No additional env vars needed
+- **Phone**: No additional env vars needed (uses existing SMS configuration)
+
 ## Documentation
 
-- **[UI Component Library](docs/ui.md)** - Complete UI component documentation and usage
 - **[TODO](TODO.md)** - Future improvements and features
 
 ### Package Documentation
 
 This app uses several myapp packages:
 
+- **[UI Component Library](../../packages/ui/expo/README.md)** - Complete UI component documentation and usage
 - **[Auth Package Guide](../../packages/auth/expo/docs/auth.md)** - Complete authentication system documentation
+- **[OAuth Setup Guide](../../packages/auth/expo/docs/oauth.md)** - Google and Apple Sign-In setup instructions
 - **[API Client Guide](../../packages/auth/expo/docs/api.md)** - API client configuration and usage
 - **[Error Handling Guide](../../packages/utils/expo/docs/error.md)** - Error handling patterns and best practices
 

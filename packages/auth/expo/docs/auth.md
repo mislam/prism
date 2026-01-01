@@ -17,23 +17,30 @@ npm install @myapp/auth/expo
 ## Quick Start
 
 ```typescript
-import { useAuthStore, sendOtp, logIn, signUp, logOut, api } from "@myapp/auth/expo"
+import {
+	useAuthStore,
+	sendOtp,
+	signInWithPhone,
+	signUpWithPhone,
+	logOut,
+	api,
+} from "@myapp/auth/expo"
 
 // Use the auth store
 const { isAuthenticated, isLoading, error } = useAuthStore()
 
 // Send OTP
 const { userExists } = await sendOtp({
-	phone: "01712345678",
+	phone: "9876543210",
 	purpose: "login",
 })
 
 // Login
-await logIn({ phone: "01712345678", code: "123456" })
+await signInWithPhone({ phone: "9876543210", code: "123456" })
 
 // Signup
-await signUp({
-	phone: "01712345678",
+await signUpWithPhone({
+	phone: "9876543210",
 	code: "123456",
 	name: "John Doe",
 	gender: "male",
@@ -44,7 +51,7 @@ await signUp({
 await logOut()
 
 // Make API calls
-const response = await api.get("~/products")
+const response = await api.get("~/user/profile")
 ```
 
 ## Authentication Flow
@@ -61,13 +68,13 @@ sequenceDiagram
     participant Store
 
     User->>App: Enter phone number
-    App->>API: POST /auth/otp (purpose: login)
+    App->>API: POST /auth/phone/otp (purpose: login)
     API->>App: { userExists: true/false }
 
     alt User exists
         App->>User: Navigate to OTP screen
         User->>App: Enter OTP
-        App->>API: POST /auth/login
+        App->>API: POST /auth/phone/login
         API->>App: { accessToken, refreshToken }
         App->>Store: Store tokens, set authenticated
         App->>User: Navigate to main app
@@ -86,12 +93,12 @@ sequenceDiagram
     participant Store
 
     User->>App: Enter phone number
-    App->>API: POST /auth/otp (purpose: signup)
+    App->>API: POST /auth/phone/otp (purpose: signup)
     API->>App: { userExists: false }
     App->>User: Collect profile data (name, gender, birth year)
     App->>User: Navigate to OTP screen
     User->>App: Enter OTP
-    App->>API: POST /auth/signup
+    App->>API: POST /auth/phone/signup
     API->>App: { accessToken, refreshToken }
     App->>Store: Store tokens, set authenticated
     App->>User: Navigate to main app
@@ -307,6 +314,18 @@ For development, you can use:
 ```typescript
 EXPO_PUBLIC_API_URL=https://api.myapp.dev
 ```
+
+### OAuth Provider Setup
+
+If you're using Google or Apple Sign-In, you'll need to configure OAuth clients:
+
+- **Google Sign-In**: See [OAuth Setup Guide](./oauth.md) for detailed instructions
+- **Apple Sign-In**: See [OAuth Setup Guide](./oauth.md) for detailed instructions
+
+Required environment variables:
+
+- `EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID` (for iOS)
+- `EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID` (for Android)
 
 ## Dependencies
 

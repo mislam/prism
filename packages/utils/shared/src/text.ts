@@ -41,6 +41,21 @@ export const calculateReadingTime = (text: string, baseTime = 1000, charTime = 1
 }
 
 /**
+ * Capitalize the first letter of a string
+ * Simple utility for capitalizing single words or the start of a string
+ *
+ * @param text - The text to capitalize
+ * @returns Text with first letter capitalized, rest unchanged
+ *
+ * @example
+ * capitalizeFirst("hello") // "Hello"
+ */
+export const capitalizeFirst = (text: string): string => {
+	if (!text) return text
+	return text.charAt(0).toUpperCase() + text.slice(1)
+}
+
+/**
  * Capitalize the first letter of each word in text
  * Handles both English and Bangla text properly
  * Preserves existing capitalization for non-Latin scripts
@@ -75,6 +90,22 @@ export const capitalizeWords = (text: string): string => {
 			return word
 		})
 		.join(" ")
+}
+
+/**
+ * Returns the correct article ("a" or "an") based on the first letter of the word
+ *
+ * @param word - The word to determine the article for
+ * @returns "a" or "an"
+ *
+ * @example
+ * getArticle("apple") // "an"
+ * getArticle("banana") // "a"
+ */
+export const getArticle = (word: string): string => {
+	if (!word) return "a"
+	const firstLetter = word.charAt(0).toLowerCase()
+	return ["a", "e", "i", "o", "u"].includes(firstLetter) ? "an" : "a"
 }
 
 /**

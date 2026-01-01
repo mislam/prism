@@ -28,6 +28,19 @@ export const Button = memo(
 				[variant],
 			)
 
+			// Auto-wrap string/number children in Text for convenience
+			// Allow custom children (Text, icons, etc.) to pass through for flexibility
+			const content = useMemo(() => {
+				if (typeof children === "string" || typeof children === "number") {
+					return (
+						<Text className={textClasses} disabled={disabled}>
+							{children}
+						</Text>
+					)
+				}
+				return children
+			}, [children, textClasses, disabled])
+
 			return (
 				<TouchableOpacity
 					ref={ref}
@@ -36,9 +49,7 @@ export const Button = memo(
 					activeOpacity={disabled ? 1 : 0.8}
 					{...props}
 				>
-					<Text className={textClasses} disabled={disabled}>
-						{children}
-					</Text>
+					{content}
 				</TouchableOpacity>
 			)
 		},

@@ -1,11 +1,11 @@
-tunnel: myapp-dev
-credentials-file: ~/.cloudflared/myapp-dev.json
+tunnel: redbag-dev
+credentials-file: ~/.cloudflared/redbag-dev.json
 
 ingress:
-  - hostname: www.myapp.dev
+  - hostname: www.redbag.dev
     service: http://localhost:5173
-  - hostname: api.myapp.dev
+  - hostname: api.redbag.dev
     service: http://localhost:8787
-  - hostname: media-cdn.myapp.dev
+  - hostname: media-cdn.redbag.dev
     service: http://localhost:9000
   - service: http_status:404

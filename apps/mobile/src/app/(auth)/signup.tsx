@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from "react"
 
-import { sendOtp, useAuthStore } from "@myapp/auth/expo"
-import { signupSchema } from "@myapp/schemas"
+import { sendOtp, signUpWithOAuth, useAuthStore } from "@myapp/auth/expo"
+import { oauthSignupSchema, phoneSignupSchema } from "@myapp/schemas"
 import {
 	BackButton,
 	Button,
@@ -25,14 +25,28 @@ import { router, useLocalSearchParams } from "expo-router"
 type SignupStep = "name" | "birthYear" | "gender"
 
 export default function SignupScreen() {
-	const { phone } = useLocalSearchParams<{ phone: string }>()
+	const { phone, provider, providerId, email } = useLocalSearchParams<{
+		phone?: string
+		provider?: "google" | "apple"
+		providerId?: string
+		email?: string
+	}>()
 	const [currentStep, setCurrentStep] = useState<SignupStep>("name")
 	const { isLoading } = useAuthStore()
 	const pickerRef = useRef<PickerRef>(null)
 	const insets = useSafeAreaInsets()
 
-	// Form for signup data
-	const form = useForm(signupSchema, { phone })
+	// Determine signup mode: phone or OAuth
+	const isOAuthSignup = !!provider && !!providerId
+
+	// Always call both hooks (React rules), but only use the relevant one
+	const phoneForm = useForm(phoneSignupSchema, { phone: phone || "" })
+	const oauthForm = useForm(oauthSignupSchema, {
+		provider: (provider as "google" | "apple") || "google",
+		providerId: providerId || "",
+		email: email || null,
+	})
+	const form = isOAuthSignup ? oauthForm : phoneForm
 
 	// Generate birth year options (1900 to current year - 13)
 	const birthYearOptions: PickerItem[] = (() => {
@@ -88,7 +102,7 @@ export default function SignupScreen() {
 			setCurrentStep("gender")
 		} else if (currentStep === "gender") {
 			if (!form.validate("gender")) return
-			handleSendOtp()
+			handleCompleteSignup()
 		}
 	}
 
@@ -101,25 +115,41 @@ export default function SignupScreen() {
 		}
 	}
 
-	const handleSendOtp = async () => {
-		// Don't proceed if phone not found
-		if (!phone) return
-
-		try {
-			await sendOtp({ phone, purpose: "signup" })
-			// Navigate to OTP screen with signup purpose and data
-			router.push({
-				pathname: "/(auth)/otp",
-				params: {
-					phone,
-					purpose: "signup",
+	const handleCompleteSignup = async () => {
+		if (isOAuthSignup) {
+			// OAuth signup - complete directly
+			if (!provider || !providerId) return
+			try {
+				await signUpWithOAuth({
+					provider: provider as "google" | "apple",
+					providerId,
+					email: email || null,
 					name: form.data.name,
 					gender: form.data.gender,
-					birthYear: form.data.birthYear.toString(),
-				},
-			})
-		} catch {
-			// Error is already handled in the store, no need to handle it here
+					birthYear: form.data.birthYear,
+				})
+				router.replace("/")
+			} catch {
+				// Error is already handled in the store
+			}
+		} else {
+			// Phone signup - send OTP first
+			if (!phone) return
+			try {
+				await sendOtp({ phone, purpose: "signup" })
+				router.push({
+					pathname: "/(auth)/otp",
+					params: {
+						phone,
+						purpose: "signup",
+						name: form.data.name,
+						gender: form.data.gender,
+						birthYear: form.data.birthYear.toString(),
+					},
+				})
+			} catch {
+				// Error is already handled in the store
+			}
 		}
 	}
 

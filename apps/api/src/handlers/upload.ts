@@ -1,5 +1,4 @@
 import { directUploadQuerySchema, presignedUrlSchema } from "@myapp/schemas"
-import { createId } from "@paralleldrive/cuid2"
 
 import { requireAuth } from "../modules/auth/middleware"
 
@@ -142,9 +141,6 @@ async function getSigningKey(
 // This is simpler and more reliable than presigned URLs
 async function generatePresignedUrl(c: Context) {
 	const { contentType, fileName } = c.get("validated")
-
-	// Get and validate R2 configuration
-	const { R2_BUCKET_NAME } = getR2Config(c)
 
 	// Use the provided fileName as the key (client controls the naming)
 	const key = fileName

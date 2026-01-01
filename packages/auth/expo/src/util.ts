@@ -4,7 +4,8 @@ import { logger } from "@myapp/utils/expo"
 import { useAuthStore } from "./store"
 
 // Helper function to set error state and throw error
-export const setErrorState = (error: unknown): Error => {
+// Preserves ErrorResponse structure so components can access code and error fields
+export const setErrorState = (error: unknown): ErrorResponse & Error => {
 	const errorMessage =
 		typeof error === "string"
 			? error
@@ -19,5 +20,9 @@ export const setErrorState = (error: unknown): Error => {
 	// Log error
 	logger.debug(`${errorCode}: ${errorMessage}`)
 
-	return new Error(errorMessage)
+	// Create error object that preserves both ErrorResponse structure and Error interface
+	const err = new Error(errorMessage) as ErrorResponse & Error
+	err.code = errorCode
+	err.error = errorMessage
+	return err
 }

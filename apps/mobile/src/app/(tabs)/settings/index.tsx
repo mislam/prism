@@ -14,7 +14,7 @@ export default function SettingsScreen() {
 		<View className="flex-1 items-center justify-center bg-white px-4 dark:bg-slate-900">
 			<View className="mb-6 items-center">
 				<Text className="mb-4 text-2xl font-bold text-gray-900">Settings</Text>
-				<Text className="text-gray-600">Manage your shop settings here</Text>
+				<Text className="text-gray-600">Manage your app settings here</Text>
 			</View>
 			<Button variant="danger" onPress={handleLogout}>
 				Log out

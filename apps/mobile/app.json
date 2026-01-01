@@ -5,25 +5,29 @@
 		"version": "0.1.0",
 		"orientation": "portrait",
 		"icon": "./assets/expo/icon.png",
-		"backgroundColor": "#030712",
+		"backgroundColor": "#ffffff",
 		"scheme": "myapp",
 		"userInterfaceStyle": "automatic",
 		"newArchEnabled": true,
 		"splash": {
 			"image": "./assets/expo/splash-icon.png",
 			"resizeMode": "contain",
-			"backgroundColor": "#030712"
+			"backgroundColor": "#ffffff"
 		},
 		"ios": {
 			"supportsTablet": true,
+			"usesAppleSignIn": true,
 			"bundleIdentifier": "com.viralapps.myapp"
 		},
 		"android": {
 			"adaptiveIcon": {
-				"foregroundImage": "./assets/expo/adaptive-icon.png",
-				"backgroundColor": "#030712"
+				"backgroundColor": "#ffffff",
+				"foregroundImage": "./assets/expo/android-icon-foreground.png",
+				"backgroundImage": "./assets/expo/android-icon-background.png",
+				"monochromeImage": "./assets/expo/android-icon-monochrome.png"
 			},
 			"edgeToEdgeEnabled": true,
+			"predictiveBackGestureEnabled": false,
 			"package": "com.viralapps.myapp"
 		},
 		"plugins": [
@@ -34,17 +38,28 @@
 			[
 				"expo-splash-screen",
 				{
-					"backgroundColor": "#030712",
-					"image": "./assets/expo/splash-icon.png",
 					"imageWidth": 200,
-					"resizeMode": "contain"
+					"resizeMode": "contain",
+					"image": "./assets/expo/splash-icon.png",
+					"backgroundColor": "#ffffff",
+					"dark": {
+						"image": "./assets/expo/splash-icon-dark.png",
+						"backgroundColor": "#020617"
+					}
 				}
 			],
 			[
+				"@react-native-google-signin/google-signin",
+				{
+					"iosUrlScheme": "com.googleusercontent.apps.183645339146-gtm0245p64gnbbbebdlc91c5o3lnrgpv"
+				}
+			],
+			"expo-apple-authentication",
+			[
 				"expo-image-picker",
 				{
-					"photosPermission": "This app needs access to your photo library to add product images for your listings. This helps customers see your products clearly.",
-					"cameraPermission": "This app needs access to your camera to take photos of your products for your listings. This helps you showcase your items to customers."
+					"photosPermission": "This app needs access to your photo library to upload images.",
+					"cameraPermission": "This app needs access to your camera to take photos."
 				}
 			]
 		]

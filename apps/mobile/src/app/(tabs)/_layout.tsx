@@ -47,18 +47,6 @@ export default function TabsLayout() {
 				}}
 			/>
 			<Tabs.Screen
-				name="products"
-				options={{
-					title: "Products",
-					tabBarIcon: ({ focused, color, size }) =>
-						focused ? (
-							<Svg name="cube" width={size} height={size} color={color} />
-						) : (
-							<Svg name="cubeOutline" width={size} height={size} color={color} />
-						),
-				}}
-			/>
-			<Tabs.Screen
 				name="orders"
 				options={{
 					title: "Orders",

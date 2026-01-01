@@ -1,63 +1,24 @@
-import React, { useEffect, useRef } from "react"
+import React from "react"
 
-import { sendOtp, useAuthStore } from "@myapp/auth/expo"
-import { otpRequestSchema } from "@myapp/schemas"
-import { Button, Svg, Text, TextInput } from "@myapp/ui/expo"
-import { useForm } from "@myapp/utils/expo"
+import { Svg, Text } from "@myapp/ui/expo"
 import { KeyboardAwareScrollView } from "react-native-keyboard-controller"
 import { useSafeAreaInsets } from "react-native-safe-area-context"
 
 import { View } from "react-native"
 
-import { router } from "expo-router"
 import * as WebBrowser from "expo-web-browser"
 
+import { AppleSignIn } from "@/components/auth/AppleSignIn"
+import { GoogleSignIn } from "@/components/auth/GoogleSignIn"
+import { PhoneSignIn } from "@/components/auth/PhoneSignIn"
+import { AUTH_CONFIG } from "@/config/auth"
+
 export default function LoginScreen() {
-	const { isLoading } = useAuthStore()
 	const insets = useSafeAreaInsets()
-	const phoneInputRef = useRef<any>(null)
-
-	// Form for phone validation
-	const form = useForm(otpRequestSchema, { purpose: "login" })
-
-	// Programmatically auto-focus phone TextInput after app loads.
-	// The autoFocus prop doesn't trigger keyboard on Android
-	// Using useEffect + setTimeout + manual focus() for cross-platform compatibility
-	useEffect(() => {
-		const timer = setTimeout(() => {
-			phoneInputRef.current?.focus()
-		}, 500)
-		return () => clearTimeout(timer)
-	}, [])
 
 	// URLs for terms of service and privacy policy
 	const TERMS_URL = "https://www.myapp.com/terms"
 	const PRIVACY_URL = "https://www.myapp.com/privacy"
-
-	const handleSendOtp = async () => {
-		// Abort if validation fails
-		if (!form.validate("phone")) return
-
-		try {
-			const { userExists } = await sendOtp(form.data)
-
-			if (userExists) {
-				// User exists, go to OTP screen
-				router.push({
-					pathname: "/(auth)/otp",
-					params: { phone: form.data.phone, purpose: "login" },
-				})
-			} else {
-				// User doesn't exist, go to signup
-				router.push({
-					pathname: "/(auth)/signup",
-					params: { phone: form.data.phone },
-				})
-			}
-		} catch {
-			// Error is already handled in the store, no need to handle it here
-		}
-	}
 
 	return (
 		<KeyboardAwareScrollView
@@ -73,47 +34,25 @@ export default function LoginScreen() {
 				<View className="gap-8">
 					{/* Logo */}
 					<View className="mt-4 items-center">
-						<Svg name="logo" width={96} height={32} />
+						<Svg name="logo" width={64} height={64} />
 					</View>
 
 					{/* Title */}
 					<View className="items-center">
 						<Text className="text-2xl font-bold">Welcome Back</Text>
-						<Text variant="secondary">Enter your phone number to continue</Text>
+						<Text variant="secondary">Sign in to continue with your account</Text>
 					</View>
 
-					{/* Phone Number */}
-					<View>
-						<Text className="mb-1 font-medium">Phone Number</Text>
-						<TextInput
-							ref={phoneInputRef}
-							placeholder="01XXXXXXXXX"
-							value={form.data.phone}
-							onChangeText={(value) => form.set("phone", value)}
-							onBlur={() => form.validate("phone")}
-							keyboardType="number-pad"
-							maxLength={11}
-							variant={form.errors.phone ? "error" : undefined}
-						/>
-						{form.errors.phone && (
-							<Text variant="error" className="mt-1 text-sm">
-								{form.errors.phone}
-							</Text>
-						)}
-						<Text variant="secondary" className="mt-2 text-sm">
-							Enter your 11-digit Bangladeshi mobile number
-						</Text>
-					</View>
+					{/* Phone Sign-In (if enabled) */}
+					{AUTH_CONFIG.phone && <PhoneSignIn />}
 				</View>
 
 				<View className="flex-1 justify-end gap-6">
-					{/* Continue Button */}
-					<Button
-						onPress={handleSendOtp}
-						disabled={isLoading || form.data.phone.trim().length !== 11}
-					>
-						{isLoading ? "Please wait..." : "Continue"}
-					</Button>
+					{/* Social Sign-In Buttons */}
+					<View className="gap-3">
+						{AUTH_CONFIG.google && <GoogleSignIn />}
+						{AUTH_CONFIG.apple && <AppleSignIn />}
+					</View>
 
 					{/* Terms of Service and Privacy Policy */}
 					<Text variant="secondary" className="text-center text-xs">

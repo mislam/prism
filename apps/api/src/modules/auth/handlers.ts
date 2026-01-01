@@ -1,11 +1,15 @@
 import {
-	loginSchema,
+	appleSignInSchema,
+	googleSignInSchema,
 	logoutSchema,
+	oauthSignupSchema,
 	otpRequestSchema,
+	phoneSignInSchema,
+	phoneSignupSchema,
 	refreshTokensSchema,
-	signupSchema,
 } from "@myapp/schemas"
-import { eq } from "drizzle-orm"
+import { capitalizeFirst, getArticle } from "@myapp/utils/shared"
+import { and, eq } from "drizzle-orm"
 import { sign } from "hono/jwt"
 
 import { AUTH_CONFIG } from "./config"
@@ -18,7 +22,7 @@ import type { Context, Hono } from "hono"
 
 import { getDb } from "@/adapters/database"
 import { sendOTP } from "@/adapters/sms"
-import { auth, otps, shops, tokens, users } from "@/db/schema"
+import { auth, otps, tokens, users } from "@/db/schema"
 import { daysFromNow, minutesAgo, minutesFromNow, now } from "@/utils/date"
 import { getEnv } from "@/utils/env"
 import { res } from "@/utils/response"
@@ -228,8 +232,8 @@ const issueTokens = async (
 	return { accessToken, refreshToken }
 }
 
-// Signup: Create new user profile upon successful OTP verification
-const signup: Handler<typeof signupSchema> = async (c) => {
+// Phone Signup: Create new user profile upon successful OTP verification
+const phoneSignup: Handler<typeof phoneSignupSchema> = async (c) => {
 	const { phone, code, name, gender, birthYear, deviceInfo } = c.get("validated")
 
 	// Verify OTP first
@@ -269,7 +273,7 @@ const signup: Handler<typeof signupSchema> = async (c) => {
 	}
 
 	// Create new user (auth + user profile)
-	const [newAuth] = await db.insert(auth).values({ phone }).returning()
+	const [newAuth] = await db.insert(auth).values({ provider: "phone", phone }).returning()
 	try {
 		// Create user profile
 		await db.insert(users).values({
@@ -287,15 +291,13 @@ const signup: Handler<typeof signupSchema> = async (c) => {
 	// Issue authentication tokens
 	const tokens = await issueTokens(c, newAuth.id, deviceInfo)
 
-	// New users are not sellers yet (isSeller: false)
 	return res.created(c, {
 		...tokens,
-		isSeller: false,
 	})
 }
 
-// Login: Login existing user with OTP verification
-const login: Handler<typeof loginSchema> = async (c) => {
+// Phone Sign-In: Sign in existing user with OTP verification
+const phoneSignIn: Handler<typeof phoneSignInSchema> = async (c) => {
 	const { phone, code, deviceInfo } = c.get("validated")
 
 	// Verify OTP first
@@ -330,16 +332,11 @@ const login: Handler<typeof loginSchema> = async (c) => {
 		return res.profileIncomplete(c, "User profile incomplete. Please sign up again.")
 	}
 
-	// Check if user is a seller (has shop)
-	const [shop] = await db.select().from(shops).where(eq(shops.sellerId, existingUser.id)).limit(1)
-	const isSeller = !!shop
-
 	// Issue authentication tokens
 	const tokens = await issueTokens(c, existingAuth.id, deviceInfo)
 
 	return res.ok(c, {
 		...tokens,
-		isSeller,
 	})
 }
 
@@ -397,10 +394,273 @@ const logout: Handler<typeof logoutSchema> = async (c) => {
 	return res.ok(c, { message: "Logged out" })
 }
 
+// Decode JWT token (base64url decode)
+const decodeJWT = (token: string): Record<string, unknown> => {
+	try {
+		const parts = token.split(".")
+		if (parts.length !== 3) {
+			throw new Error("Invalid JWT format")
+		}
+		// Decode the payload (second part)
+		const payload = parts[1]
+		// Replace URL-safe base64 characters
+		const base64 = payload.replace(/-/g, "+").replace(/_/g, "/")
+		// Add padding if needed
+		const padded = base64 + "=".repeat((4 - (base64.length % 4)) % 4)
+		// Decode
+		const decoded = atob(padded)
+		return JSON.parse(decoded)
+	} catch {
+		throw new Error("Failed to decode JWT token")
+	}
+}
+
+// Google Sign-in: Authenticate with Google ID token
+const googleSignIn: Handler<typeof googleSignInSchema> = async (c) => {
+	const { idToken, deviceInfo } = c.get("validated")
+
+	// Decode the Google ID token to extract user information
+	let googleClaims: Record<string, unknown>
+	try {
+		googleClaims = decodeJWT(idToken)
+	} catch {
+		return res.unauthorized(c, "Invalid Google ID token")
+	}
+
+	// Extract user information from Google token
+	const email = googleClaims.email as string | undefined
+	const googleId = googleClaims.sub as string | undefined
+
+	if (!email || !googleId) {
+		return res.unauthorized(c, "Invalid Google ID token: missing email or user ID")
+	}
+
+	const db = getDb(c)
+
+	// Check if user already exists by Google provider ID
+	const [existingAuth] = await db
+		.select()
+		.from(auth)
+		.where(and(eq(auth.provider, "google"), eq(auth.providerId, googleId))!)
+		.limit(1)
+
+	if (existingAuth) {
+		// User exists, check if profile exists
+		const [existingUser] = await db
+			.select()
+			.from(users)
+			.where(eq(users.id, existingAuth.id))
+			.limit(1)
+
+		if (!existingUser) {
+			return res.profileIncomplete(c, "User profile incomplete. Please contact support.")
+		}
+
+		// Update email if provided and not set
+		if (email && !existingAuth.email) {
+			await db.update(auth).set({ email }).where(eq(auth.id, existingAuth.id))
+		}
+
+		// Issue authentication tokens
+		const tokens = await issueTokens(c, existingAuth.id, deviceInfo)
+
+		return res.ok(c, {
+			...tokens,
+		})
+	}
+
+	// New user - check if email is already used by a different provider
+	if (email) {
+		const [emailConflict] = await db.select().from(auth).where(eq(auth.email, email)).limit(1)
+
+		if (emailConflict && emailConflict.provider !== "google") {
+			const providerName = capitalizeFirst(emailConflict.provider)
+			const article = getArticle(emailConflict.provider)
+			return res.conflict(
+				c,
+				`This email is already associated with ${article} ${providerName} account. Please sign in with ${providerName} instead.`,
+			)
+		}
+	}
+
+	// New user - return provider info for signup (don't create records yet)
+	return res.ok(c, {
+		needsSignup: true,
+		provider: "google",
+		providerId: googleId,
+		email,
+	} as TokenResponse)
+}
+
+// Apple Sign-in: Authenticate with Apple ID token
+const appleSignIn: Handler<typeof appleSignInSchema> = async (c) => {
+	const { idToken, deviceInfo } = c.get("validated")
+
+	// Decode the Apple ID token to extract user information
+	let appleClaims: Record<string, unknown>
+	try {
+		appleClaims = decodeJWT(idToken)
+	} catch {
+		return res.unauthorized(c, "Invalid Apple ID token")
+	}
+
+	// Extract user information from Apple token
+	// Apple uses 'sub' for user ID and 'email' for email (may be null if user chose to hide it)
+	const email = appleClaims.email as string | undefined
+	const appleId = appleClaims.sub as string | undefined
+
+	if (!appleId) {
+		return res.unauthorized(c, "Invalid Apple ID token: missing user ID")
+	}
+
+	const db = getDb(c)
+
+	// Check if user already exists by Apple provider ID
+	const [existingAuth] = await db
+		.select()
+		.from(auth)
+		.where(and(eq(auth.provider, "apple"), eq(auth.providerId, appleId))!)
+		.limit(1)
+
+	if (existingAuth) {
+		// User exists, check if profile exists
+		const [existingUser] = await db
+			.select()
+			.from(users)
+			.where(eq(users.id, existingAuth.id))
+			.limit(1)
+
+		if (!existingUser) {
+			return res.profileIncomplete(c, "User profile incomplete. Please contact support.")
+		}
+
+		// Update email if provided and not set
+		if (email && !existingAuth.email) {
+			await db.update(auth).set({ email }).where(eq(auth.id, existingAuth.id))
+		}
+
+		// Issue authentication tokens
+		const tokens = await issueTokens(c, existingAuth.id, deviceInfo)
+
+		return res.ok(c, {
+			...tokens,
+		})
+	}
+
+	// New user - check if email is already used by a different provider
+	if (email) {
+		const [emailConflict] = await db.select().from(auth).where(eq(auth.email, email)).limit(1)
+
+		if (emailConflict && emailConflict.provider !== "apple") {
+			const providerName = capitalizeFirst(emailConflict.provider)
+			const article = getArticle(emailConflict.provider)
+			return res.conflict(
+				c,
+				`This email is already associated with ${article} ${providerName} account. Please sign in with ${providerName} instead.`,
+			)
+		}
+	}
+
+	// New user - return provider info for signup (don't create records yet)
+	return res.ok(c, {
+		needsSignup: true,
+		provider: "apple",
+		providerId: appleId,
+		email: email || undefined, // Apple may not provide email
+	} as TokenResponse)
+}
+
+// OAuth Signup: Complete OAuth signup with profile data
+const oauthSignup: Handler<typeof oauthSignupSchema> = async (c) => {
+	const { provider, providerId, email, name, gender, birthYear, deviceInfo } = c.get("validated")
+
+	const db = getDb(c)
+
+	// Check if user already exists by provider ID
+	const [existingAuth] = await db
+		.select()
+		.from(auth)
+		.where(and(eq(auth.provider, provider), eq(auth.providerId, providerId))!)
+		.limit(1)
+
+	if (existingAuth) {
+		// User exists, check if profile exists
+		const [existingUser] = await db
+			.select()
+			.from(users)
+			.where(eq(users.id, existingAuth.id))
+			.limit(1)
+
+		if (!existingUser) {
+			return res.profileIncomplete(c, "User profile incomplete. Please contact support.")
+		}
+
+		// Update email if provided and not set
+		if (email && !existingAuth.email) {
+			await db.update(auth).set({ email }).where(eq(auth.id, existingAuth.id))
+		}
+
+		// Issue authentication tokens
+		const tokens = await issueTokens(c, existingAuth.id, deviceInfo)
+
+		return res.ok(c, {
+			...tokens,
+		})
+	}
+
+	// New user - check if email is already used by a different provider (safety check)
+	if (email) {
+		const [emailConflict] = await db.select().from(auth).where(eq(auth.email, email)).limit(1)
+
+		if (emailConflict && emailConflict.provider !== provider) {
+			const providerName = capitalizeFirst(emailConflict.provider)
+			const article = getArticle(emailConflict.provider)
+			return res.conflict(
+				c,
+				`This email is already associated with ${article} ${providerName} account. Please sign in with ${providerName} instead.`,
+			)
+		}
+	}
+
+	// New user - create auth and user records
+	const [newAuth] = await db
+		.insert(auth)
+		.values({
+			provider,
+			email: email || null,
+			providerId,
+		})
+		.returning()
+
+	try {
+		// Create user profile
+		await db.insert(users).values({
+			id: newAuth.id,
+			name,
+			gender,
+			birthYear,
+		})
+	} catch (error) {
+		// If user creation fails, clean up auth record
+		c.executionCtx.waitUntil(db.delete(auth).where(eq(auth.id, newAuth.id)))
+		throw error
+	}
+
+	// Issue authentication tokens
+	const tokens = await issueTokens(c, newAuth.id, deviceInfo)
+
+	return res.created(c, {
+		...tokens,
+	})
+}
+
 export const registerRoutes = (app: Hono) => {
-	app.post("/auth/otp", validate(otpRequestSchema), requestOTP)
-	app.post("/auth/signup", validate(signupSchema), signup)
-	app.post("/auth/login", validate(loginSchema), login)
+	app.post("/auth/phone/otp", validate(otpRequestSchema), requestOTP)
+	app.post("/auth/phone/signup", validate(phoneSignupSchema), phoneSignup)
+	app.post("/auth/phone/login", validate(phoneSignInSchema), phoneSignIn)
+	app.post("/auth/google", validate(googleSignInSchema), googleSignIn)
+	app.post("/auth/apple", validate(appleSignInSchema), appleSignIn)
+	app.post("/auth/oauth/signup", validate(oauthSignupSchema), oauthSignup)
 	app.post("/auth/token/refresh", validate(refreshTokensSchema), refreshTokens)
 	app.post("/auth/logout", validate(logoutSchema), logout)
 }

@@ -62,7 +62,7 @@ import { View } from "react-native"
 export default function LoginScreen() {
 	return (
 		<View>
-			<Svg name="logo" width={96} height={32} />
+			<Svg name="logo" width={64} height={64} />
 			<Text>Welcome Back</Text>
 		</View>
 	)
@@ -79,7 +79,7 @@ A flexible SVG component that works with app-specific assets.
 import { Svg } from "@myapp/ui/expo"
 
 // Basic usage
-<Svg name="logo" width={100} height={50} />
+<Svg name="logo" width={64} height={64} />
 
 // With custom colors
 <Svg
@@ -114,8 +114,14 @@ import {
 } from "@myapp/ui/expo"
 
 // Use components with theme support
+// Button automatically wraps string children in Text
 <Button variant="default" onPress={() => {}}>
-  <Text>Click me</Text>
+  Click me
+</Button>
+
+// Or use custom Text for advanced styling
+<Button variant="default" onPress={() => {}}>
+  <Text variant="secondary">Custom styled</Text>
 </Button>
 
 <TextInput
@@ -342,12 +348,19 @@ interface ButtonProps {
 - **useMemo**: Optimizes class string computation
 - **Stable dependencies**: Uses primitive values for optimal memoization
 
+#### **Children Handling**
+
+The Button component automatically wraps string and number children in a `<Text>` component with appropriate button styling. This provides a simple API for most use cases:
+
+- **String/number children**: Automatically wrapped in Text with button text styles
+- **Custom children**: Pass through as-is, allowing for icons, custom Text components, or complex layouts
+
 #### **Usage**
 
 ```tsx
-import { Button } from "@myapp/ui/expo"
+import { Button, Text } from "@myapp/ui/expo"
 
-// Basic usage
+// Basic usage - strings are automatically wrapped in Text
 <Button onPress={handlePress}>Click me</Button>
 
 // With variants
@@ -358,6 +371,17 @@ import { Button } from "@myapp/ui/expo"
 // With custom styling
 <Button variant="danger" className="w-full" onPress={handleDelete}>
   Delete Account
+</Button>
+
+// With custom Text component (for custom styling or variants)
+<Button variant="default" onPress={handlePress}>
+  <Text variant="secondary">Custom styled text</Text>
+</Button>
+
+// With icons and text (flexible composition)
+<Button variant="outline" onPress={handlePress}>
+  <Icon name="add" size={20} />
+  <Text className="ml-2">Add Item</Text>
 </Button>
 ```
 
@@ -773,96 +797,6 @@ Leverage the theme system for consistent styling:
   Full Width Button
 </Button>
 ```
-
-## DistrictPicker
-
-A cascading picker for Bangladesh districts and thanas with bilingual support.
-
-### Quick Start
-
-```tsx
-import { DistrictPicker } from "@myapp/ui/expo"
-import { useState } from "react"
-
-function LocationForm() {
-	const [district, setDistrict] = useState<string>()
-	const [thana, setThana] = useState<string>()
-
-	return (
-		<DistrictPicker
-			selectedDistrict={district}
-			selectedThana={thana}
-			onDistrictChange={setDistrict}
-			onThanaChange={setThana}
-		/>
-	)
-}
-```
-
-### Props
-
-| Prop               | Type                     | Description                      |
-| ------------------ | ------------------------ | -------------------------------- |
-| `selectedDistrict` | `string?`                | Currently selected district      |
-| `selectedThana`    | `string?`                | Currently selected thana         |
-| `onDistrictChange` | `(name: string) => void` | District selection callback      |
-| `onThanaChange`    | `(name: string) => void` | Thana selection callback         |
-| `className`        | `string?`                | Additional CSS classes           |
-| `districtError`    | `string?`                | Error message for district field |
-| `thanaError`       | `string?`                | Error message for thana field    |
-
-### Form Integration
-
-```tsx
-function ShopSetupForm() {
-	const [formData, setFormData] = useState({
-		district: "",
-		thana: "",
-	})
-	const [fieldErrors, setFieldErrors] = useState({
-		district: "",
-		thana: "",
-	})
-
-	const handleDistrictChange = (district: string) => {
-		setFormData((prev) => ({
-			...prev,
-			district,
-			thana: "", // Reset thana when district changes
-		}))
-		// Clear thana error when district changes
-		if (fieldErrors.thana) {
-			setFieldErrors((prev) => ({ ...prev, thana: "" }))
-		}
-	}
-
-	return (
-		<DistrictPicker
-			selectedDistrict={formData.district}
-			selectedThana={formData.thana}
-			onDistrictChange={handleDistrictChange}
-			onThanaChange={(thana) => setFormData((prev) => ({ ...prev, thana }))}
-			districtError={fieldErrors.district}
-			thanaError={fieldErrors.thana}
-		/>
-	)
-}
-```
-
-### Error State Features
-
-- **Visual Feedback**: Red borders on invalid fields
-- **Inline Messages**: Error text appears below each field
-- **Smart Display**: Thana errors only show when district is selected
-- **Consistent Styling**: Uses Text component's `error` variant
-
-### Features
-
-- **Complete Coverage**: All 65 districts and 622+ thanas
-- **Bilingual**: Shows "Dhaka / ঢাকা" format
-- **Cascading**: Thana options update based on district
-- **Performance**: Optimized for large datasets
-- **Type Safe**: Full TypeScript support
 
 ## License
 

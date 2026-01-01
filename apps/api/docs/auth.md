@@ -6,7 +6,9 @@ The myapp API implements a mobile-first authentication strategy using access tok
 
 ### Authentication Lifecycle
 
-#### 1. Initial Authentication (OTP Flow)
+#### 1. Initial Authentication
+
+**Phone/OTP Flow:**
 
 **Login Flow:**
 
@@ -17,7 +19,7 @@ sequenceDiagram
     participant DB
     participant SMS
 
-    Client->>API: POST /auth/otp (purpose: login)
+    Client->>API: POST /auth/phone/otp (purpose: login)
     Note over API: Rate limit check (1m cooldown)
     API->>DB: Check recent OTPs
     API->>DB: Check if user exists (auth + user)
@@ -42,7 +44,7 @@ sequenceDiagram
     participant DB
     participant SMS
 
-    Client->>API: POST /auth/otp (purpose: signup)
+    Client->>API: POST /auth/phone/otp (purpose: signup)
     Note over API: Rate limit check (1m cooldown)
     API->>DB: Check recent OTPs
     API->>DB: Check if user exists (auth + user)
@@ -56,12 +58,35 @@ sequenceDiagram
     end
 ```
 
-    Client->>API: POST /auth/signup or /auth/login
+    Client->>API: POST /auth/phone/signup or /auth/phone/login
     Note over API: Validate OTP (max 3 attempts)
     API->>DB: Check OTP
-    API->>DB: Ensure Auth record (create if missing)
+    API->>DB: Create auth + user records
     API->>Client: Access Token + Refresh Token
 
+````
+
+**OAuth Flow (Google/Apple):**
+
+```mermaid
+sequenceDiagram
+    participant Client
+    participant API
+    participant DB
+
+    Client->>API: POST /auth/google or /auth/apple (idToken)
+    API->>DB: Check if user exists by (provider, provider_id)
+
+    alt User exists
+        API->>Client: Access Token + Refresh Token
+    else New user
+        API->>Client: needsSignup: true (provider info)
+        Client->>Client: Show signup form
+        Client->>API: POST /auth/oauth/signup (name, gender, birthYear)
+        API->>DB: Check email conflict
+        API->>DB: Create auth + user records
+        API->>Client: Access Token + Refresh Token
+    end
 ````
 
 #### 2. Access Token Validation (Middleware Flow)
@@ -72,12 +97,12 @@ sequenceDiagram
     participant API
     participant DB
 
-    Client->>API: GET /products (Authorization: Bearer <access_token>)
+    Client->>API: GET /user/profile (Authorization: Bearer <access_token>)
     Note over API: Verify JWT signature & expiry
     API->>DB: Check user exists
     Note over API: Set user context
     API->>Client: 200 OK with data
-````
+```
 
 #### 3. Token Refresh Flow
 
@@ -113,7 +138,7 @@ sequenceDiagram
 
 ## Code Organization
 
-- **Business logic handlers** live in `src/handlers` (e.g., `users`, `products`, `orders`, etc.)
+- **Business logic handlers** live in `src/handlers` (e.g., `users`, `upload`, etc.)
 - **Cross-cutting/auth-only logic** lives in `src/modules/auth` (handlers, middleware, config, types)
 - **Shared middlewares** in `src/middlewares`, **shared utilities** in `src/utils`, **external adapters** in `src/adapters`
 - **Shared types** are defined in the `@myapp/types` package and imported where needed
@@ -123,12 +148,12 @@ sequenceDiagram
 
 #### OTP Request
 
-`POST` `/auth/otp`
+`POST` `/auth/phone/otp`
 
 ```json
 // Request
 {
-	"phone": "01712345678",
+	"phone": "9876543210",
 	"purpose": "login" // or "signup"
 }
 
@@ -156,12 +181,12 @@ sequenceDiagram
 
 #### Signup
 
-`POST` `/auth/signup`
+`POST` `/auth/phone/signup`
 
 ```json
 // Request
 {
-	"phone": "01712345678",
+	"phone": "9876543210",
 	"code": "123456",
 	"name": "John Doe",
 	"gender": "male",
@@ -186,12 +211,12 @@ sequenceDiagram
 
 #### Login
 
-`POST` `/auth/login`
+`POST` `/auth/phone/login`
 
 ```json
 // Request
 {
-	"phone": "01712345678",
+	"phone": "9876543210",
 	"code": "123456",
 	"deviceInfo": {
 		"os": "ios",
@@ -219,6 +244,81 @@ sequenceDiagram
 // Request
 {
 	"refreshToken": "tz4a98xxat96iws9zmbrgj3a"
+}
+
+// Response
+{
+	"accessToken": "eyJ...",
+	"refreshToken": "tz4a98xxat96iws9zmbrgj3a"
+}
+```
+
+#### Google Sign-In
+
+`POST` `/auth/google`
+
+```json
+// Request
+{
+	"idToken": "eyJ...",
+	"deviceInfo": { ... }
+}
+
+// Response (existing user)
+{
+	"accessToken": "eyJ...",
+	"refreshToken": "tz4a98xxat96iws9zmbrgj3a"
+}
+
+// Response (new user - needs signup)
+{
+	"needsSignup": true,
+	"provider": "google",
+	"providerId": "google_user_id_123",
+	"email": "user@gmail.com"
+}
+```
+
+#### Apple Sign-In
+
+`POST` `/auth/apple`
+
+```json
+// Request
+{
+	"idToken": "eyJ...",
+	"deviceInfo": { ... }
+}
+
+// Response (existing user)
+{
+	"accessToken": "eyJ...",
+	"refreshToken": "tz4a98xxat96iws9zmbrgj3a"
+}
+
+// Response (new user - needs signup)
+{
+	"needsSignup": true,
+	"provider": "apple",
+	"providerId": "apple_user_id_456",
+	"email": "user@privaterelay.appleid.com" // or null
+}
+```
+
+#### OAuth Signup Completion
+
+`POST` `/auth/oauth/signup`
+
+```json
+// Request
+{
+	"provider": "google",
+	"providerId": "google_user_id_123",
+	"email": "user@gmail.com",
+	"name": "John Doe",
+	"gender": "male",
+	"birthYear": 1990,
+	"deviceInfo": { ... }
 }
 
 // Response
@@ -281,10 +381,26 @@ sequenceDiagram
 
 #### Database Schema
 
-- **auth table**: Core authentication data (phone numbers)
-- **users table**: User profile data (name, gender, birth year, email)
-- **tokens table**: Refresh token storage with device info (JSONB) and activity tracking
-- **otps table**: Temporary OTP storage with rate limiting
+**`auth` table** - Core authentication data:
+
+- `id` (primary key)
+- `provider` (enum: phone, google, apple) - One provider per user
+- `phone` (unique, nullable) - For phone/OTP authentication
+- `email` (unique, nullable) - Primary email from OAuth providers
+- `provider_id` (nullable) - OAuth provider's user ID
+- Constraints: Unique `(provider, provider_id)`, unique `email`, unique `phone`
+
+**`users` table** - User profile data (name, gender, birth year)
+
+**`tokens` table** - Refresh token storage with device info (JSONB) and activity tracking
+
+**`otps` table** - Temporary OTP storage with rate limiting
+
+**OAuth Architecture:**
+
+- One provider per user - simple, clear, no account linking complexity
+- No schema migrations needed when adding new providers (just update enum)
+- Email conflicts handled gracefully with user-friendly error messages
 
 #### Error Handling
 
@@ -306,13 +422,13 @@ The `requireAuth` middleware is applied to all protected routes and performs the
 
 ```typescript
 // Route handler with authentication
-const createProduct = async (c: Context) => {
+const getUserProfile = async (c: Context) => {
 	const userId = c.get("user").id // From requireAuth middleware
 	// ... business logic
 }
 
 // Register with middleware
-app.post("/products", requireAuth, createProduct)
+app.get("/user/profile", requireAuth, getUserProfile)
 ```
 
 ### Mobile Client Integration
@@ -345,3 +461,20 @@ The API now stores comprehensive device information as JSONB, including:
 - App version and build number
 
 This enables better security monitoring and user experience personalization.
+
+## Adding New OAuth Providers
+
+1. **Add to enum:**
+
+   ```typescript
+   export const authProviderEnum = pgEnum("auth_provider", ["phone", "google", "apple", "facebook"])
+   ```
+
+2. **Create handler** (copy Google/Apple handler, change provider name)
+
+3. **Register route:**
+   ```typescript
+   app.post("/auth/facebook", validate(facebookSignInSchema), facebookSignIn)
+   ```
+
+**No database migration needed!** The schema already supports unlimited providers.

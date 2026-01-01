@@ -1,11 +1,12 @@
 /**
- * SVG Assets Registration for Seller Mobile App
+ * SVG Assets Registration for Mobile App
  * This file registers all app-specific SVG assets with the UI library
  */
 
 import { registerSvgAssets } from "@myapp/ui/expo"
 
 // Import SVG assets
+import apple from "../../assets/svg/apple.svg"
 import bagOutline from "../../assets/svg/bag-outline.svg"
 import bag from "../../assets/svg/bag.svg"
 import chatbubblesOutline from "../../assets/svg/chatbubbles-outline.svg"
@@ -15,6 +16,7 @@ import cube from "../../assets/svg/cube.svg"
 import female from "../../assets/svg/female.svg"
 import gearOutline from "../../assets/svg/gear-outline.svg"
 import gear from "../../assets/svg/gear.svg"
+import google from "../../assets/svg/google.svg"
 import homeOutline from "../../assets/svg/home-outline.svg"
 import home from "../../assets/svg/home.svg"
 import logo from "../../assets/svg/logo.svg"
@@ -35,4 +37,6 @@ registerSvgAssets({
 	gearOutline,
 	chatbubbles,
 	chatbubblesOutline,
+	google,
+	apple,
 })

@@ -1,4 +1,11 @@
-import { type LoginRequest, type OtpRequest, type SignupRequest } from "@myapp/schemas"
+import {
+	type AppleSignInRequest,
+	type GoogleSignInRequest,
+	type OAuthSignupRequest,
+	type OtpRequest,
+	type PhoneSignInRequest,
+	type PhoneSignupRequest,
+} from "@myapp/schemas"
 import { type OtpResponse, type TokenResponse } from "@myapp/types"
 import { getDeviceInfo } from "@myapp/utils/expo"
 
@@ -10,14 +17,21 @@ import { setErrorState } from "./util"
  * Injects device info into the request
  * @param req - The request object
  */
-const injectDeviceInfo = (req: SignupRequest | LoginRequest) => {
+const injectDeviceInfo = (
+	req:
+		| PhoneSignupRequest
+		| PhoneSignInRequest
+		| GoogleSignInRequest
+		| AppleSignInRequest
+		| OAuthSignupRequest,
+) => {
 	req.deviceInfo = getDeviceInfo()
 }
 
 export const sendOtp = async (req: OtpRequest) => {
 	useAuthStore.setState({ isLoading: true, error: null })
 	try {
-		const { data } = await api.post<OtpResponse>("/auth/otp", req)
+		const { data } = await api.post<OtpResponse>("/auth/phone/otp", req)
 		useAuthStore.setState({ isLoading: false, phone: req.phone, otpSent: true })
 		return { userExists: data.userExists }
 	} catch (error) {
@@ -25,16 +39,15 @@ export const sendOtp = async (req: OtpRequest) => {
 	}
 }
 
-export const signUp = async (req: SignupRequest) => {
+export const signUpWithPhone = async (req: PhoneSignupRequest) => {
 	useAuthStore.setState({ isLoading: true, error: null })
 	try {
 		injectDeviceInfo(req)
-		const { data } = await api.post<TokenResponse>("/auth/signup", req)
+		const { data } = await api.post<TokenResponse>("/auth/phone/signup", req)
 		useAuthStore.setState({
 			accessToken: data.accessToken,
 			refreshToken: data.refreshToken,
 			isAuthenticated: true,
-			isSeller: data.isSeller,
 		})
 		useAuthStore.getState().clearUI()
 	} catch (error) {
@@ -42,16 +55,91 @@ export const signUp = async (req: SignupRequest) => {
 	}
 }
 
-export const logIn = async (req: LoginRequest) => {
+export const signInWithPhone = async (req: PhoneSignInRequest) => {
 	useAuthStore.setState({ isLoading: true, error: null })
 	try {
 		injectDeviceInfo(req)
-		const { data } = await api.post<TokenResponse>("/auth/login", req)
+		const { data } = await api.post<TokenResponse>("/auth/phone/login", req)
 		useAuthStore.setState({
 			accessToken: data.accessToken,
 			refreshToken: data.refreshToken,
 			isAuthenticated: true,
-			isSeller: data.isSeller,
+		})
+		useAuthStore.getState().clearUI()
+	} catch (error) {
+		throw setErrorState(error)
+	}
+}
+
+export const signInWithGoogle = async (idToken: string) => {
+	useAuthStore.setState({ isLoading: true, error: null })
+	try {
+		const req: GoogleSignInRequest = { idToken }
+		injectDeviceInfo(req)
+		const { data } = await api.post<TokenResponse>("/auth/google", req)
+
+		// Check if signup is needed
+		if (data.needsSignup && data.provider && data.providerId) {
+			useAuthStore.setState({ isLoading: false })
+			return {
+				needsSignup: true,
+				provider: data.provider,
+				providerId: data.providerId,
+				email: data.email,
+			}
+		}
+
+		useAuthStore.setState({
+			accessToken: data.accessToken,
+			refreshToken: data.refreshToken,
+			isAuthenticated: true,
+		})
+		useAuthStore.getState().clearUI()
+		return { needsSignup: false }
+	} catch (error) {
+		throw setErrorState(error)
+	}
+}
+
+export const signInWithApple = async (idToken: string) => {
+	useAuthStore.setState({ isLoading: true, error: null })
+	try {
+		const req: AppleSignInRequest = { idToken }
+		injectDeviceInfo(req)
+		const { data } = await api.post<TokenResponse>("/auth/apple", req)
+
+		// Check if signup is needed
+		if (data.needsSignup && data.provider && data.providerId) {
+			useAuthStore.setState({ isLoading: false })
+			return {
+				needsSignup: true,
+				provider: data.provider,
+				providerId: data.providerId,
+				email: data.email,
+			}
+		}
+
+		useAuthStore.setState({
+			accessToken: data.accessToken,
+			refreshToken: data.refreshToken,
+			isAuthenticated: true,
+		})
+		useAuthStore.getState().clearUI()
+		return { needsSignup: false }
+	} catch (error) {
+		throw setErrorState(error)
+	}
+}
+
+export const signUpWithOAuth = async (req: OAuthSignupRequest) => {
+	useAuthStore.setState({ isLoading: true, error: null })
+	try {
+		injectDeviceInfo(req)
+		const { data } = await api.post<TokenResponse>("/auth/oauth/signup", req)
+		useAuthStore.setState({
+			accessToken: data.accessToken,
+			refreshToken: data.refreshToken,
+			isAuthenticated: true,
 		})
 		useAuthStore.getState().clearUI()
 	} catch (error) {

@@ -18,5 +18,8 @@ export interface OtpResponse {
 export interface TokenResponse {
 	accessToken: string
 	refreshToken: string
-	isSeller: boolean
+	needsSignup?: boolean // true if user needs to complete signup
+	provider?: "phone" | "google" | "apple" // OAuth provider type
+	providerId?: string // OAuth provider user ID
+	email?: string // OAuth provider email (may be null for Apple)
 }

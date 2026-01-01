@@ -183,9 +183,29 @@ export const refreshTokens = async () => {
 	}
 }
 
-export const logOut = async () => {
-	const refreshToken = useAuthStore.getState().refreshToken
+/**
+ * Cleans up Google Sign-In session on logout
+ * Google maintains a persistent session that needs to be cleared
+ * Safe to call even if user didn't sign in with Google
+ */
+const cleanupGoogleSignIn = async () => {
 	try {
+		// Clean up Google Sign-In session (if present)
+		// Use require to avoid compile-time dependency
+		const { GoogleSignin } = require("@react-native-google-signin/google-signin")
+		await GoogleSignin.signOut()
+	} catch {
+		// Do nothing
+	}
+}
+
+export const logOut = async () => {
+	const { refreshToken } = useAuthStore.getState()
+	try {
+		// Clean up Google sign-in session
+		// Apple sign-in doesn't require cleanup - it's stateless
+		await cleanupGoogleSignIn()
+
 		if (!refreshToken) throw new Error("No refresh token found")
 		useAuthStore.setState({ isLoading: true, error: null })
 		await api.post("/auth/logout", { refreshToken } as LogoutRequest)
