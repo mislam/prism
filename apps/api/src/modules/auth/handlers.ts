@@ -101,7 +101,11 @@ const requestOTP: Handler<typeof otpRequestSchema> = async (c) => {
 
 	// Check if user exists
 	let userExists = false
-	const [existingAuth] = await db.select().from(auth).where(eq(auth.phone, phone)).limit(1)
+	const [existingAuth] = await db
+		.select()
+		.from(auth)
+		.where(and(eq(auth.provider, "phone"), eq(auth.identifier, phone))!)
+		.limit(1)
 	if (existingAuth) {
 		// Check if user profile exists for this auth record
 		const [existingUser] = await db
@@ -257,7 +261,11 @@ const phoneSignup: Handler<typeof phoneSignupSchema> = async (c) => {
 	const db = getDb(c)
 
 	// Check if user already exists (auth + user profile)
-	const [existingAuth] = await db.select().from(auth).where(eq(auth.phone, phone)).limit(1)
+	const [existingAuth] = await db
+		.select()
+		.from(auth)
+		.where(and(eq(auth.provider, "phone"), eq(auth.identifier, phone))!)
+		.limit(1)
 	if (existingAuth) {
 		// Check if user profile exists for this auth record
 		const [existingUser] = await db
@@ -273,7 +281,10 @@ const phoneSignup: Handler<typeof phoneSignupSchema> = async (c) => {
 	}
 
 	// Create new user (auth + user profile)
-	const [newAuth] = await db.insert(auth).values({ provider: "phone", phone }).returning()
+	const [newAuth] = await db
+		.insert(auth)
+		.values({ provider: "phone", identifier: phone })
+		.returning()
 	try {
 		// Create user profile
 		await db.insert(users).values({
@@ -321,7 +332,11 @@ const phoneSignIn: Handler<typeof phoneSignInSchema> = async (c) => {
 	const db = getDb(c)
 
 	// Check if user exists
-	const [existingAuth] = await db.select().from(auth).where(eq(auth.phone, phone)).limit(1)
+	const [existingAuth] = await db
+		.select()
+		.from(auth)
+		.where(and(eq(auth.provider, "phone"), eq(auth.identifier, phone))!)
+		.limit(1)
 	if (!existingAuth) {
 		return res.userNotFound(c, "User not found. Please sign up first.")
 	}
@@ -441,7 +456,7 @@ const googleSignIn: Handler<typeof googleSignInSchema> = async (c) => {
 	const [existingAuth] = await db
 		.select()
 		.from(auth)
-		.where(and(eq(auth.provider, "google"), eq(auth.providerId, googleId))!)
+		.where(and(eq(auth.provider, "google"), eq(auth.identifier, googleId))!)
 		.limit(1)
 
 	if (existingAuth) {
@@ -519,7 +534,7 @@ const appleSignIn: Handler<typeof appleSignInSchema> = async (c) => {
 	const [existingAuth] = await db
 		.select()
 		.from(auth)
-		.where(and(eq(auth.provider, "apple"), eq(auth.providerId, appleId))!)
+		.where(and(eq(auth.provider, "apple"), eq(auth.identifier, appleId))!)
 		.limit(1)
 
 	if (existingAuth) {
@@ -580,7 +595,7 @@ const oauthSignup: Handler<typeof oauthSignupSchema> = async (c) => {
 	const [existingAuth] = await db
 		.select()
 		.from(auth)
-		.where(and(eq(auth.provider, provider), eq(auth.providerId, providerId))!)
+		.where(and(eq(auth.provider, provider), eq(auth.identifier, providerId))!)
 		.limit(1)
 
 	if (existingAuth) {
@@ -628,7 +643,7 @@ const oauthSignup: Handler<typeof oauthSignupSchema> = async (c) => {
 		.values({
 			provider,
 			email: email || null,
-			providerId,
+			identifier: providerId,
 		})
 		.returning()
 

@@ -385,10 +385,9 @@ sequenceDiagram
 
 - `id` (primary key)
 - `provider` (enum: phone, google, apple) - One provider per user
-- `phone` (unique, nullable) - For phone/OTP authentication
+- `identifier` (not null) - Phone number (for phone) or OAuth provider ID (for google/apple)
 - `email` (unique, nullable) - Primary email from OAuth providers
-- `provider_id` (nullable) - OAuth provider's user ID
-- Constraints: Unique `(provider, provider_id)`, unique `email`, unique `phone`
+- Constraints: Unique `(provider, identifier)`, unique `email`
 
 **`users` table** - User profile data (name, gender, birth year)
 

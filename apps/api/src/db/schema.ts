@@ -29,14 +29,14 @@ export const auth = pgTable(
 			.primaryKey()
 			.$defaultFn(() => createId()),
 		provider: authProviderEnum("provider").notNull(), // Which auth method was used
-		providerId: text("provider_id"), // OAuth provider's user ID (nullable if phone)
-		phone: text("phone").unique(), // For phone/OTP authentication (nullable if OAuth)
+		identifier: text("identifier").notNull(), // Phone number (for phone) or OAuth provider ID (for google/apple)
 		email: text("email").unique(), // Primary email (nullable if phone-only)
 	},
 	(table) => [
-		// Unique constraint: one provider ID per provider type globally
-		// Prevents duplicate OAuth accounts
-		unique("auth_provider_id_unique").on(table.provider, table.providerId),
+		// Unique constraint: one identifier per provider type globally
+		// For phone: ensures global phone uniqueness
+		// For OAuth: ensures provider ID uniqueness per provider
+		unique("auth_provider_identifier_unique").on(table.provider, table.identifier),
 	],
 )
 
