@@ -1,5 +1,3 @@
-import React from "react"
-
 import { logOut } from "@myapp/auth/expo"
 import { Button, Text } from "@myapp/ui/expo"
 

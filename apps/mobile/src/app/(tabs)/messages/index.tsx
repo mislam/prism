@@ -1,5 +1,3 @@
-import React from "react"
-
 import { Text } from "@myapp/ui/expo"
 
 import { View } from "react-native"

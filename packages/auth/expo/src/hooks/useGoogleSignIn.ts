@@ -1,14 +1,23 @@
-import React, { useEffect } from "react"
+import { useEffect, useState } from "react"
 
-import { signInWithGoogle, useAuthStore } from "@myapp/auth/expo"
-import { Alert, Button, Svg, Text } from "@myapp/ui/expo"
 import { logger } from "@myapp/utils/expo"
 import { GoogleSignin } from "@react-native-google-signin/google-signin"
 
-import { router } from "expo-router"
+import { signInWithGoogle } from "../service"
+import { useAuthStore } from "../store"
 
-export function GoogleSignIn() {
-	const { isLoading } = useAuthStore()
+import { navigateToHome, navigateToOAuthSignup } from "./utils"
+
+export type GoogleSignInError = {
+	type: "configuration" | "oauth" | "api"
+	code?: string | number
+	message: string
+	title?: string
+} | null
+
+export function useGoogleSignIn() {
+	const { isLoading, error: storeError } = useAuthStore()
+	const [error, setError] = useState<GoogleSignInError>(null)
 
 	const iosClientId = process.env.EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID
 	const webClientId = process.env.EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID
@@ -25,10 +34,10 @@ export function GoogleSignIn() {
 		})
 	}, [iosClientId, webClientId])
 
-	const handleGoogleSignIn = async () => {
+	const handleGoogleSignIn = async (): Promise<void> => {
 		if (!iosClientId || !webClientId) {
-			Alert.toast({
-				variant: "error",
+			setError({
+				type: "configuration",
 				title: "Configuration Error",
 				message:
 					"Google Sign-In is not configured. Please set EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID and EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID in your environment variables.",
@@ -37,6 +46,7 @@ export function GoogleSignIn() {
 		}
 
 		try {
+			setError(null)
 			// Check if Google Play Services are available (Android only)
 			await GoogleSignin.hasPlayServices()
 
@@ -55,34 +65,41 @@ export function GoogleSignIn() {
 
 			// Check if signup is needed
 			if (result?.needsSignup && result.provider && result.providerId) {
-				router.push({
-					pathname: "/(auth)/signup",
-					params: {
-						provider: result.provider,
-						providerId: result.providerId,
-						email: result.email || "",
-					},
-				})
+				navigateToOAuthSignup(
+					result.provider as "google" | "apple",
+					result.providerId,
+					result.email,
+				)
 				return
 			}
 
 			// Navigate to home
-			router.replace("/")
-		} catch (error: any) {
+			navigateToHome()
+		} catch (error: unknown) {
 			// Handle specific error codes (both string and numeric)
-			const errorCode = error.code === "10" || error.code === 10 ? "DEVELOPER_ERROR" : error.code
+			const err = error as { code?: string | number; error?: string; message?: string }
+			const errorCode = err.code === "10" || err.code === 10 ? "DEVELOPER_ERROR" : err.code
 
+			// User cancellation - silent, no error
+			if (errorCode === "getTokens" && err.message?.includes("requires a user to be signed in")) {
+				logger.debug("The user canceled the authorization attempt.")
+				return
+			}
+
+			// Handle OAuth SDK errors
 			if (errorCode === "IN_PROGRESS") {
-				Alert.toast({
-					variant: "info",
+				setError({
+					type: "oauth",
+					code: errorCode,
 					message: "Sign-in in progress. Please wait for the current sign-in to complete.",
 				})
 				return
 			}
 
 			if (errorCode === "PLAY_SERVICES_NOT_AVAILABLE") {
-				Alert.toast({
-					variant: "error",
+				setError({
+					type: "oauth",
+					code: errorCode,
 					message: "Google Play Services is not available. Please install it.",
 				})
 				return
@@ -99,9 +116,9 @@ export function GoogleSignIn() {
 					troubleshootingUrl: "https://react-native-google-signin.github.io/docs/troubleshooting",
 				})
 
-				// Show user-friendly message
-				Alert.toast({
-					variant: "error",
+				setError({
+					type: "oauth",
+					code: errorCode,
 					title: "Sign-in Error",
 					message:
 						"Unable to sign in with Google. Please try again later or contact support if the issue persists.",
@@ -109,41 +126,34 @@ export function GoogleSignIn() {
 				return
 			}
 
-			// Handle email conflict error (from API)
+			// API errors are handled by store, but we can surface them here too
 			if (errorCode === "CONFLICT") {
-				Alert.toast({
-					variant: "error",
+				setError({
+					type: "api",
+					code: errorCode,
 					title: "Email already in use",
 					message:
-						error.error ||
-						error.message ||
-						"This email is already associated with another account.",
+						err.error || err.message || "This email is already associated with another account.",
 				})
 				return
 			}
 
-			// Handle user cancellation
-			if (errorCode === "getTokens" && error.message?.includes("requires a user to be signed in")) {
-				logger.debug("The user canceled the authorization attempt.")
-				return
-			}
-
 			// Fallback error
-			Alert.toast({
-				variant: "error",
+			setError({
+				type: "oauth",
+				code: errorCode,
 				message:
-					`Failed to sign in with Google.\nCode: ${errorCode}` +
-					(error.message ? `\nMessage: ${error.message}` : ""),
+					`Failed to sign in with Google.\nCode: ${String(errorCode)}` +
+					(err.message ? `\nMessage: ${err.message}` : ""),
 			})
 		}
 	}
 
-	return (
-		<Button onPress={handleGoogleSignIn} disabled={isLoading} variant="outline">
-			<Svg name="google" width={24} height={24} />
-			<Text className="ml-2 text-center text-base font-semibold">
-				{isLoading ? "Signing in..." : "Sign in with Google"}
-			</Text>
-		</Button>
-	)
+	return {
+		isLoading,
+		error:
+			error ||
+			(storeError ? ({ type: "api" as const, message: storeError } as GoogleSignInError) : null),
+		handleGoogleSignIn,
+	}
 }

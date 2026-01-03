@@ -1,157 +1,41 @@
-import React, { useEffect, useRef, useState } from "react"
+import { useEffect } from "react"
 
-import { sendOtp, signUpWithOAuth, useAuthStore } from "@myapp/auth/expo"
-import { oauthSignupSchema, phoneSignupSchema } from "@myapp/schemas"
-import {
-	BackButton,
-	Button,
-	colors,
-	Picker,
-	type PickerItem,
-	type PickerRef,
-	Svg,
-	Text,
-	TextInput,
-} from "@myapp/ui/expo"
-import { useForm } from "@myapp/utils/expo"
-import { capitalizeWords } from "@myapp/utils/shared"
+import { type SignupScreenParams, useAuthStore, useSignupFlow } from "@myapp/auth/expo"
+import { Alert, BackButton, Button, colors, Picker, Svg, Text, TextInput } from "@myapp/ui/expo"
 import { KeyboardAwareScrollView } from "react-native-keyboard-controller"
 import { useSafeAreaInsets } from "react-native-safe-area-context"
 
 import { TouchableOpacity, View } from "react-native"
 
-import { router, useLocalSearchParams } from "expo-router"
+import { useLocalSearchParams } from "expo-router"
 
-type SignupStep = "name" | "birthYear" | "gender"
+export default function Signup() {
+	const params = useLocalSearchParams() as unknown as SignupScreenParams
+	const {
+		currentStep,
+		currentStepIndex,
+		form,
+		isLoading,
+		birthYearOptions,
+		pickerRef,
+		isCurrentStepValid,
+		handleNext,
+		handleBack,
+		capitalizeWords,
+	} = useSignupFlow(params)
+	const { error: storeError } = useAuthStore()
 
-export default function SignupScreen() {
-	const { phone, provider, providerId, email } = useLocalSearchParams<{
-		phone?: string
-		provider?: "google" | "apple"
-		providerId?: string
-		email?: string
-	}>()
-	const [currentStep, setCurrentStep] = useState<SignupStep>("name")
-	const { isLoading } = useAuthStore()
-	const pickerRef = useRef<PickerRef>(null)
 	const insets = useSafeAreaInsets()
 
-	// Determine signup mode: phone or OAuth
-	const isOAuthSignup = !!provider && !!providerId
-
-	// Always call both hooks (React rules), but only use the relevant one
-	const phoneForm = useForm(phoneSignupSchema, { phone: phone || "" })
-	const oauthForm = useForm(oauthSignupSchema, {
-		provider: (provider as "google" | "apple") || "google",
-		providerId: providerId || "",
-		email: email || null,
-	})
-	const form = isOAuthSignup ? oauthForm : phoneForm
-
-	// Generate birth year options (1900 to current year - 13)
-	const birthYearOptions: PickerItem[] = (() => {
-		const currentYear = new Date().getFullYear()
-		const maxBirthYear = currentYear - 13 // Must be at least 13 years old
-		const years: PickerItem[] = []
-
-		// Generate years from max birth year down to 1900
-		for (let year = maxBirthYear; year >= 1900; year--) {
-			years.push({
-				label: year.toString(),
-				value: year,
+	// Display errors from useSignupFlow (which doesn't return error state)
+	useEffect(() => {
+		if (storeError) {
+			Alert.toast({
+				variant: "error",
+				message: storeError,
 			})
 		}
-
-		return years
-	})()
-
-	const steps: SignupStep[] = ["name", "birthYear", "gender"]
-	const currentStepIndex = steps.indexOf(currentStep)
-
-	// Step validation helper - check errors without triggering validation
-	const isCurrentStepValid = () => {
-		switch (currentStep) {
-			case "name":
-				return !form.errors.name && form.data.name.trim()
-			case "birthYear":
-				return !form.errors.birthYear && form.data.birthYear
-			case "gender":
-				return !form.errors.gender && form.data.gender
-			default:
-				return false
-		}
-	}
-
-	// Auto-open picker when step changes to birthYear
-	useEffect(() => {
-		if (currentStep === "birthYear") {
-			// Small delay to ensure the component is rendered
-			const timer = setTimeout(() => {
-				pickerRef.current?.open()
-			}, 100)
-			return () => clearTimeout(timer)
-		}
-	}, [currentStep])
-
-	const handleNext = () => {
-		if (currentStep === "name") {
-			if (!form.validate("name")) return
-			setCurrentStep("birthYear")
-		} else if (currentStep === "birthYear") {
-			if (!form.validate("birthYear")) return
-			setCurrentStep("gender")
-		} else if (currentStep === "gender") {
-			if (!form.validate("gender")) return
-			handleCompleteSignup()
-		}
-	}
-
-	const handleBack = () => {
-		if (currentStep === "name") {
-			router.back()
-		} else {
-			const prevStep = steps[currentStepIndex - 1]
-			setCurrentStep(prevStep)
-		}
-	}
-
-	const handleCompleteSignup = async () => {
-		if (isOAuthSignup) {
-			// OAuth signup - complete directly
-			if (!provider || !providerId) return
-			try {
-				await signUpWithOAuth({
-					provider: provider as "google" | "apple",
-					providerId,
-					email: email || null,
-					name: form.data.name,
-					gender: form.data.gender,
-					birthYear: form.data.birthYear,
-				})
-				router.replace("/")
-			} catch {
-				// Error is already handled in the store
-			}
-		} else {
-			// Phone signup - send OTP first
-			if (!phone) return
-			try {
-				await sendOtp({ phone, purpose: "signup" })
-				router.push({
-					pathname: "/(auth)/otp",
-					params: {
-						phone,
-						purpose: "signup",
-						name: form.data.name,
-						gender: form.data.gender,
-						birthYear: form.data.birthYear.toString(),
-					},
-				})
-			} catch {
-				// Error is already handled in the store
-			}
-		}
-	}
+	}, [storeError])
 
 	const renderProgressBar = () => {
 		const progressPercentage = ((currentStepIndex + 1) / 3) * 100
@@ -192,7 +76,7 @@ export default function SignupScreen() {
 							autoFocus
 							placeholder="Enter your full name in English"
 							value={form.data.name}
-							onChangeText={(text) => form.set("name", capitalizeWords(text))}
+							onChangeText={(text: string) => form.set("name", capitalizeWords(text))}
 							onBlur={() => form.validate("name")}
 							returnKeyType="next"
 							submitBehavior="submit"
@@ -218,7 +102,7 @@ export default function SignupScreen() {
 							ref={pickerRef}
 							items={birthYearOptions}
 							selectedValue={form.data.birthYear ?? undefined}
-							onValueChange={(value) => form.set("birthYear", value)}
+							onValueChange={(value: string | number) => form.set("birthYear", value)}
 							placeholder="Select your birth year"
 							modalTitle="Select your birth year"
 							itemAlignment="center"
@@ -296,7 +180,7 @@ export default function SignupScreen() {
 	return (
 		<KeyboardAwareScrollView
 			contentContainerStyle={{ flexGrow: 1 }}
-			keyboardShouldPersistTaps="always" // prevent keyboard dismissal when tapped outside input fields
+			keyboardShouldPersistTaps="always"
 			scrollEnabled={false}
 			className="bg-white dark:bg-slate-900"
 		>

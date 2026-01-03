@@ -147,7 +147,7 @@ export const sendOtp = async (req: OtpRequest) => {
 	useAuthStore.setState({ isLoading: true, error: null })
 	try {
 		const { data } = await api.post<OtpResponse>("/auth/phone/otp", req)
-		useAuthStore.setState({ isLoading: false, phone: req.phone, otpSent: true })
+		useAuthStore.setState({ isLoading: false })
 		return { userExists: data.userExists }
 	} catch (error) {
 		throw setErrorState(error)

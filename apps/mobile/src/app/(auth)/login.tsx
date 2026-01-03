@@ -1,6 +1,7 @@
-import React from "react"
+import { useEffect } from "react"
 
-import { Svg, Text } from "@myapp/ui/expo"
+import { useAppleSignIn, useAuthStore, useGoogleSignIn, usePhoneSignIn } from "@myapp/auth/expo"
+import { Alert, Button, Svg, Text, TextInput } from "@myapp/ui/expo"
 import { KeyboardAwareScrollView } from "react-native-keyboard-controller"
 import { useSafeAreaInsets } from "react-native-safe-area-context"
 
@@ -8,22 +9,57 @@ import { View } from "react-native"
 
 import * as WebBrowser from "expo-web-browser"
 
-import { AppleSignIn } from "@/components/auth/AppleSignIn"
-import { GoogleSignIn } from "@/components/auth/GoogleSignIn"
-import { PhoneSignIn } from "@/components/auth/PhoneSignIn"
 import { AUTH_CONFIG } from "@/config/auth"
 
-export default function LoginScreen() {
+export default function Login() {
 	const insets = useSafeAreaInsets()
+	const phoneSignIn = usePhoneSignIn()
+	const googleSignIn = useGoogleSignIn()
+	const appleSignIn = useAppleSignIn()
+	const { error: storeError } = useAuthStore()
 
-	// URLs for terms of service and privacy policy
+	// Display errors from hooks - track message string to prevent duplicate toasts
+	useEffect(() => {
+		if (googleSignIn.error?.message) {
+			Alert.toast({
+				variant: "error",
+				title: googleSignIn.error.title,
+				message: googleSignIn.error.message,
+			})
+		}
+	}, [googleSignIn.error?.message, googleSignIn.error?.title])
+
+	useEffect(() => {
+		if (appleSignIn.error?.message) {
+			Alert.toast({
+				variant: "error",
+				title: appleSignIn.error.title,
+				message: appleSignIn.error.message,
+			})
+		}
+	}, [appleSignIn.error?.message, appleSignIn.error?.title])
+
+	// Display errors from usePhoneSignIn (which doesn't return error state)
+	useEffect(() => {
+		if (storeError) {
+			Alert.toast({
+				variant: "error",
+				message: storeError,
+			})
+		}
+	}, [storeError])
+
+	const handleOpenUrl = async (url: string) => {
+		await WebBrowser.openBrowserAsync(url)
+	}
+
 	const TERMS_URL = "https://www.myapp.com/terms"
 	const PRIVACY_URL = "https://www.myapp.com/privacy"
 
 	return (
 		<KeyboardAwareScrollView
 			contentContainerStyle={{ flexGrow: 1 }}
-			keyboardShouldPersistTaps="always" // prevent keyboard dismissal when tapped outside input fields
+			keyboardShouldPersistTaps="always"
 			scrollEnabled={false}
 			className="bg-white dark:bg-slate-900"
 		>
@@ -44,42 +80,82 @@ export default function LoginScreen() {
 					</View>
 
 					{/* Phone Sign-In (if enabled) */}
-					{AUTH_CONFIG.phone && <PhoneSignIn />}
+					{AUTH_CONFIG.phone && (
+						<View className="gap-4">
+							<View>
+								<Text className="mb-1 font-medium">Phone Number</Text>
+								<TextInput
+									ref={phoneSignIn.phoneInputRef}
+									placeholder="9876543210"
+									value={phoneSignIn.form.data.phone}
+									onChangeText={(value: string) => phoneSignIn.form.set("phone", value)}
+									onBlur={() => phoneSignIn.form.validate("phone")}
+									keyboardType="number-pad"
+									maxLength={10}
+									variant={phoneSignIn.form.errors.phone ? "error" : undefined}
+								/>
+								{phoneSignIn.form.errors.phone && (
+									<Text variant="error" className="mt-1 text-sm">
+										{phoneSignIn.form.errors.phone}
+									</Text>
+								)}
+								<Text variant="secondary" className="mt-2 text-sm">
+									Enter your 10-digit U.S. phone number
+								</Text>
+							</View>
+
+							<Button
+								onPress={phoneSignIn.handleSendOtp}
+								disabled={phoneSignIn.isLoading || phoneSignIn.form.data.phone.trim().length !== 10}
+							>
+								{phoneSignIn.isLoading ? "Please wait..." : "Continue"}
+							</Button>
+						</View>
+					)}
 				</View>
 
 				<View className="flex-1 justify-end gap-6">
 					{/* Social Sign-In Buttons */}
 					<View className="gap-3">
-						{AUTH_CONFIG.google && <GoogleSignIn />}
-						{AUTH_CONFIG.apple && <AppleSignIn />}
+						{AUTH_CONFIG.google && (
+							<Button
+								onPress={googleSignIn.handleGoogleSignIn}
+								disabled={googleSignIn.isLoading}
+								variant="outline"
+							>
+								<Svg name="google" width={24} height={24} />
+								<Text className="ml-2 text-center text-base font-semibold">
+									{googleSignIn.isLoading ? "Signing in..." : "Sign in with Google"}
+								</Text>
+							</Button>
+						)}
+						{AUTH_CONFIG.apple && appleSignIn.isAvailable && (
+							<Button
+								onPress={appleSignIn.handleAppleSignIn}
+								disabled={appleSignIn.isLoading}
+								variant="outline"
+							>
+								<Svg name="apple" width={24} height={24} />
+								<Text className="ml-2 text-center text-base font-semibold">
+									{appleSignIn.isLoading ? "Signing in..." : "Sign in with Apple"}
+								</Text>
+							</Button>
+						)}
 					</View>
 
 					{/* Terms of Service and Privacy Policy */}
 					<Text variant="secondary" className="text-center text-xs">
 						By continuing, you agree to our{" "}
-						<Text
-							variant="primary"
-							className="text-xs"
-							onPress={() => WebBrowser.openBrowserAsync(TERMS_URL)}
-						>
+						<Text variant="primary" className="text-xs" onPress={() => handleOpenUrl(TERMS_URL)}>
 							Terms of Service
 						</Text>{" "}
 						and acknowledge that you have read our{" "}
-						<Text
-							variant="primary"
-							className="text-xs"
-							onPress={() => WebBrowser.openBrowserAsync(PRIVACY_URL)}
-						>
+						<Text variant="primary" className="text-xs" onPress={() => handleOpenUrl(PRIVACY_URL)}>
 							Privacy Policy
 						</Text>{" "}
 						to learn how we collect, use, and share your data.
 					</Text>
 				</View>
-
-				{/* Temporary demo links */}
-				{/* <Button variant="outline" onPress={() => router.push("/(auth)/demo")} className="mt-4">
-					UI Components Demo
-				</Button> */}
 			</View>
 		</KeyboardAwareScrollView>
 	)

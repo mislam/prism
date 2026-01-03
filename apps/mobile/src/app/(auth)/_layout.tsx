@@ -1,27 +1,20 @@
-import React, { useEffect } from "react"
+import { useEffect } from "react"
 
 import { useAuthStore } from "@myapp/auth/expo"
-import { Alert } from "@myapp/ui/expo"
 
 import { Stack } from "expo-router"
 
 export default function AuthLayout() {
-	const { error, clearError } = useAuthStore()
+	const { clearError } = useAuthStore()
 
 	// Clear any previous errors when auth layout mounts
 	useEffect(() => {
 		clearError()
 	}, [clearError])
 
-	// Show error as toast when error state changes
-	useEffect(() => {
-		if (error) {
-			Alert.toast({
-				variant: "error",
-				message: error,
-			})
-		}
-	}, [error])
+	// Note: Error display is handled by individual screens:
+	// - Hooks that return error state (useOtpFlow, useGoogleSignIn, useAppleSignIn) display errors in their screens
+	// - Hooks that don't return error state (usePhoneSignIn, useSignupFlow) display errors via useAuthStore in their screens
 
 	return (
 		<Stack screenOptions={{ headerShown: false }}>

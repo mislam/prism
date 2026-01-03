@@ -1,114 +1,42 @@
-import React, { useEffect, useRef, useState } from "react"
+import { useEffect } from "react"
 
-import { sendOtp, signInWithPhone, signUpWithPhone, useAuthStore } from "@myapp/auth/expo"
+import { type OtpScreenParams, useOtpFlow } from "@myapp/auth/expo"
 import { Alert, BackButton, Button, OtpInput, Text } from "@myapp/ui/expo"
 import { KeyboardAwareScrollView } from "react-native-keyboard-controller"
 import { useSafeAreaInsets } from "react-native-safe-area-context"
 
 import { View } from "react-native"
 
-import { router, useLocalSearchParams } from "expo-router"
+import { useLocalSearchParams } from "expo-router"
 
-export default function OtpScreen() {
-	const { phone, purpose, name, gender, birthYear } = useLocalSearchParams<{
-		phone: string
-		purpose: "login" | "signup"
-		name?: string
-		gender?: string
-		birthYear?: string
-	}>()
-	const [resendTimer, setResendTimer] = useState(60)
-	const otpInputRef = useRef<{ reset: () => void }>(null)
+export default function Otp() {
+	const params = useLocalSearchParams() as unknown as OtpScreenParams
+	const {
+		resendTimer,
+		isLoading,
+		error,
+		otpInputRef,
+		handleVerifyOtp,
+		handleResendOtp,
+		handleBack,
+	} = useOtpFlow(params)
 
-	const { isLoading, clearError } = useAuthStore()
 	const insets = useSafeAreaInsets()
 
-	// Resend timer effect
+	// Display errors from hook - track message string to prevent duplicate toasts
 	useEffect(() => {
-		if (resendTimer > 0) {
-			const timer = setTimeout(() => setResendTimer(resendTimer - 1), 1000)
-			return () => clearTimeout(timer)
-		}
-	}, [resendTimer])
-
-	const handleVerifyOtp = async (code: string) => {
-		if (!phone) {
+		if (error?.message) {
 			Alert.toast({
 				variant: "error",
-				message: "Phone number not found",
+				message: error.message,
 			})
-			return false
 		}
-
-		try {
-			clearError()
-
-			if (purpose === "signup") {
-				// For signup, use the stored signup data
-				if (!name || !gender || !birthYear) {
-					Alert.toast({
-						variant: "error",
-						message: "Signup data not found. Please try again.",
-					})
-					return false
-				}
-
-				await signUpWithPhone({
-					phone,
-					code,
-					name,
-					gender: gender as "male" | "female",
-					birthYear: parseInt(birthYear),
-				})
-				Alert.toast({
-					variant: "success",
-					message: "Phone verified. Welcome aboard!",
-				})
-				router.replace("/")
-				return true
-			} else {
-				// For login, proceed with login
-				await signInWithPhone({ phone, code })
-				router.replace("/")
-				return true
-			}
-		} catch {
-			// Error is already handled in the store, no need to handle it here
-			return false
-		}
-	}
-
-	const handleResendOtp = async () => {
-		if (!phone) {
-			Alert.toast({
-				variant: "error",
-				message: "Phone number not found",
-			})
-			return
-		}
-
-		try {
-			clearError()
-			await sendOtp({ phone, purpose })
-			Alert.toast({
-				variant: "success",
-				message: "A new code has been sent to your phone",
-			})
-			setResendTimer(60) // Start 60-second timer
-			otpInputRef.current?.reset() // Reset OTP input
-		} catch {
-			// Error is already handled in the store, no need to handle it here
-		}
-	}
-
-	const handleBack = () => {
-		router.back()
-	}
+	}, [error?.message])
 
 	return (
 		<KeyboardAwareScrollView
 			contentContainerStyle={{ flexGrow: 1 }}
-			keyboardShouldPersistTaps="always" // prevent keyboard dismissal when tapped outside input fields
+			keyboardShouldPersistTaps="always"
 			scrollEnabled={false}
 			className="bg-white dark:bg-slate-900"
 		>

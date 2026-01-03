@@ -16,6 +16,43 @@ npm install @myapp/auth/expo
 
 ## Quick Start
 
+### Using Hooks (Recommended)
+
+The package provides hooks for building custom authentication UI:
+
+```typescript
+import {
+	usePhoneSignIn,
+	useGoogleSignIn,
+	useAppleSignIn,
+	useSignupFlow,
+	useOtpFlow,
+	useAuthStore,
+} from "@myapp/auth/expo"
+
+// Phone sign-in hook
+const { form, isLoading, handleSendOtp } = usePhoneSignIn()
+
+// Google sign-in hook
+const { isLoading, handleGoogleSignIn } = useGoogleSignIn()
+
+// Apple sign-in hook
+const { isLoading, isAvailable, handleAppleSignIn } = useAppleSignIn()
+
+// Signup flow hook
+const { currentStep, form, handleNext, handleBack } = useSignupFlow(params)
+
+// OTP flow hook
+const { resendTimer, handleVerifyOtp, handleResendOtp } = useOtpFlow(params)
+
+// Auth store
+const { isAuthenticated, isLoading, error } = useAuthStore()
+```
+
+### Using Service Functions Directly
+
+You can also use the service functions directly:
+
 ```typescript
 import {
 	useAuthStore,
@@ -52,6 +89,56 @@ await logOut()
 
 // Make API calls
 const response = await api.get("~/user/profile")
+```
+
+## Using Authentication Hooks
+
+The package provides hooks for building custom authentication UI. This follows a **headless architecture** where the package provides logic and your app controls the UI.
+
+### Available Hooks
+
+- **`usePhoneSignIn()`** - Phone number sign-in with OTP
+- **`useGoogleSignIn()`** - Google OAuth sign-in
+- **`useAppleSignIn()`** - Apple OAuth sign-in (iOS only)
+- **`useSignupFlow(params)`** - Multi-step signup flow
+- **`useOtpFlow(params)`** - OTP verification flow
+
+### Example: Building a Login Screen
+
+```typescript
+import { usePhoneSignIn, useGoogleSignIn, useAppleSignIn } from "@myapp/auth/expo"
+import { Button, TextInput } from "@myapp/ui/expo"
+
+export default function Login() {
+  const phoneSignIn = usePhoneSignIn()
+  const googleSignIn = useGoogleSignIn()
+  const appleSignIn = useAppleSignIn()
+
+  return (
+    <View>
+      {/* Phone Sign-In */}
+      <TextInput
+        value={phoneSignIn.form.data.phone}
+        onChangeText={(value) => phoneSignIn.form.set("phone", value)}
+      />
+      <Button onPress={phoneSignIn.handleSendOtp} disabled={phoneSignIn.isLoading}>
+        Continue
+      </Button>
+
+      {/* Google Sign-In */}
+      <Button onPress={googleSignIn.handleGoogleSignIn} disabled={googleSignIn.isLoading}>
+        Sign in with Google
+      </Button>
+
+      {/* Apple Sign-In (iOS only) */}
+      {appleSignIn.isAvailable && (
+        <Button onPress={appleSignIn.handleAppleSignIn} disabled={appleSignIn.isLoading}>
+          Sign in with Apple
+        </Button>
+      )}
+    </View>
+  )
+}
 ```
 
 ## Authentication Flow
@@ -134,8 +221,6 @@ interface AuthState {
 
 // UI state (doesn't persist)
 interface UIState {
-	phone: string | null
-	otpSent: boolean
 	isLoading: boolean
 	error: string | null
 }
@@ -183,17 +268,95 @@ The package automatically collects and sends device information for security tra
 ```
 @myapp/auth/expo/
 ├── src/
-│   ├── index.ts    # Main exports
-│   ├── api.ts      # Axios client + token management
-│   ├── service.ts  # Auth service functions
-│   ├── store.ts    # Zustand store
-│   ├── types.ts    # TypeScript type definitions
-│   └── util.ts     # Error handling utilities
+│   ├── index.ts         # Main exports
+│   ├── api.ts           # Axios client + token management
+│   ├── service.ts       # Auth service functions
+│   ├── store.ts         # Zustand store
+│   ├── types.ts         # TypeScript type definitions
+│   ├── util.ts          # Error handling utilities
+│   ├── config.ts        # Configuration types
+│   ├── constants.ts     # Centralized constants (routes, timings)
+│   └── hooks/           # Authentication hooks
+│       ├── usePhoneSignIn.ts
+│       ├── useGoogleSignIn.ts
+│       ├── useAppleSignIn.ts
+│       ├── useSignupFlow.ts
+│       ├── useOtpFlow.ts
+│       └── utils.ts     # Shared hook utilities (error merging, navigation)
 ├── docs/
-│   ├── auth.md     # This file
-│   └── api.md      # API client documentation
+│   ├── auth.md          # This file
+│   ├── api.md           # API client documentation
+│   └── oauth.md         # OAuth setup guide
 └── package.json
 ```
+
+## Architecture
+
+This package follows a **headless architecture** pattern where business logic is provided via hooks, and the application controls all UI/styling.
+
+### Architecture Principles
+
+#### 1. Separation of Concerns
+
+- **Package (`@myapp/auth/expo`)**: Business logic, state management, API calls, validation
+- **App (`apps/mobile`)**: UI, styling, layout, text content, navigation structure
+
+#### 2. Headless Components Pattern
+
+All authentication flows are provided as hooks:
+
+- `useSignupFlow()` - Multi-step signup logic
+- `useOtpFlow()` - OTP verification logic
+- `usePhoneSignIn()` - Phone number sign-in logic
+- `useGoogleSignIn()` - Google OAuth sign-in logic
+- `useAppleSignIn()` - Apple OAuth sign-in logic
+
+The app uses these hooks to build custom UI that matches its design system.
+
+#### 3. Centralized Navigation Paths
+
+**Architectural Decision**: Navigation paths are centralized in `src/constants.ts` for consistency and maintainability.
+
+The following routes are defined in `AUTH_ROUTES`:
+
+- `"/(auth)/login"` - Login screen
+- `"/(auth)/signup"` - Signup screen
+- `"/(auth)/otp"` - OTP verification screen
+- `"/"` - Home/main app screen (after successful auth)
+
+**Rationale**:
+
+- **DRY Principle**: Single source of truth for all navigation paths
+- **Consistency**: All hooks use the same routes via helper functions
+- **Maintainability**: Easy to update routes in one place
+- **Type Safety**: Routes are defined as constants with `as const` for type safety
+- Aligns with Expo Router's file-based routing convention
+- Most apps will use this structure anyway
+
+**Trade-off**: This couples the package to Expo Router's routing structure, but this is acceptable given:
+
+1. The package is Expo-specific (`@myapp/auth/expo`)
+2. Expo Router is the standard routing solution for Expo apps
+3. The simplicity benefit outweighs the coupling cost
+4. **Improved**: Centralizing routes reduces duplication and makes changes easier
+
+#### 4. Direct Expo Router Usage
+
+The package directly imports and uses `router` from `expo-router`. This is intentional:
+
+- No abstraction layer needed (simpler code)
+- Direct dependency on Expo Router (acceptable for Expo-specific package)
+- Aligns with preference for simplicity
+
+### Future Considerations
+
+If multiple apps need different routing structures:
+
+1. Make `AUTH_ROUTES` configurable via package initialization
+2. Pass navigation callbacks as hook parameters
+3. Create app-specific wrapper hooks
+
+For now, the centralized paths provide the best simplicity-to-flexibility ratio.
 
 ## Route Protection
 
