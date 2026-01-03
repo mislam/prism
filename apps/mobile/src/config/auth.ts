@@ -11,7 +11,7 @@
  * - All methods: { phone: true, google: true, apple: true }
  */
 export const AUTH_CONFIG = {
-	phone: true, // Phone/OTP authentication
+	phone: false, // Phone/OTP authentication
 	google: true, // Google Sign-In
 	apple: true, // Apple Sign-In
 } as const

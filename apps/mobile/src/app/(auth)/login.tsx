@@ -1,11 +1,11 @@
 import { useEffect } from "react"
 
 import { useAppleSignIn, useAuthStore, useGoogleSignIn, usePhoneSignIn } from "@myapp/auth/expo"
-import { Alert, Button, Svg, Text, TextInput } from "@myapp/ui/expo"
+import { Alert, Button, colors, Svg, Text, TextInput } from "@myapp/ui/expo"
 import { KeyboardAwareScrollView } from "react-native-keyboard-controller"
 import { useSafeAreaInsets } from "react-native-safe-area-context"
 
-import { View } from "react-native"
+import { ActivityIndicator, useColorScheme, View } from "react-native"
 
 import * as WebBrowser from "expo-web-browser"
 
@@ -13,10 +13,14 @@ import { AUTH_CONFIG } from "@/config/auth"
 
 export default function Login() {
 	const insets = useSafeAreaInsets()
+	const isDark = useColorScheme() === "dark"
 	const phoneSignIn = usePhoneSignIn()
 	const googleSignIn = useGoogleSignIn()
 	const appleSignIn = useAppleSignIn()
 	const { error: storeError } = useAuthStore()
+
+	// Spinner color for outline buttons (matches text color)
+	const outlineSpinnerColor = isDark ? colors.slate[200] : colors.slate[800]
 
 	// Display errors from hooks - track message string to prevent duplicate toasts
 	useEffect(() => {
@@ -53,8 +57,8 @@ export default function Login() {
 		await WebBrowser.openBrowserAsync(url)
 	}
 
-	const TERMS_URL = "https://www.myapp.com/terms"
-	const PRIVACY_URL = "https://www.myapp.com/privacy"
+	const TERMS_URL = "https://opensource.org/tos"
+	const PRIVACY_URL = "https://opensource.org/privacy"
 
 	return (
 		<KeyboardAwareScrollView
@@ -75,7 +79,11 @@ export default function Login() {
 
 					{/* Title */}
 					<View className="items-center">
-						<Text className="text-2xl font-bold">Welcome Back</Text>
+						<View style={{ flexShrink: 0 }}>
+							<Text className="text-2xl font-bold" numberOfLines={1}>
+								Welcome Back
+							</Text>
+						</View>
 						<Text variant="secondary">Sign in to continue with your account</Text>
 					</View>
 
@@ -108,7 +116,12 @@ export default function Login() {
 								onPress={phoneSignIn.handleSendOtp}
 								disabled={phoneSignIn.isLoading || phoneSignIn.form.data.phone.trim().length !== 10}
 							>
-								{phoneSignIn.isLoading ? "Please wait..." : "Continue"}
+								<View className="flex-row items-center justify-center">
+									{phoneSignIn.isLoading && (
+										<ActivityIndicator size="small" color="white" className="mr-2" />
+									)}
+									<Text className="text-center text-base font-semibold">Continue</Text>
+								</View>
 							</Button>
 						</View>
 					)}
@@ -123,10 +136,16 @@ export default function Login() {
 								disabled={googleSignIn.isLoading}
 								variant="outline"
 							>
-								<Svg name="google" width={24} height={24} />
-								<Text className="ml-2 text-center text-base font-semibold">
-									{googleSignIn.isLoading ? "Signing in..." : "Sign in with Google"}
-								</Text>
+								<View className="flex-row items-center justify-center">
+									{googleSignIn.isLoading ? (
+										<ActivityIndicator size="small" color={outlineSpinnerColor} className="mr-1" />
+									) : (
+										<Svg name="google" width={24} height={24} />
+									)}
+									<Text className="ml-2 text-center text-base font-semibold">
+										Sign in with Google
+									</Text>
+								</View>
 							</Button>
 						)}
 						{AUTH_CONFIG.apple && appleSignIn.isAvailable && (
@@ -135,10 +154,16 @@ export default function Login() {
 								disabled={appleSignIn.isLoading}
 								variant="outline"
 							>
-								<Svg name="apple" width={24} height={24} />
-								<Text className="ml-2 text-center text-base font-semibold">
-									{appleSignIn.isLoading ? "Signing in..." : "Sign in with Apple"}
-								</Text>
+								<View className="flex-row items-center justify-center">
+									{appleSignIn.isLoading ? (
+										<ActivityIndicator size="small" color={outlineSpinnerColor} className="mr-1" />
+									) : (
+										<Svg name="apple" width={24} height={24} />
+									)}
+									<Text className="ml-2 text-center text-base font-semibold">
+										Sign in with Apple
+									</Text>
+								</View>
 							</Button>
 						)}
 					</View>
@@ -146,14 +171,21 @@ export default function Login() {
 					{/* Terms of Service and Privacy Policy */}
 					<Text variant="secondary" className="text-center text-xs">
 						By continuing, you agree to our{" "}
-						<Text variant="primary" className="text-xs" onPress={() => handleOpenUrl(TERMS_URL)}>
-							Terms of Service
+						<Text
+							variant="secondary"
+							className="text-xs font-semibold"
+							onPress={() => handleOpenUrl(TERMS_URL)}
+						>
+							Terms
 						</Text>{" "}
-						and acknowledge that you have read our{" "}
-						<Text variant="primary" className="text-xs" onPress={() => handleOpenUrl(PRIVACY_URL)}>
+						and{" "}
+						<Text
+							variant="secondary"
+							className="text-xs font-semibold"
+							onPress={() => handleOpenUrl(PRIVACY_URL)}
+						>
 							Privacy Policy
-						</Text>{" "}
-						to learn how we collect, use, and share your data.
+						</Text>
 					</Text>
 				</View>
 			</View>

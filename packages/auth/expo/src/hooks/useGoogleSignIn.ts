@@ -16,7 +16,8 @@ export type GoogleSignInError = {
 } | null
 
 export function useGoogleSignIn() {
-	const { isLoading, error: storeError } = useAuthStore()
+	const { error: storeError } = useAuthStore()
+	const [isLoading, setIsLoading] = useState(false)
 	const [error, setError] = useState<GoogleSignInError>(null)
 
 	const iosClientId = process.env.EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID
@@ -45,8 +46,9 @@ export function useGoogleSignIn() {
 			return
 		}
 
+		setIsLoading(true)
+		setError(null)
 		try {
-			setError(null)
 			// Check if Google Play Services are available (Android only)
 			await GoogleSignin.hasPlayServices()
 
@@ -83,6 +85,7 @@ export function useGoogleSignIn() {
 			// User cancellation - silent, no error
 			if (errorCode === "getTokens" && err.message?.includes("requires a user to be signed in")) {
 				logger.debug("The user canceled the authorization attempt.")
+				setIsLoading(false)
 				return
 			}
 
@@ -93,6 +96,7 @@ export function useGoogleSignIn() {
 					code: errorCode,
 					message: "Sign-in in progress. Please wait for the current sign-in to complete.",
 				})
+				setIsLoading(false)
 				return
 			}
 
@@ -102,6 +106,7 @@ export function useGoogleSignIn() {
 					code: errorCode,
 					message: "Google Play Services is not available. Please install it.",
 				})
+				setIsLoading(false)
 				return
 			}
 
@@ -123,6 +128,7 @@ export function useGoogleSignIn() {
 					message:
 						"Unable to sign in with Google. Please try again later or contact support if the issue persists.",
 				})
+				setIsLoading(false)
 				return
 			}
 
@@ -135,6 +141,7 @@ export function useGoogleSignIn() {
 					message:
 						err.error || err.message || "This email is already associated with another account.",
 				})
+				setIsLoading(false)
 				return
 			}
 
@@ -146,6 +153,8 @@ export function useGoogleSignIn() {
 					`Failed to sign in with Google.\nCode: ${String(errorCode)}` +
 					(err.message ? `\nMessage: ${err.message}` : ""),
 			})
+		} finally {
+			setIsLoading(false)
 		}
 	}
 

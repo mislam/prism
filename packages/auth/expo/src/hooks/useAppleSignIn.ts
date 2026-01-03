@@ -19,8 +19,9 @@ export type AppleSignInError = {
 } | null
 
 export function useAppleSignIn() {
-	const { isLoading, error: storeError } = useAuthStore()
+	const { error: storeError } = useAuthStore()
 	const [isAvailable, setIsAvailable] = useState(false)
+	const [isLoading, setIsLoading] = useState(false)
 	const [error, setError] = useState<AppleSignInError>(null)
 
 	// Check if Apple Authentication is available
@@ -33,8 +34,9 @@ export function useAppleSignIn() {
 	}, [])
 
 	const handleAppleSignIn = async (): Promise<void> => {
+		setIsLoading(true)
+		setError(null)
 		try {
-			setError(null)
 			// Request Apple authentication
 			const credential = await AppleAuthentication.signInAsync({
 				requestedScopes: [
@@ -68,6 +70,7 @@ export function useAppleSignIn() {
 			// User cancellation - silent, no error
 			if (err.code === "ERR_REQUEST_CANCELED") {
 				logger.debug("The user canceled the authorization attempt.")
+				setIsLoading(false)
 				return
 			}
 
@@ -80,6 +83,7 @@ export function useAppleSignIn() {
 					message:
 						err.error || err.message || "This email is already associated with another account.",
 				})
+				setIsLoading(false)
 				return
 			}
 
@@ -91,6 +95,8 @@ export function useAppleSignIn() {
 					`Failed to sign in with Apple.\nCode: ${err.code || "UNKNOWN"}` +
 					(err.message ? `\nMessage: ${err.message}` : ""),
 			})
+		} finally {
+			setIsLoading(false)
 		}
 	}
 

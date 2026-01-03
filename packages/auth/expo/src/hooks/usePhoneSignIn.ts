@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react"
+import { useEffect, useRef, useState } from "react"
 
 import { otpRequestSchema } from "@myapp/schemas"
 import { useForm } from "@myapp/utils/expo"
@@ -7,12 +7,11 @@ import { type TextInput as RNTextInput } from "react-native"
 
 import { TIMING } from "../constants"
 import { sendOtp } from "../service"
-import { useAuthStore } from "../store"
 
 import { navigateToOtp, navigateToPhoneSignup } from "./utils"
 
 export function usePhoneSignIn() {
-	const { isLoading } = useAuthStore()
+	const [isLoading, setIsLoading] = useState(false)
 	const phoneInputRef = useRef<RNTextInput>(null)
 	const form = useForm(otpRequestSchema, { purpose: "login" })
 
@@ -28,6 +27,7 @@ export function usePhoneSignIn() {
 		// Abort if validation fails
 		if (!form.validate("phone")) return
 
+		setIsLoading(true)
 		try {
 			const { userExists } = await sendOtp(form.data)
 
@@ -40,6 +40,8 @@ export function usePhoneSignIn() {
 			}
 		} catch {
 			// Error is already handled in the store, no need to handle it here
+		} finally {
+			setIsLoading(false)
 		}
 	}
 

@@ -74,7 +74,7 @@ export default function Signup() {
 						<Text className="mb-2 font-medium">What&apos;s your full name?</Text>
 						<TextInput
 							autoFocus
-							placeholder="Enter your full name in English"
+							placeholder="Enter your full name"
 							value={form.data.name}
 							onChangeText={(text: string) => form.set("name", capitalizeWords(text))}
 							onBlur={() => form.validate("name")}
@@ -89,7 +89,7 @@ export default function Signup() {
 							</Text>
 						)}
 						<Text variant="secondary" className="mt-2 text-sm">
-							Please enter your full name in English or বাংলা
+							Please enter your full name
 						</Text>
 					</View>
 				)
