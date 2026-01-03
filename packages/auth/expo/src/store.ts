@@ -15,8 +15,6 @@ export const useAuthStore = create<AuthStore>()(
 			isAuthLoading: true, // auth loading state, different from isLoading
 
 			// UI state (doesn't persist)
-			phone: null,
-			otpSent: false,
 			isLoading: false, // loading state for UI, different from isAuthLoading
 			error: null,
 
@@ -28,8 +26,6 @@ export const useAuthStore = create<AuthStore>()(
 			// Clear UI state
 			clearUI: async () => {
 				set({
-					phone: null,
-					otpSent: false,
 					isLoading: false,
 					error: null,
 				})
@@ -41,8 +37,6 @@ export const useAuthStore = create<AuthStore>()(
 					accessToken: null,
 					refreshToken: null,
 					isAuthenticated: false,
-					phone: null,
-					otpSent: false,
 					isLoading: false,
 					error: null,
 				})

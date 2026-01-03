@@ -8,8 +8,6 @@ interface AuthState {
 
 // UI state (doesn't persist)
 interface UIState {
-	phone: string | null
-	otpSent: boolean
 	isLoading: boolean
 	error: string | null
 }
