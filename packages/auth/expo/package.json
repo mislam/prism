@@ -12,7 +12,9 @@
 	"dependencies": {
 		"@myapp/schemas": "workspace:*",
 		"@myapp/types": "workspace:*",
+		"@myapp/ui/expo": "workspace:*",
 		"@myapp/utils/expo": "workspace:*",
+		"@myapp/utils/shared": "workspace:*",
 		"axios": "^1.11.0",
 		"jwt-decode": "^4.0.0",
 		"zustand": "^5.0.7"

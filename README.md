@@ -33,9 +33,14 @@ pnpm install
 
 # Copy environment variables
 cp apps/api/.dev.vars.example apps/api/.dev.vars
+cp apps/mobile/.env.example apps/mobile/.env
 
 # Generate JWT secret
 pnpm --filter @myapp/api gen:jwt-secret
+
+# Create development builds on iOS and Android
+pnpm --filter @myapp/mobile setup:ios
+pnpm --filter @myapp/mobile setup:android
 ```
 
 ### Development
@@ -45,7 +50,7 @@ pnpm --filter @myapp/api gen:jwt-secret
 pnpm dev:up
 
 # Start individual services:
-pnpm dev:api            # Start Hono API development server
+pnpm dev:api     # Start Hono API development server
 pnpm dev:mobile  # Start Expo development server
 
 # Stop infrastructure

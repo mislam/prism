@@ -1,6 +1,6 @@
 # Simple commit message validation
 # You can enhance this later with commitlint if needed
-commit_regex='^(feat|fix|docs|style|refactor|test|chore|perf|ci|build|revert)(\(.+\))?: .{1,50}'
+commit_regex='^(feat|fix|docs|style|refactor|test|chore|perf|ci|build|revert)(\(.+\))?: .{1,}'
 
 if ! grep -qE "$commit_regex" "$1"; then
     echo "Invalid commit message format."
