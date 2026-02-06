@@ -34,10 +34,10 @@ pnpm dev:mobile
 
 This project uses a **custom Expo Dev Client** to support secure storage and native modules. Expo Go will **not work**.
 
-```sh
-# Build and install Dev Client on a device
-pnpm setup:ios      # for iOS device
-pnpm setup:android  # for Android device
+```bash
+# Build and install Dev Client (development build) on a physical device
+pnpm dev:install:ios
+pnpm dev:install:android
 ```
 
 **When to rebuild Dev Client:**

@@ -6,32 +6,15 @@ Setup instructions for Google and Apple Sign-In with the `@myapp/auth/expo` pack
 
 ### iOS
 
-1. **Create iOS OAuth Client**:
-   - Go to [Google Cloud Console](https://console.cloud.google.com/)
-   - Navigate to **APIs & Services** > **Credentials**
-   - Click **Create Credentials** > **OAuth client ID**
-   - Select **iOS** as application type
-   - Enter your Bundle ID (e.g., `com.viralapps.myapp`)
-   - Copy the **Client ID** → Set as `EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID`
+**Create iOS OAuth Client**:
 
-2. **Configure URL Scheme in `app.json`**:
-
-   ```json
-   {
-   	"plugins": [
-   		[
-   			"@react-native-google-signin/google-signin",
-   			{
-   				"iosUrlScheme": "com.googleusercontent.apps.xxxx"
-   			}
-   		]
-   	]
-   }
-   ```
-
-   - Extract the reversed client ID from your iOS OAuth client ID
-   - If your iOS Client ID is: `xxxx.apps.googleusercontent.com`
-   - The `iosUrlScheme` should be: `com.googleusercontent.apps.xxxx`
+- Go to [Google Cloud Console](https://console.cloud.google.com/)
+- Navigate to **APIs & Services** > **Credentials**
+- Click **Create Credentials** > **OAuth client ID**
+- Select **iOS** as application type
+- Enter your Bundle ID (e.g., `com.viralapps.myapp`)
+- Copy the **Client ID** → Set as `EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID`
+- Copy the **iOS URL scheme** → Set as `EXPO_PUBLIC_GOOGLE_IOS_URL_SCHEME`
 
 ### Android
 

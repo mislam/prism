@@ -37,10 +37,14 @@ cp apps/mobile/.env.example apps/mobile/.env
 
 # Generate JWT secret
 pnpm --filter @myapp/api gen:jwt-secret
+```
 
-# Create development builds on iOS and Android
-pnpm --filter @myapp/mobile setup:ios
-pnpm --filter @myapp/mobile setup:android
+Follow [OAuth Provider Setup](packages/auth/expo/docs/oauth.md) for creating three OAuth clients (iOS, Web, and Android) to enable Google Sign-in.
+
+```bash
+# Build and install Dev Client (development build) on a physical device
+pnpm dev:install:ios
+pnpm dev:install:android
 ```
 
 ### Development

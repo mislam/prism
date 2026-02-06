@@ -8,6 +8,8 @@
 		"dev:api": "pnpm --filter @myapp/api dev",
 		"dev:mobile": "pnpm --filter @myapp/mobile dev",
 		"dev:tunnel": "cloudflared tunnel --config cloudflared.yaml run",
+		"dev:install:ios": "pnpm --filter @myapp/mobile dev:install:ios",
+		"dev:install:android": "pnpm --filter @myapp/mobile dev:install:android",
 		"db:push": "drizzle-kit push",
 		"db:reset": "./scripts/db-reset.sh",
 		"db:admin": "drizzle-kit studio",
