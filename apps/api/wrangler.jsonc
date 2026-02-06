@@ -40,7 +40,7 @@
 			},
 			"routes": [
 				{
-					"pattern": "api.redstg.com",
+					"pattern": "api.myappstg.com",
 					"custom_domain": true,
 				},
 			],

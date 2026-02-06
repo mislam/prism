@@ -1,4 +1,4 @@
-# My App API
+# MyApp API
 
 Modern TypeScript-first API built with Hono v4.8.10 for Cloudflare Workers. Targets ~10ms cold starts with scalable, low-maintenance architecture serving mobile apps with secure token-based authentication.
 
