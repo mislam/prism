@@ -1,9 +1,9 @@
 {
 	"folders": [
-		{ "path": ".." },
-		{ "path": "../packages" },
-		{ "path": "../apps/api" },
-		{ "path": "../apps/mobile" },
+		{ "path": "." },
+		{ "path": "./packages" },
+		{ "path": "./apps/api" },
+		{ "path": "./apps/mobile" },
 	],
 	"settings": {
 		"editor.defaultFormatter": "esbenp.prettier-vscode",

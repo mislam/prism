@@ -1,8 +1,12 @@
 echo "Running pre-commit checks..."
 
-# Format and lint staged files
-echo "Formatting and linting staged files..."
+# Format staged files
+echo "Formatting staged files..."
 pnpm lint-staged
+
+# Lint staged files
+echo "Linting staged files..."
+pnpm lint:fix
 
 # Typecheck
 echo "Running typecheck..."
