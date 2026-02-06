@@ -48,12 +48,6 @@
 					}
 				}
 			],
-			[
-				"@react-native-google-signin/google-signin",
-				{
-					"iosUrlScheme": "com.googleusercontent.apps.183645339146-gtm0245p64gnbbbebdlc91c5o3lnrgpv"
-				}
-			],
 			"expo-apple-authentication",
 			[
 				"expo-image-picker",
