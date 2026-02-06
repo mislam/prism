@@ -475,7 +475,7 @@ EXPO_PUBLIC_API_URL=https://api.myapp.com
 For development, you can use:
 
 ```typescript
-EXPO_PUBLIC_API_URL=https://api.myapp.dev
+EXPO_PUBLIC_API_URL=https://api.localtest.cc
 ```
 
 ### OAuth Provider Setup
