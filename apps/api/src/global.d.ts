@@ -1,4 +1,4 @@
-import "@myapp/types"
+import "@the/types"
 
 // User context types
 interface UserContext {

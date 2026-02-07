@@ -14,7 +14,7 @@
 
 import { type ComponentRef, forwardRef, memo, useMemo } from "react"
 
-import { logger } from "@myapp/utils/expo"
+import { logger } from "@the/utils/expo"
 
 import { useColorScheme } from "react-native"
 
@@ -45,7 +45,7 @@ export interface SvgProps {
  *
  * @example
  * ```tsx
- * import { registerSvgAssets } from "@myapp/ui/expo"
+ * import { registerSvgAssets } from "@the/ui/expo"
  * import logo from "./assets/logo.svg"
  * import icon from "./assets/icon.svg"
  *

@@ -52,7 +52,7 @@ pnpm dev:install:android
 - **Styling:** NativeWind v4 (Tailwind for React Native)
 - **Navigation:** Expo Router (file-based routing)
 - **State Management:** Zustand with secure storage persistence
-- **Backend:** Connects to myapp [Hono API](../api)
+- **Backend:** Connects to [Hono API](../api)
 - **Authentication:** SMS-based OTP with access and refresh tokens
 
 ## Project Architecture
@@ -84,7 +84,7 @@ pnpm dev:install:android
 └── package.json      # Dependencies
 ```
 
-**Note:** Authentication functionality is provided by the `@myapp/auth/expo` package, which includes:
+**Note:** Authentication functionality is provided by the `@the/auth/expo` package, which includes:
 
 - Auth store and state management
 - API client with automatic token handling
@@ -125,7 +125,7 @@ pnpm dev:install:android
 **Store Usage:**
 
 ```typescript
-import { useAuthStore } from "@myapp/auth/expo"
+import { useAuthStore } from "@the/auth/expo"
 
 function MyComponent() {
   const { isAuthenticated, isLoading, error } = useAuthStore()
@@ -140,7 +140,7 @@ function MyComponent() {
 **Service Functions:**
 
 ```typescript
-import { sendOtp, signInWithPhone } from "@myapp/auth/expo"
+import { sendOtp, signInWithPhone } from "@the/auth/expo"
 
 async function handleLogin() {
 	try {
@@ -178,7 +178,7 @@ export function MyComponent({ title, onPress }: Props) {
 
 ```typescript
 import { useState, useEffect } from "react"
-import { useAuthStore } from "@myapp/auth/expo"
+import { useAuthStore } from "@the/auth/expo"
 
 export function useAuthStatus() {
 	const { isAuthenticated, isAuthLoading } = useAuthStore()
@@ -253,7 +253,7 @@ export function useAuthStatus() {
 **Shared Types:**
 
 ```typescript
-import { type OtpRequest, type TokenResponse } from "@myapp/types"
+import { type OtpRequest, type TokenResponse } from "@the/types"
 
 // Use shared types for API calls
 const request: OtpRequest = {
@@ -362,7 +362,7 @@ if (!phoneRegex.test(phone)) {
 ```typescript
 // All API calls use HTTPS
 const api = axios.create({
-	baseURL: "https://api.myapp.com",
+	baseURL: "https://api.myawesomeapp.com",
 })
 ```
 
@@ -418,8 +418,9 @@ For detailed OAuth setup instructions (Google/Apple), see the [OAuth Setup Guide
 **Quick Reference - Environment Variables:**
 
 - **Google**:
-  - `EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID` (iOS OAuth client ID)
   - `EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID` (Web OAuth client ID for Android)
+  - `EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID` (iOS OAuth client ID)
+  - `EXPO_PUBLIC_GOOGLE_IOS_URL_SCHEME` (iOS URL scheme for OAuth)
 - **Apple**: No additional env vars needed
 - **Phone**: No additional env vars needed (uses existing SMS configuration)
 
@@ -429,7 +430,7 @@ For detailed OAuth setup instructions (Google/Apple), see the [OAuth Setup Guide
 
 ### Package Documentation
 
-This app uses several myapp packages:
+This app uses several packages:
 
 - **[UI Component Library](../../packages/ui/expo/README.md)** - Complete UI component documentation and usage
 - **[Auth Package Guide](../../packages/auth/expo/docs/auth.md)** - Complete authentication system documentation
@@ -442,7 +443,7 @@ This app uses several myapp packages:
 Use `@/*` for `./src/*` imports:
 
 ```typescript
-import { useAuthStore, api } from "@myapp/auth/expo"
+import { useAuthStore, api } from "@the/auth/expo"
 ```
 
 ## Troubleshooting
@@ -529,4 +530,4 @@ expo run:ios --no-build-cache
 
 ## Related Apps
 
-- **[myapp API](../api)** - Hono-based backend API
+- **[Hono API](../api)** - Hono-based backend API

@@ -2,16 +2,16 @@
 
 ## Overview
 
-The `@myapp/auth/expo` package provides a comprehensive OTP-based authentication system for Expo/React Native applications. It fully integrates with the [myapp Hono API](../../../apps/api) and provides secure, user-friendly authentication with automatic token refresh and robust error handling.
+The `@the/auth/expo` package provides a comprehensive OTP-based authentication system for Expo/React Native applications. It fully integrates with the [Hono API](../../../apps/api) and provides secure, user-friendly authentication with automatic token refresh and robust error handling.
 
 ## Installation
 
 ```bash
 # Add to your app's package.json
-pnpm add @myapp/auth/expo
+pnpm add @the/auth/expo
 
 # Or if using npm
-npm install @myapp/auth/expo
+npm install @the/auth/expo
 ```
 
 ## Quick Start
@@ -28,7 +28,7 @@ import {
 	useSignupFlow,
 	useOtpFlow,
 	useAuthStore,
-} from "@myapp/auth/expo"
+} from "@the/auth/expo"
 
 // Phone sign-in hook
 const { form, isLoading, handleSendOtp } = usePhoneSignIn()
@@ -61,7 +61,7 @@ import {
 	signUpWithPhone,
 	logOut,
 	api,
-} from "@myapp/auth/expo"
+} from "@the/auth/expo"
 
 // Use the auth store
 const { isAuthenticated, isLoading, error } = useAuthStore()
@@ -106,8 +106,8 @@ The package provides hooks for building custom authentication UI. This follows a
 ### Example: Building a Login Screen
 
 ```typescript
-import { usePhoneSignIn, useGoogleSignIn, useAppleSignIn } from "@myapp/auth/expo"
-import { Button, TextInput } from "@myapp/ui/expo"
+import { usePhoneSignIn, useGoogleSignIn, useAppleSignIn } from "@the/auth/expo"
+import { Button, TextInput } from "@the/ui/expo"
 
 export default function Login() {
   const phoneSignIn = usePhoneSignIn()
@@ -266,7 +266,7 @@ The package automatically collects and sends device information for security tra
 ## Package Structure
 
 ```
-@myapp/auth/expo/
+@the/auth/expo/
 ├── src/
 │   ├── index.ts         # Main exports
 │   ├── api.ts           # Axios client + token management
@@ -298,7 +298,7 @@ This package follows a **headless architecture** pattern where business logic is
 
 #### 1. Separation of Concerns
 
-- **Package (`@myapp/auth/expo`)**: Business logic, state management, API calls, validation
+- **Package (`@the/auth/expo`)**: Business logic, state management, API calls, validation
 - **App (`apps/mobile`)**: UI, styling, layout, text content, navigation structure
 
 #### 2. Headless Components Pattern
@@ -335,7 +335,7 @@ The following routes are defined in `AUTH_ROUTES`:
 
 **Trade-off**: This couples the package to Expo Router's routing structure, but this is acceptable given:
 
-1. The package is Expo-specific (`@myapp/auth/expo`)
+1. The package is Expo-specific (`@the/auth/expo`)
 2. Expo Router is the standard routing solution for Expo apps
 3. The simplicity benefit outweighs the coupling cost
 4. **Improved**: Centralizing routes reduces duplication and makes changes easier
@@ -455,9 +455,9 @@ The package includes development tools for debugging authentication:
 
 ## Integration with Backend
 
-The package fully complies with the [myapp Hono API authentication system](../../../apps/api/docs/auth.md):
+The package fully complies with the [Hono API authentication system](../../../apps/api/docs/auth.md):
 
-- **Shared Types**: Uses `@myapp/types` package for type safety
+- **Shared Types**: Uses `@the/types` package for type safety
 - **Consistent Error Handling**: Matches backend error response format
 - **Device Information**: Sends comprehensive device data
 - **Token Management**: Implements same token refresh strategy
@@ -469,7 +469,7 @@ The package requires the following environment variable:
 
 ```typescript
 // .env
-EXPO_PUBLIC_API_URL=https://api.myapp.com
+EXPO_PUBLIC_API_URL=https://api.myawesomeapp.com
 ```
 
 For development, you can use:
@@ -487,15 +487,16 @@ If you're using Google or Apple Sign-In, you'll need to configure OAuth clients:
 
 Required environment variables:
 
-- `EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID` (for iOS)
 - `EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID` (for Android)
+- `EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID` (for iOS)
+- `EXPO_PUBLIC_GOOGLE_IOS_URL_SCHEME` (for iOS)
 
 ## Dependencies
 
 The package depends on:
 
-- `@myapp/types` - Shared type definitions
-- `@myapp/utils/expo` - Expo utilities
+- `@the/types` - Shared type definitions
+- `@the/utils/expo` - Expo utilities
 - `axios` - HTTP client
 - `jwt-decode` - JWT token decoding
 - `zustand` - State management
@@ -506,5 +507,5 @@ The package depends on:
 The package is fully typed and exports all necessary types:
 
 ```typescript
-import type { AuthStore, AuthState, UIState } from "@myapp/auth/expo"
+import type { AuthStore, AuthState, UIState } from "@the/auth/expo"
 ```

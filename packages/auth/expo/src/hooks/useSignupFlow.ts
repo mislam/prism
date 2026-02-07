@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState } from "react"
 
-import { oauthSignupSchema, phoneSignupSchema } from "@myapp/schemas"
-import { useForm } from "@myapp/utils/expo"
-import { capitalizeWords } from "@myapp/utils/shared"
+import { oauthSignupSchema, phoneSignupSchema } from "@the/schemas"
+import { useForm } from "@the/utils/expo"
+import { capitalizeWords } from "@the/utils/shared"
 
 import { router } from "expo-router"
 
@@ -13,7 +13,7 @@ import { useAuthStore } from "../store"
 import { navigateToHome } from "./utils"
 
 import type { SignupScreenParams } from "../config"
-import type { PickerItem, PickerRef } from "@myapp/ui/expo"
+import type { PickerItem, PickerRef } from "@the/ui/expo"
 
 export type SignupStep = "name" | "birthYear" | "gender"
 

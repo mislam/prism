@@ -1,4 +1,4 @@
-import { Text } from "@myapp/ui/expo"
+import { Text } from "@the/ui/expo"
 
 import { View } from "react-native"
 

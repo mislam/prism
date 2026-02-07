@@ -1,5 +1,5 @@
 {
-	"name": "@myapp/auth/expo",
+	"name": "@the/auth/expo",
 	"version": "0.1.0",
 	"private": true,
 	"main": "src/index.ts",
@@ -10,11 +10,11 @@
 		"lint:fix": "eslint src --fix"
 	},
 	"dependencies": {
-		"@myapp/schemas": "workspace:*",
-		"@myapp/types": "workspace:*",
-		"@myapp/ui/expo": "workspace:*",
-		"@myapp/utils/expo": "workspace:*",
-		"@myapp/utils/shared": "workspace:*",
+		"@the/schemas": "workspace:*",
+		"@the/types": "workspace:*",
+		"@the/ui/expo": "workspace:*",
+		"@the/utils/expo": "workspace:*",
+		"@the/utils/shared": "workspace:*",
 		"axios": "^1.11.0",
 		"jwt-decode": "^4.0.0",
 		"zustand": "^5.0.7"

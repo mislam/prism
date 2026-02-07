@@ -2,7 +2,7 @@
 
 ## Overview
 
-This guide provides error handling patterns for Expo/React Native applications using the myapp packages. The system provides consistent error responses, user-friendly error messages, and robust error recovery mechanisms that integrate seamlessly with the [myapp Hono API error handling](../../../apps/api/docs/error.md).
+This guide provides error handling patterns for Expo/React Native applications. The system provides consistent error responses, user-friendly error messages, and robust error recovery mechanisms that integrate seamlessly with the [Hono API error handling](../../../apps/api/docs/error.md).
 
 ## Error Response Format
 
@@ -56,7 +56,7 @@ All error responses follow a consistent structure that matches the backend API:
 Use the `useForm` hook with Zod schemas for client-side validation:
 
 ```typescript
-import { useForm } from "@myapp/utils/expo"
+import { useForm } from "@the/utils/expo"
 import { z } from "zod"
 
 const schema = z.object({
@@ -97,7 +97,7 @@ function MyForm() {
 Handle API errors using toast notifications:
 
 ```typescript
-import { Alert } from "@myapp/ui/expo"
+import { Alert } from "@the/ui/expo"
 
 async function fetchData() {
 	try {
@@ -128,7 +128,7 @@ async function fetchData() {
 Use the logger for structured error logging:
 
 ```typescript
-import { logger } from "@myapp/utils/expo"
+import { logger } from "@the/utils/expo"
 
 try {
 	await performOperation()
@@ -168,7 +168,7 @@ try {
 
 ## Integration with Backend
 
-The error handling system integrates with the [myapp Hono API error handling](../../../apps/api/docs/error.md):
+The error handling system integrates with the [Hono API error handling](../../../apps/api/docs/error.md):
 
 - **Consistent Error Format**: Matches backend error response structure
 - **Shared Error Codes**: Uses same error codes as backend
@@ -177,9 +177,9 @@ The error handling system integrates with the [myapp Hono API error handling](..
 
 ## Package Integration
 
-This error handling guide works with the following myapp packages:
+This error handling guide works with the following packages:
 
-- **`@myapp/utils/expo`**: Form validation (`useForm`), logging utilities
-- **`@myapp/types`**: Shared error response types
-- **`@myapp/ui/expo`**: Error display components (`Alert.toast`)
-- **`@myapp/auth/expo`**: Authentication error handling (if using auth features)
+- **`@the/utils/expo`**: Form validation (`useForm`), logging utilities
+- **`@the/types`**: Shared error response types
+- **`@the/ui/expo`**: Error display components (`Alert.toast`)
+- **`@the/auth/expo`**: Authentication error handling (if using auth features)

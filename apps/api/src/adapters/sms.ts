@@ -10,16 +10,17 @@ interface BulkSmsResponse {
 }
 
 export const sendOTP = async (c: Context, phone: string, otp: string) => {
-	const message = `Your myapp OTP is ${otp}`
+	const appName = getEnv(c).APP_NAME
+	const apiKey = getEnv(c).SMS_API_KEY
+	const senderId = getEnv(c).SMS_SENDER_ID
+
+	const message = `Your ${appName} OTP is ${otp}`
 
 	// Development: log OTP instead of sending
 	if (isDev(c)) {
 		console.log(`[SMS] ${message}`)
 		return
 	}
-
-	const apiKey = getEnv(c).SMS_API_KEY
-	const senderId = getEnv(c).SMS_SENDER_ID
 
 	// TODO: Add IP-based rate limiting (Workers KV/DO or Cloudflare Rules)
 	// TODO: Consider temporary phone lockouts after repeated failures

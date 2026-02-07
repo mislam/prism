@@ -1,8 +1,8 @@
 import { useEffect, useRef } from "react"
 
-import { useAuthStore } from "@myapp/auth/expo"
-import { Alert, Toast } from "@myapp/ui/expo"
-import { registerDevMenu } from "@myapp/utils/expo"
+import { useAuthStore } from "@the/auth/expo"
+import { Alert, Toast } from "@the/ui/expo"
+import { registerDevMenu } from "@the/utils/expo"
 import { KeyboardProvider } from "react-native-keyboard-controller"
 
 import { Stack, usePathname } from "expo-router"

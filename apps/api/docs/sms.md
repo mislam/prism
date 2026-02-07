@@ -119,7 +119,7 @@
   "api_key": "5X71W7klbd6YJIFOnHNu",
   "senderid": "8809612345678",
   "number": "8801987654321",
-  "message": "Your myapp OTP is 123456"
+  "message": "Your OTP is 123456"
 }
 // Response 200 OK
 {

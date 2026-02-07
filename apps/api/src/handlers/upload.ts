@@ -1,4 +1,4 @@
-import { directUploadQuerySchema, presignedUrlSchema } from "@myapp/schemas"
+import { directUploadQuerySchema, presignedUrlSchema } from "@the/schemas"
 
 import { requireAuth } from "../modules/auth/middleware"
 

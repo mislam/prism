@@ -50,21 +50,21 @@ importers:
       '@hono/zod-validator':
         specifier: ^0.7.2
         version: 0.7.2(hono@4.9.4)(zod@4.1.4)
-      '@myapp/schemas':
-        specifier: workspace:*
-        version: link:../../packages/schemas
-      '@myapp/types':
-        specifier: workspace:*
-        version: link:../../packages/types
-      '@myapp/utils/shared':
-        specifier: workspace:*
-        version: link:../../packages/utils/shared
       '@neondatabase/serverless':
         specifier: ^1.0.1
         version: 1.0.1
       '@paralleldrive/cuid2':
         specifier: ^2.2.2
         version: 2.2.2
+      '@the/schemas':
+        specifier: workspace:*
+        version: link:../../packages/schemas
+      '@the/types':
+        specifier: workspace:*
+        version: link:../../packages/types
+      '@the/utils/shared':
+        specifier: workspace:*
+        version: link:../../packages/utils/shared
       drizzle-orm:
         specifier: ^0.44.4
         version: 0.44.5(@neondatabase/serverless@1.0.1)(@types/pg@8.15.5)(pg@8.16.3)
@@ -93,27 +93,27 @@ importers:
 
   apps/mobile:
     dependencies:
-      '@myapp/auth/expo':
-        specifier: workspace:*
-        version: link:../../packages/auth/expo
-      '@myapp/schemas':
-        specifier: workspace:*
-        version: link:../../packages/schemas
-      '@myapp/types':
-        specifier: workspace:*
-        version: link:../../packages/types
-      '@myapp/ui/expo':
-        specifier: workspace:*
-        version: link:../../packages/ui/expo
-      '@myapp/utils/expo':
-        specifier: workspace:*
-        version: link:../../packages/utils/expo
-      '@myapp/utils/shared':
-        specifier: workspace:*
-        version: link:../../packages/utils/shared
       '@react-native-google-signin/google-signin':
         specifier: ^16.1.1
         version: 16.1.1(expo@53.0.20(@babel/core@7.28.3)(@expo/metro-runtime@5.0.4(react-native@0.79.6(@babel/core@7.28.3)(@types/react@19.0.14)(react@19.0.0)))(react-native@0.79.6(@babel/core@7.28.3)(@types/react@19.0.14)(react@19.0.0))(react@19.0.0))(react-native@0.79.6(@babel/core@7.28.3)(@types/react@19.0.14)(react@19.0.0))(react@19.0.0)
+      '@the/auth/expo':
+        specifier: workspace:*
+        version: link:../../packages/auth/expo
+      '@the/schemas':
+        specifier: workspace:*
+        version: link:../../packages/schemas
+      '@the/types':
+        specifier: workspace:*
+        version: link:../../packages/types
+      '@the/ui/expo':
+        specifier: workspace:*
+        version: link:../../packages/ui/expo
+      '@the/utils/expo':
+        specifier: workspace:*
+        version: link:../../packages/utils/expo
+      '@the/utils/shared':
+        specifier: workspace:*
+        version: link:../../packages/utils/shared
       expo:
         specifier: ~53.0.20
         version: 53.0.20(@babel/core@7.28.3)(@expo/metro-runtime@5.0.4(react-native@0.79.6(@babel/core@7.28.3)(@types/react@19.0.14)(react@19.0.0)))(react-native@0.79.6(@babel/core@7.28.3)(@types/react@19.0.14)(react@19.0.0))(react@19.0.0)
@@ -217,19 +217,19 @@ importers:
 
   packages/auth/expo:
     dependencies:
-      '@myapp/schemas':
+      '@the/schemas':
         specifier: workspace:*
         version: link:../../schemas
-      '@myapp/types':
+      '@the/types':
         specifier: workspace:*
         version: link:../../types
-      '@myapp/ui/expo':
+      '@the/ui/expo':
         specifier: workspace:*
         version: link:../../ui/expo
-      '@myapp/utils/expo':
+      '@the/utils/expo':
         specifier: workspace:*
         version: link:../../utils/expo
-      '@myapp/utils/shared':
+      '@the/utils/shared':
         specifier: workspace:*
         version: link:../../utils/shared
       axios:
@@ -267,10 +267,10 @@ importers:
 
   packages/ui/expo:
     dependencies:
-      '@myapp/utils/expo':
+      '@the/utils/expo':
         specifier: workspace:*
         version: link:../../utils/expo
-      '@myapp/utils/shared':
+      '@the/utils/shared':
         specifier: workspace:*
         version: link:../../utils/shared
       expo-haptics:
@@ -310,10 +310,10 @@ importers:
 
   packages/utils/expo:
     dependencies:
-      '@myapp/types':
+      '@the/types':
         specifier: workspace:*
         version: link:../../types
-      '@myapp/utils/shared':
+      '@the/utils/shared':
         specifier: workspace:*
         version: link:../shared
       clsx:

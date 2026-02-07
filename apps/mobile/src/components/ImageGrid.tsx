@@ -5,8 +5,8 @@
 
 import { useState } from "react"
 
-import { colors, Icon, Text } from "@myapp/ui/expo"
-import { getDisplayImageUrl } from "@myapp/utils/expo"
+import { colors, Icon, Text } from "@the/ui/expo"
+import { getDisplayImageUrl } from "@the/utils/expo"
 
 import { ActivityIndicator, Image, LayoutAnimation, TouchableOpacity, View } from "react-native"
 

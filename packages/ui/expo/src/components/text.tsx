@@ -1,6 +1,6 @@
 import { forwardRef, memo, useMemo } from "react"
 
-import { cn } from "@myapp/utils/expo"
+import { cn } from "@the/utils/expo"
 
 import { Text as RNText, type TextProps as RNTextProps } from "react-native"
 

@@ -1,11 +1,6 @@
-import { type LogoutRequest, type RefreshTokensRequest } from "@myapp/schemas"
-import {
-	type ErrorResponse,
-	type JwtPayload,
-	type TokenResponse,
-	UNKNOWN_ERROR,
-} from "@myapp/types"
-import { logger } from "@myapp/utils/expo"
+import { type LogoutRequest, type RefreshTokensRequest } from "@the/schemas"
+import { type ErrorResponse, type JwtPayload, type TokenResponse, UNKNOWN_ERROR } from "@the/types"
+import { logger } from "@the/utils/expo"
 import axios, { type AxiosError, type AxiosResponse, type InternalAxiosRequestConfig } from "axios"
 import { jwtDecode } from "jwt-decode"
 

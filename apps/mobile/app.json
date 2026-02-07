@@ -1,12 +1,10 @@
 {
 	"expo": {
 		"name": "MyApp",
-		"slug": "myapp",
 		"version": "0.1.0",
 		"orientation": "portrait",
 		"icon": "./assets/expo/icon.png",
 		"backgroundColor": "#ffffff",
-		"scheme": "myapp",
 		"userInterfaceStyle": "automatic",
 		"newArchEnabled": true,
 		"splash": {
@@ -16,8 +14,7 @@
 		},
 		"ios": {
 			"supportsTablet": true,
-			"usesAppleSignIn": true,
-			"bundleIdentifier": "com.viralapps.myapp"
+			"usesAppleSignIn": true
 		},
 		"android": {
 			"adaptiveIcon": {
@@ -27,8 +24,7 @@
 				"monochromeImage": "./assets/expo/android-icon-monochrome.png"
 			},
 			"edgeToEdgeEnabled": true,
-			"predictiveBackGestureEnabled": false,
-			"package": "com.viralapps.myapp"
+			"predictiveBackGestureEnabled": false
 		},
 		"plugins": [
 			"expo-system-ui",

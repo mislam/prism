@@ -1,7 +1,7 @@
 import { useEffect } from "react"
 
-import { type SignupScreenParams, useAuthStore, useSignupFlow } from "@myapp/auth/expo"
-import { Alert, BackButton, Button, colors, Picker, Svg, Text, TextInput } from "@myapp/ui/expo"
+import { type SignupScreenParams, useAuthStore, useSignupFlow } from "@the/auth/expo"
+import { Alert, BackButton, Button, colors, Picker, Svg, Text, TextInput } from "@the/ui/expo"
 import { KeyboardAwareScrollView } from "react-native-keyboard-controller"
 import { useSafeAreaInsets } from "react-native-safe-area-context"
 

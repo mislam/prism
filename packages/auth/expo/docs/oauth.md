@@ -1,6 +1,6 @@
 # OAuth Provider Setup
 
-Setup instructions for Google and Apple Sign-In with the `@myapp/auth/expo` package.
+Setup instructions for Google and Apple Sign-In with the `@the/auth/expo` package.
 
 ## Google Sign-In Setup
 
@@ -12,7 +12,7 @@ Setup instructions for Google and Apple Sign-In with the `@myapp/auth/expo` pack
 - Navigate to **APIs & Services** > **Credentials**
 - Click **Create Credentials** > **OAuth client ID**
 - Select **iOS** as application type
-- Enter your Bundle ID (e.g., `com.viralapps.myapp`)
+- Enter your Bundle ID (e.g., `com.viralapps.myawesomeapp`)
 - Copy the **Client ID** → Set as `EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID`
 - Copy the **iOS URL scheme** → Set as `EXPO_PUBLIC_GOOGLE_IOS_URL_SCHEME`
 
@@ -38,7 +38,7 @@ Setup instructions for Google and Apple Sign-In with the `@myapp/auth/expo` pack
    - Click **Create Credentials** > **OAuth client ID**
    - Select **Android** as application type
    - Enter:
-     - **Package name**: Your app's package name (e.g., `com.viralapps.myapp`)
+     - **Package name**: Your app's package name (e.g., `com.viralapps.myawesomeapp`)
      - **SHA-1 certificate fingerprint**: Your SHA-1 from step 1
    - Click **Create**
    - **Note**: You don't use this Android client ID in code - it's only for SHA-1 registration

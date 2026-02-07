@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react"
 
-import { logger } from "@myapp/utils/expo"
 import { GoogleSignin } from "@react-native-google-signin/google-signin"
+import { logger } from "@the/utils/expo"
 
 import { signInWithGoogle } from "../service"
 import { useAuthStore } from "../store"
@@ -114,10 +114,9 @@ export function useGoogleSignIn() {
 				// Log technical details for debugging (not shown to user)
 				logger.debug("Google Sign-In DEVELOPER_ERROR - Configuration issue", {
 					error,
-					packageName: "com.viralapps.myapp",
 					iosClientIdSet: !!iosClientId,
 					webClientIdSet: !!webClientId,
-					note: "Create Android OAuth client with SHA-1 fingerprint (even though code uses Web client ID)",
+					note: "Create Android OAuth client with SHA-1 fingerprint (even though code uses Web client ID). Package must match app.json/android.package.",
 					troubleshootingUrl: "https://react-native-google-signin.github.io/docs/troubleshooting",
 				})
 

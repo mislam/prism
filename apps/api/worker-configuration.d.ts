@@ -4,6 +4,7 @@
 declare namespace Cloudflare {
 	interface Env {
 		ENV: "development" | "staging" | "production"
+		APP_NAME: string
 		DATABASE_URL: string
 		JWT_SECRET: string
 		SMS_API_KEY: string

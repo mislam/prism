@@ -1,6 +1,6 @@
 # Error Handling
 
-This document outlines the comprehensive error handling system implemented in the myapp Hono API.
+This document outlines the comprehensive error handling system implemented in the Hono API.
 
 ## Overview
 

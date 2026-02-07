@@ -1,5 +1,5 @@
-import { logOut } from "@myapp/auth/expo"
-import { Button, Text } from "@myapp/ui/expo"
+import { logOut } from "@the/auth/expo"
+import { Button, Text } from "@the/ui/expo"
 
 import { View } from "react-native"
 

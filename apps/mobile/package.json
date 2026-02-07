@@ -1,5 +1,5 @@
 {
-	"name": "@myapp/mobile",
+	"name": "@the/mobile",
 	"version": "0.1.0",
 	"private": true,
 	"main": "expo-router/entry",
@@ -22,13 +22,13 @@
 		"lint:fix": "expo lint --fix"
 	},
 	"dependencies": {
-		"@myapp/auth/expo": "workspace:*",
-		"@myapp/schemas": "workspace:*",
-		"@myapp/types": "workspace:*",
-		"@myapp/ui/expo": "workspace:*",
-		"@myapp/utils/expo": "workspace:*",
-		"@myapp/utils/shared": "workspace:*",
 		"@react-native-google-signin/google-signin": "^16.1.1",
+		"@the/auth/expo": "workspace:*",
+		"@the/schemas": "workspace:*",
+		"@the/types": "workspace:*",
+		"@the/ui/expo": "workspace:*",
+		"@the/utils/expo": "workspace:*",
+		"@the/utils/shared": "workspace:*",
 		"expo": "~53.0.20",
 		"expo-apple-authentication": "~7.2.4",
 		"expo-constants": "~17.1.7",

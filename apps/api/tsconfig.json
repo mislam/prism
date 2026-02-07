@@ -12,7 +12,7 @@
 		"baseUrl": ".",
 		"paths": {
 			"@/*": ["./src/*"],
-			"@myapp/types": ["../../packages/types"]
+			"@the/types": ["../../packages/types"]
 		}
 	}
 }

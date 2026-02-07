@@ -1,6 +1,6 @@
 import { type ComponentRef, forwardRef, memo, type ReactNode, useMemo } from "react"
 
-import { cn } from "@myapp/utils/expo"
+import { cn } from "@the/utils/expo"
 
 import { TouchableOpacity, type TouchableOpacityProps } from "react-native"
 

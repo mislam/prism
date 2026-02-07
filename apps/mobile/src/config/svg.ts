@@ -3,7 +3,7 @@
  * This file registers all app-specific SVG assets with the UI library
  */
 
-import { registerSvgAssets } from "@myapp/ui/expo"
+import { registerSvgAssets } from "@the/ui/expo"
 
 // Import SVG assets
 import apple from "../../assets/svg/apple.svg"

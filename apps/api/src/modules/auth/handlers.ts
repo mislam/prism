@@ -7,8 +7,8 @@ import {
 	phoneSignInSchema,
 	phoneSignupSchema,
 	refreshTokensSchema,
-} from "@myapp/schemas"
-import { capitalizeFirst, getArticle } from "@myapp/utils/shared"
+} from "@the/schemas"
+import { capitalizeFirst, getArticle } from "@the/utils/shared"
 import { and, eq } from "drizzle-orm"
 import { sign } from "hono/jwt"
 
@@ -16,8 +16,8 @@ import { AUTH_CONFIG } from "./config"
 
 import type { OtpVerificationResult } from "./types"
 import type { Handler } from "@/utils/validation"
-import type { DeviceInfo } from "@myapp/schemas"
-import type { OtpResponse, TokenResponse } from "@myapp/types"
+import type { DeviceInfo } from "@the/schemas"
+import type { OtpResponse, TokenResponse } from "@the/types"
 import type { Context, Hono } from "hono"
 
 import { getDb } from "@/adapters/database"

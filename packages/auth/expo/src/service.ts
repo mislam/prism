@@ -5,9 +5,9 @@ import {
 	type OtpRequest,
 	type PhoneSignInRequest,
 	type PhoneSignupRequest,
-} from "@myapp/schemas"
-import { type OtpResponse, type TokenResponse } from "@myapp/types"
-import { getDeviceInfo } from "@myapp/utils/expo"
+} from "@the/schemas"
+import { type OtpResponse, type TokenResponse } from "@the/types"
+import { getDeviceInfo } from "@the/utils/expo"
 
 import { api, logOut, refreshTokens } from "./api"
 import { useAuthStore } from "./store"

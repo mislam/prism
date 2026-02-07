@@ -13,8 +13,8 @@ import {
 	Svg,
 	Text,
 	TextInput,
-} from "@myapp/ui/expo"
-import { logger } from "@myapp/utils/expo"
+} from "@the/ui/expo"
+import { logger } from "@the/utils/expo"
 
 import { ScrollView, View } from "react-native"
 
