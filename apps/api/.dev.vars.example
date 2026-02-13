@@ -1,5 +1,5 @@
-# Application name
-APP_NAME=MyApp
+APP_NAME="MyApp"
+APP_URL=https://www.myapp.com
 
 # Neon database connection string
 DATABASE_URL=postgres://postgres:postgres@db.localtest.me:5432/main
@@ -23,3 +23,10 @@ R2_SECRET_ACCESS_KEY=
 R2_BUCKET_NAME=media
 R2_ENDPOINT=https://media.localtest.cc
 R2_PUBLIC_URL=https://media.localtest.cc/media
+
+# Outgoing email provider settings
+# Use "mailpit" for local development with no API key
+# Change to "resend" or "postmark" for production
+EMAIL_PROVIDER=mailpit
+EMAIL_API_KEY=
+EMAIL_FROM="MyApp <support@myapp.com>"
