@@ -7,6 +7,7 @@
 		"dev:down": "docker compose down",
 		"dev:api": "pnpm --filter @prism/api dev",
 		"dev:mobile": "pnpm --filter @prism/mobile dev",
+		"dev:web": "pnpm --filter @prism/web dev",
 		"dev:email": "pnpm --filter @prism/email dev",
 		"dev:tunnel": "cloudflared tunnel --config cloudflared.yaml run",
 		"dev:install:ios": "pnpm --filter @prism/mobile dev:install:ios",
