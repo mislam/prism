@@ -1,6 +1,6 @@
 import { useEffect } from "react"
 
-import { useAuthStore } from "@the/auth/expo"
+import { useAuthStore } from "@prism/auth/expo"
 
 import { Stack } from "expo-router"
 

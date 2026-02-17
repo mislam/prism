@@ -36,7 +36,7 @@ cp apps/api/.dev.vars.example apps/api/.dev.vars
 cp apps/mobile/.env.example apps/mobile/.env
 
 # Generate JWT secret
-pnpm --filter @the/api gen:jwt-secret
+pnpm --filter @prism/api gen:jwt-secret
 ```
 
 Follow [OAuth Provider Setup](packages/auth/expo/docs/oauth.md) for creating three OAuth clients (iOS, Web, and Android) to enable Google Sign-in.
